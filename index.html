@@ -253,6 +253,16 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .form-note .fn-row b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}
 .check{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:500;margin-bottom:12px;cursor:pointer;user-select:none}
 .check input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+/* onboarding */
+.sheet.onb{max-width:560px}
+.onb-step{font-size:11.5px;font-weight:700;color:var(--sec);letter-spacing:.4px;text-transform:uppercase;margin-bottom:4px}
+.onb-dots{display:flex;gap:6px;margin:2px 0 16px}
+.onb-dots i{width:26px;height:4px;border-radius:99px;background:var(--fill);display:block;transition:background .25s}
+.onb-dots i.on{background:var(--ink)}
+.onb-dots i.done{background:var(--fill2)}
+.onb-ill{width:56px;height:56px;border-radius:18px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800;margin-bottom:14px}
+.onb-text{font-size:14px;color:var(--ink);line-height:1.5;margin:0 0 16px}
+.onb .mfoot .btn-soft{padding:14px 18px}
 /* AI input */
 .ai-btn{display:inline-flex;align-items:center;gap:7px}
 .ai-btn svg{width:15px;height:15px}
@@ -680,7 +690,10 @@ body{padding-bottom:118px}
           <div class="field"><label for="setBudget">Бюджет на месяц, ₽</label><input class="inp" id="setBudget" type="number" min="0" step="1000" placeholder="0 — по доходам месяца"></div>
           <div class="field"><label for="setSalaryDay">День зарплаты</label><select class="inp" id="setSalaryDay"></select></div>
         </div>
-        <button class="btn btn-dark" id="saveSettingsBtn">Сохранить настройки</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-dark" id="saveSettingsBtn">Сохранить настройки</button>
+          <button class="btn btn-soft" id="setOnboarding">Пройти мастер настройки заново</button>
+        </div>
       </div>
       <div class="card">
         <h3>Данные</h3>
@@ -881,6 +894,7 @@ function normalizeState(s){
   });
   s.goals=s.goals.filter(function(g){return g&&g.name;}).map(function(g){var due=g.dueDate||g.due||"";if(String(due).indexOf("T")>=0)due=String(due).slice(0,10);return {id:g.id||uid(),name:String(g.name),target:Math.max(0,num(g.target)),saved:Math.max(0,num(g.saved)),dueDate:due?String(due):""};});
   s.settings=normalizeSettings(s.settings);
+  if(s.ops.length||s.debts.length||s.inv.length||s.goals.length)s.settings.onboarded=true;
   return s;
 }
 function defaultSettings(){
@@ -894,7 +908,7 @@ function defaultSettings(){
 function normalizeSettings(raw){
   var d=defaultSettings();
   if(!raw||typeof raw!=="object")return d;
-  var out={name:String(raw.name||"").slice(0,30),monthBudget:Math.max(0,num(raw.monthBudget)),salaryDay:Math.max(0,Math.min(28,Math.round(num(raw.salaryDay))))};
+  var out={name:String(raw.name||"").slice(0,30),monthBudget:Math.max(0,num(raw.monthBudget)),salaryDay:Math.max(0,Math.min(28,Math.round(num(raw.salaryDay)))),onboarded:raw.onboarded===true};
   out.expenseCats=(Array.isArray(raw.expenseCats)&&raw.expenseCats.length)?raw.expenseCats.filter(function(x){return x&&x.name;}).map(function(x){return {name:String(x.name),group:["Обязательные","Желаемые","Прочее"].indexOf(x.group)>=0?x.group:"Прочее"};}):d.expenseCats;
   out.incomeCats=(Array.isArray(raw.incomeCats)&&raw.incomeCats.length)?raw.incomeCats.map(String).filter(Boolean):d.incomeCats;
   out.accounts=(Array.isArray(raw.accounts)&&raw.accounts.length)?raw.accounts.map(String).filter(Boolean):d.accounts;
@@ -924,14 +938,14 @@ function save(){
 function load(cb){
   if(SERVER){
     google.script.run.withSuccessHandler(function(data){
-      if(data&&data.initialized){state=normalizeState(data);}
-      else{state=makeDemo();save();}
-      cb();
+        if(data&&data.initialized){state=normalizeState(data);}
+        else{state=normalizeState({});}
+        cb();
     }).withFailureHandler(function(e){toast("Ошибка загрузки: "+(e&&e.message||e));state=normalizeState({});cb();}).getState();
     return;
   }
   try{var raw=LS.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&Array.isArray(o.ops)){state=normalizeState(o);cb();return;}}}catch(e){}
-  state=makeDemo();save();cb();
+  state=normalizeState({});cb();
 }
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},2600);}
 
@@ -1612,6 +1626,7 @@ function renderAll(){
 /* ================= Modal system ================= */
 var MODAL={open:false};
 function openSheet(html){
+  $("sheet").classList.remove("onb");
   $("sheet").innerHTML=html;
   $("ovl").classList.add("open");$("ovl").setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";MODAL.open=true;
@@ -1628,7 +1643,7 @@ function sheetHead(title,editing){
 function bindSubmitEnter(){
   Array.prototype.forEach.call($("sheet").querySelectorAll("input"),function(inp){
     inp.addEventListener("keydown",function(e){
-      if(e.key==="Enter"&&inp.type!=="checkbox"){e.preventDefault();var b=$("sheet").querySelector(".mfoot .btn-dark:not([disabled])");if(b)b.click();}
+      if(e.key==="Enter"&&inp.type!=="checkbox"&&inp.id!=="onbNewCat"){e.preventDefault();var b=$("sheet").querySelector(".mfoot .btn-dark:not([disabled])");if(b)b.click();}
     });
   });
 }
@@ -2108,6 +2123,147 @@ function aiAddAll(){
   save();closeSheet();renderAll();toast("Добавлено операций: "+n);
 }
 
+/* ================= Onboarding (первый запуск) ================= */
+var ONB=null;
+function openOnboarding(){
+  var s=state.settings||defaultSettings();
+  ONB={
+    step:1,name:s.name||"",budget:num(s.monthBudget)?String(num(s.monthBudget)):"",salaryDay:num(s.salaryDay)||0,
+    exp:expCats().map(function(c){return {name:c.name,group:c.group,on:true};}),
+    inc:incNames().map(function(n){return {name:n,on:true};}),
+    acc:accNames().map(function(n){return {name:n,on:true};})
+  };
+  renderOnboarding();
+}
+function onbCollect(){
+  if(!ONB)return;
+  var n=$("onbName");if(n)ONB.name=n.value.trim().slice(0,30);
+  var b=$("onbBudget");if(b)ONB.budget=b.value;
+  var s=$("onbSalary");if(s)ONB.salaryDay=Math.round(num(s.value));
+}
+function renderOnboarding(){
+  if(!ONB)return;
+  var st=ONB.step,total=4;
+  var titles=["Добро пожаловать!","Бюджет и зарплата","Категории и счета","Готово"];
+  var head='<div class="mhead"><div><div class="onb-step">Шаг '+st+' из '+total+'</div><h2>'+titles[st-1]+'</h2></div><button type="button" class="mclose" data-onb-skip aria-label="Пропустить настройку"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button></div>';
+  var dots='<div class="onb-dots">';for(var d=1;d<=total;d++)dots+='<i class="'+(d===st?"on":(d<st?"done":""))+'"></i>';dots+='</div>';
+  var body="";
+  if(st===1){
+    body='<div class="onb-ill">₽</div>'+
+      '<p class="onb-text">Настроим приложение под вас за минуту: имя, бюджет, категории и счета. Всё это можно изменить позже в разделе «Настройки» в нижнем меню.</p>'+
+      '<div class="field"><label for="onbName">Как к вам обращаться <span class="hint">(необязательно)</span></label><input class="inp" id="onbName" type="text" maxlength="30" placeholder="Имя" value="'+esc(ONB.name)+'"></div>'+
+      '<div class="form-note"><div class="fn-row"><span>Хотите сначала посмотреть на примере?</span><button type="button" class="link" data-onb-demo>Открыть демо-данные</button></div></div>';
+  }else if(st===2){
+    var opts='<option value="0">Не указывать</option>';
+    for(var i=1;i<=28;i++)opts+='<option value="'+i+'"'+(ONB.salaryDay===i?" selected":"")+'>'+i+' число</option>';
+    body='<p class="onb-text">Бюджет нужен, чтобы приложение считало «Свободно до конца месяца» и «Остаток на конец дня». Если бюджет не указывать — будем считать по доходам этого месяца.</p>'+
+      '<div class="field"><label for="onbBudget">Бюджет на месяц, ₽ <span class="hint">(необязательно)</span></label><input class="inp" id="onbBudget" type="number" min="0" step="1000" placeholder="Например, 120000" value="'+esc(ONB.budget)+'"></div>'+
+      '<div class="field"><label for="onbSalary">День зарплаты</label><select class="inp" id="onbSalary">'+opts+'</select></div>';
+  }else if(st===3){
+    body='<p class="onb-text">Отметьте категории и счета, которыми будете пользоваться: нажмите, чтобы включить или выключить. Свои категории можно добавить здесь же. Позже всё это настраивается в разделе «Настройки».</p>'+
+      '<div class="field"><label>Категории расходов <span class="hint">(выбрано: <b id="onbExpCount">0</b>)</span></label><div class="chips" id="onbExpChips" style="max-height:158px"></div></div>'+
+      '<div class="field"><label>Категории доходов <span class="hint">(выбрано: <b id="onbIncCount">0</b>)</span></label><div class="chips" id="onbIncChips"></div></div>'+
+      '<div class="field"><label>Счета <span class="hint">(выбрано: <b id="onbAccCount">0</b>)</span></label><div class="chips" id="onbAccChips"></div></div>'+
+      '<div class="addline" style="margin-top:0">'+
+        '<input class="inp sm" id="onbNewCat" maxlength="30" placeholder="Своя категория расходов" aria-label="Своя категория расходов">'+
+        '<select class="inp sm" id="onbNewGroup" aria-label="Группа"><option>Обязательные</option><option>Желаемые</option><option>Прочее</option></select>'+
+        '<button type="button" class="btn btn-soft" id="onbAddCat" style="padding:9px 12px">Добавить</button>'+
+      '</div>'+
+      '<div class="hintline" style="text-align:left">Категории доходов и другие настройки можно добавить позже в «Настройках».</div>';
+  }else{
+    var selExp=ONB.exp.filter(function(c){return c.on;}).length,selInc=ONB.inc.filter(function(c){return c.on;}).length,selAcc=ONB.acc.filter(function(c){return c.on;}).length;
+    body='<div class="onb-ill">✓</div><p class="onb-text">Всё готово! Приложение настроено под вас. Изменить эти параметры можно в любой момент в разделе «Настройки».</p>'+
+      '<div class="form-note">'+
+        '<div class="fn-row"><span>Имя</span><b>'+(ONB.name?esc(ONB.name):"не указано")+'</b></div>'+
+        '<div class="fn-row"><span>Бюджет на месяц</span><b>'+(num(ONB.budget)>0?money(num(ONB.budget)):"по доходам месяца")+'</b></div>'+
+        '<div class="fn-row"><span>День зарплаты</span><b>'+(ONB.salaryDay?ONB.salaryDay+" число":"не указан")+'</b></div>'+
+        '<div class="fn-row"><span>Категории и счета</span><b>'+selExp+' расх. · '+selInc+' дох. · '+selAcc+' счетов</b></div>'+
+      '</div>'+
+      '<div class="form-note"><div class="fn-row"><span>Где менять позже</span><b>Нижнее меню → «Настройки»</b></div></div>';
+  }
+  var foot='<div class="err" id="onbErr"></div>'+
+    '<div class="mfoot">'+(st>1?'<button type="button" class="btn btn-soft" id="onbBack">Назад</button>':'')+
+    '<button type="button" class="btn btn-dark" id="onbNext">'+(st===total?'Открыть приложение':(st===1?'Начать настройку':'Далее'))+'</button></div>'+
+    '<div class="hintline" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap">'+
+      (st<total?'<button type="button" class="link" data-onb-skip>Пропустить и использовать по умолчанию</button>':"")+
+      (st===total?'<button type="button" class="link" data-onb-settings>Открыть настройки</button>':"")+
+    '</div>';
+  openSheet(head+dots+body+foot);
+  $("sheet").classList.add("onb");
+  // bindings
+  var sh=$("sheet");
+  $("onbNext").onclick=function(){if(ONB.step===total)onbFinish(false);else onbNext();};
+  if($("onbBack"))$("onbBack").onclick=function(){onbCollect();if(ONB.step>1){ONB.step--;renderOnboarding();}};
+  Array.prototype.forEach.call(sh.querySelectorAll("[data-onb-skip]"),function(b){b.onclick=onbSkip;});
+  var setBtn=sh.querySelector("[data-onb-settings]");if(setBtn)setBtn.onclick=function(){onbFinish(true);};
+  var demoBtn=sh.querySelector("[data-onb-demo]");if(demoBtn)demoBtn.onclick=onbDemo;
+  if(st===3){
+    function chips(list,id,kind){
+      $(id).innerHTML=list.map(function(c,i){return '<button type="button" class="chip sm'+(c.on?" on":"")+'" data-onb-chip="'+kind+'" data-i="'+i+'">'+esc(c.name)+'</button>';}).join("");
+      Array.prototype.forEach.call($(id).querySelectorAll("[data-onb-chip]"),function(b){
+        b.onclick=function(){
+          var i=Number(b.getAttribute("data-i"));
+          if(kind==="exp")ONB.exp[i].on=!ONB.exp[i].on;else if(kind==="inc")ONB.inc[i].on=!ONB.inc[i].on;else ONB.acc[i].on=!ONB.acc[i].on;
+          b.classList.toggle("on");
+          updCounts();
+        };
+      });
+    }
+    function updCounts(){
+      $("onbExpCount").textContent=ONB.exp.filter(function(c){return c.on;}).length;
+      $("onbIncCount").textContent=ONB.inc.filter(function(c){return c.on;}).length;
+      $("onbAccCount").textContent=ONB.acc.filter(function(c){return c.on;}).length;
+    }
+    chips(ONB.exp,"onbExpChips","exp");chips(ONB.inc,"onbIncChips","inc");chips(ONB.acc,"onbAccChips","acc");updCounts();
+    $("onbAddCat").onclick=function(){
+      var inp=$("onbNewCat"),val=inp.value.trim().replace(/\s+/g," ").slice(0,30);
+      if(!val){toast("Введите название категории");return;}
+      var exists=ONB.exp.concat(ONB.inc).some(function(c){return c.name.toLowerCase()===val.toLowerCase();});
+      if(exists){toast("Такая категория уже есть");return;}
+      onbCollect();
+      ONB.exp.push({name:val,group:$("onbNewGroup").value||"Прочее",on:true});
+      renderOnboarding();
+    };
+    $("onbNewCat").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("onbAddCat").click();}});
+  }
+  bindSubmitEnter();
+  if(st===1)setTimeout(function(){var n=$("onbName");if(n)n.focus();},80);
+}
+function onbNext(){
+  onbCollect();
+  if(ONB.step===3){
+    if(!ONB.exp.some(function(c){return c.on;})){$("onbErr").textContent="Оставьте хотя бы одну категорию расходов.";return;}
+    if(!ONB.inc.some(function(c){return c.on;})){$("onbErr").textContent="Оставьте хотя бы одну категорию доходов.";return;}
+    if(!ONB.acc.some(function(c){return c.on;})){$("onbErr").textContent="Оставьте хотя бы один счёт.";return;}
+  }
+  if(ONB.step<4){ONB.step++;renderOnboarding();}
+}
+function onbFinish(openSettings){
+  if(!ONB)return;
+  onbCollect();
+  var s=state.settings;
+  var ex=ONB.exp.filter(function(c){return c.on;}),inc=ONB.inc.filter(function(c){return c.on;}),acc=ONB.acc.filter(function(c){return c.on;});
+  if(!ex.length||!inc.length||!acc.length){toast("Выберите хотя бы одну категорию и счёт");return;}
+  s.name=ONB.name.slice(0,30);s.monthBudget=Math.max(0,num(ONB.budget));s.salaryDay=Math.max(0,Math.min(28,ONB.salaryDay||0));
+  s.expenseCats=ex.map(function(c){return {name:c.name,group:c.group};});
+  s.incomeCats=inc.map(function(c){return c.name;});
+  s.accounts=acc.map(function(c){return c.name;});
+  s.onboarded=true;ONB=null;
+  save();closeSheet();renderAll();
+  if(openSettings)switchView("settings");else switchView("home");
+  toast(openSettings?"Настройки открыты — меняйте что угодно в любой момент":"Готово! Приложение настроено под вас");
+}
+function onbSkip(){
+  if(!state.settings.onboarded)state.settings.onboarded=true;
+  ONB=null;save();closeSheet();renderAll();switchView("home");
+  toast("Можно настроить всё позже в разделе «Настройки»");
+}
+function onbDemo(){
+  state=makeDemo();state.settings.onboarded=true;ONB=null;
+  save();closeSheet();renderAll();switchView("home");
+  toast("Загружены демо-данные");
+}
+
 /* ================= Data menu & import/export ================= */
 function toggleDataMenu(force){
   var p=$("dataPanel");var open=force!==undefined?force:!p.classList.contains("open");
@@ -2200,6 +2356,7 @@ function bindEvents(){
   $("addGoalBtn").addEventListener("click",function(){openGoalModal(null);});
   // settings
   $("saveSettingsBtn").addEventListener("click",saveSettings);
+  $("setOnboarding").addEventListener("click",function(){openOnboarding();});
   $("addExpCat").addEventListener("click",function(){addSettingItem("expense");});
   $("addIncCat").addEventListener("click",function(){addSettingItem("income");});
   $("addAcc").addEventListener("click",function(){addSettingItem("account");});
@@ -2280,7 +2437,7 @@ function init(){
   var now=new Date();
   PER.year=now.getFullYear();PER.month=now.getMonth()+1;PER.quarter=Math.floor(now.getMonth()/3)+1;
   bindEvents();
-  load(function(){renderAll();});
+  load(function(){renderAll();if(!state.settings.onboarded)openOnboarding();});
 }
 document.addEventListener("DOMContentLoaded",init);
 </script>
