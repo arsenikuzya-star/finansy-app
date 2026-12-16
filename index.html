@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f7">
 <title>Финансы — личный учёт</title>
-<meta name="description" content="Приложение для личных и семейных финансов: доходы, расходы, долги, инвестиции, цели и подробная аналитика.">
+<meta name="description" content="Приложение для личных и семейных финансов: доходы, расходы, долги, цели и подробная аналитика.">
 <style>
 :root{
   --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --sec:#6e6e73; --ter:#86868b;
@@ -132,6 +132,31 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 .track{height:8px;background:var(--fill);border-radius:99px;overflow:hidden}
 .fill{height:100%;background:var(--ink);border-radius:99px;transition:width .5s var(--ease)}
 .fill.mid{background:#7c7c82}.fill.light{background:#c7c7cc}
+.bar-row .bl .bn{display:flex;align-items:center}
+.brank{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:6px;background:var(--fill);font-size:10.5px;font-weight:700;color:var(--sec);margin-right:7px;font-style:normal;flex:none}
+.bv b{color:var(--ink);font-weight:700}
+.share{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:99px;background:var(--fill);font-size:11px;color:var(--sec)}
+/* debt load */
+.load-card{padding:18px 20px}
+.load-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.load-v{font-size:30px;font-weight:800;letter-spacing:-.04em;margin-top:4px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.load-tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--fill);color:var(--sec)}
+.load-tag.low{background:#e7f2e9;color:#1c6b3c}
+.load-tag.mid{background:#f3eedc;color:#8a6d1a}
+.load-tag.high{background:#f6e3e2;color:#a12622}
+.load-note{font-size:12.5px;color:var(--sec);line-height:1.5;text-align:right}
+.load-note b{color:var(--ink);font-variant-numeric:tabular-nums}
+.load-meter{height:10px;border-radius:99px;background:var(--fill);margin-top:16px;overflow:hidden}
+.load-meter i{display:block;height:100%;border-radius:99px;background:var(--ink)}
+.load-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--ter);margin-top:6px}
+details.more.debt-more{margin-top:14px;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:0;background:transparent;margin-bottom:0}
+details.more.debt-more>summary{padding:12px 0 4px;font-size:13.5px}
+details.more.debt-more .more-body{padding-bottom:2px}
+.sched-wrap{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+table.sched{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}
+table.sched th{position:sticky;top:0;background:var(--soft);text-align:right;padding:8px 10px;font-weight:600;color:var(--sec);font-size:11px;white-space:nowrap}
+table.sched td{padding:7px 10px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.sched th:nth-child(1),table.sched th:nth-child(2),table.sched td:nth-child(1),table.sched td:nth-child(2){text-align:left}
 /* stats */
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:16px 22px;margin-top:16px}
 .stat{border-top:1px solid var(--line);padding-top:11px;min-width:0}
@@ -225,6 +250,15 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 .ovl.open{opacity:1;pointer-events:auto}
 .sheet{background:var(--card);border-radius:26px;width:100%;max-width:470px;max-height:calc(100vh - 40px);overflow:auto;padding:22px 22px 20px;box-shadow:0 30px 90px rgba(0,0,0,.32);transform:translateY(26px) scale(.97);opacity:0;transition:transform .36s var(--ease),opacity .28s var(--ease);-webkit-overflow-scrolling:touch}
 .ovl.open .sheet{transform:none;opacity:1}
+.ovl.confirm{z-index:140;background:rgba(0,0,0,.42)}
+.ovl.confirm .sheet{max-width:400px;padding:24px 24px 22px}
+.confirm-ic{width:48px;height:48px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-size:22px;font-weight:800;margin-bottom:14px}
+.confirm-title{margin:0 0 6px;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.confirm-text{font-size:14px;color:var(--sec);line-height:1.45;margin:0}
+.confirm-actions{display:flex;gap:10px;margin-top:18px}
+.confirm-actions .btn{flex:1;justify-content:center;padding:13px}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{background:#871f1c}
 .mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
 .mhead h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.03em}
 .mclose{width:32px;height:32px;border-radius:50%;border:none;background:var(--fill);display:grid;place-items:center;font-size:18px;color:var(--sec);line-height:1}
@@ -443,6 +477,8 @@ details.more.card{padding:0 20px}
   .sheet{border-radius:26px 26px 0 0;max-width:none;max-height:92vh;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(60px);max-width:520px}
   .debt-card,.goal-card{padding:16px;border-radius:19px}
   .dc-bal{font-size:24px}
+  .load-note{text-align:left}
+  .load-v{font-size:26px}
   .toolbar .input{min-width:140px;flex:1 1 100%}
   .toolbar .select{flex:1 1 40%}
   .op .del{display:grid;place-items:center}
@@ -505,7 +541,7 @@ details.more.card{padding:0 20px}
       </div>
     </div>
     <div class="card">
-      <div class="card-head"><div><h3>Сбережения и долги</h3><div class="cap">Цели, инвестиции и обязательства</div></div><button class="link" data-view="capital">Капитал →</button></div>
+      <div class="card-head"><div><h3>Деньги и долги</h3><div class="cap">Сколько у вас денег и сколько вы должны</div></div><button class="link" data-view="debts">Долги →</button></div>
       <div id="homeCapital"></div>
     </div>
   </section>
@@ -548,10 +584,6 @@ details.more.card{padding:0 20px}
       <div class="fp-row">
         <span class="fp-label">Категории</span>
         <div id="fCats" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-      </div>
-      <div class="fp-row">
-        <span class="fp-label">Счета</span>
-        <div id="fAccs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
       </div>
       <div class="fp-row" style="justify-content:space-between">
         <span style="font-size:12.5px;color:var(--sec)">Фильтры применяются ко всем показателям и графикам на обзоре</span>
@@ -597,15 +629,9 @@ details.more.card{padding:0 20px}
       </div>
     </div>
 
-    <div class="grid2">
-      <div class="card">
-        <div class="card-head"><div><h3>Источники доходов</h3><div class="cap" id="incCatCap"></div></div></div>
-        <div class="chart-box" id="chartIncCat"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><div><h3>Расходы по счетам</h3><div class="cap" id="accCap"></div></div></div>
-        <div class="chart-box" id="chartAcc"></div>
-      </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><div><h3>Источники доходов</h3><div class="cap" id="incCatCap"></div></div></div>
+      <div class="chart-box" id="chartIncCat"></div>
     </div>
     </div>
 
@@ -621,7 +647,7 @@ details.more.card{padding:0 20px}
         <div class="chart-box" id="chartTop"></div>
       </div>
       <div class="card">
-        <div class="card-head"><div><h3>Капитал</h3><div class="cap">Долги, инвестиции и цели</div></div></div>
+        <div class="card-head"><div><h3>Деньги и долги</h3><div class="cap">Деньги, обязательства и цели</div></div></div>
         <div class="stat-grid" id="capSummary" style="margin-top:0"></div>
       </div>
     </div>
@@ -635,12 +661,11 @@ details.more.card{padding:0 20px}
       <button class="primary" data-open-op="Расход">＋&nbsp;Операция</button>
     </div>
     <div class="toolbar">
-      <input class="input" id="opsSearch" type="search" placeholder="Поиск по категории, счёту, комментарию…" aria-label="Поиск по операциям">
+      <input class="input" id="opsSearch" type="search" placeholder="Поиск по категории или комментарию…" aria-label="Поиск по операциям">
       <select class="select" id="opsType" aria-label="Тип операции">
         <option value="all">Все типы</option><option value="Доход">Доходы</option><option value="Расход">Расходы</option>
       </select>
       <select class="select" id="opsCat" aria-label="Категория"></select>
-      <select class="select" id="opsAcc" aria-label="Счёт"></select>
       <select class="select" id="opsSort" aria-label="Сортировка">
         <option value="date-desc">Сначала новые</option>
         <option value="date-asc">Сначала старые</option>
@@ -654,56 +679,34 @@ details.more.card{padding:0 20px}
 
   <!-- ============ ДОЛГИ ============ -->
   <section id="view-debts" class="view" hidden>
-    <div class="cap-tabs"><button data-view="debts" class="on">Долги</button><button data-view="invest">Инвестиции</button><button data-view="goals">Цели</button></div>
+    <div class="cap-tabs"><button data-view="debts" class="on">Долги</button><button data-view="goals">Цели</button></div>
     <div class="page-head">
-      <div><h1>Долги и кредиты</h1><div class="sub">График платежей, проценты и остаток считаются автоматически</div></div>
+      <div><h1>Долги и кредиты</h1><div class="sub">График платежей, проценты, нагрузка и остаток считаются автоматически</div></div>
       <button class="primary" id="addDebtBtn">＋&nbsp;Долг</button>
     </div>
     <div class="kpi-grid" id="debtKpis"></div>
+    <div class="card load-card" id="debtLoad" style="margin-bottom:16px"></div>
     <div class="card" style="margin-bottom:16px">
       <div class="card-head"><div><h3>Ближайшие платежи</h3><div class="cap">Что и когда нужно оплатить</div></div></div>
       <div class="chart-box" id="debtUpcoming"></div>
     </div>
     <details class="more">
-      <summary>Подробная статистика по долгам<span class="sum-hint">структура и распределение</span></summary>
+      <summary>Подробная аналитика по долгам<span class="sum-hint">структура, прогноз платежей и переплата</span></summary>
       <div class="more-body">
         <div class="card-head"><div><h3>Структура долгов</h3><div class="cap">Доля каждого долга в общей сумме остатка</div></div></div>
         <div class="chart-box" id="debtStructure"></div>
+        <div class="card-head" style="margin-top:20px"><div><h3>Прогноз платежей на 12 месяцев</h3><div class="cap">Сколько уходит на тело долга и сколько на проценты</div></div></div>
+        <div class="chart-box" id="debtForecastChart"></div>
+        <div class="legend"><span><i class="dot" style="background:#1d1d1f"></i>Тело долга</span><span><i class="dot" style="background:#d1d1d6"></i>Проценты</span></div>
         <div class="stat-grid" id="debtExtra" style="margin-top:14px"></div>
       </div>
     </details>
     <div class="debt-list" id="debtList"></div>
   </section>
 
-  <!-- ============ ИНВЕСТИЦИИ ============ -->
-  <section id="view-invest" class="view" hidden>
-    <div class="cap-tabs"><button data-view="debts">Долги</button><button data-view="invest" class="on">Инвестиции</button><button data-view="goals">Цели</button></div>
-    <div class="page-head">
-      <div><h1>Инвестиции</h1><div class="sub">Портфель, доходность и структура по типам активов</div></div>
-      <button class="primary" id="addInvBtn">＋&nbsp;Актив</button>
-    </div>
-    <div class="kpi-grid" id="invKpis"></div>
-    <div class="grid2">
-      <div class="card">
-        <div class="card-head"><div><h3>Структура портфеля</h3><div class="cap">По типам активов</div></div></div>
-        <div class="chart-box" id="invTypeDonut"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><div><h3>Результат по активам</h3><div class="cap">Прибыль или убыток в рублях</div></div></div>
-        <div class="chart-box" id="invProfitBars"></div>
-      </div>
-    </div>
-    <div class="grid2" style="grid-template-columns:1fr">
-      <div class="card">
-        <div class="card-head"><div><h3>Все активы</h3><div class="cap" id="invListCap"></div></div></div>
-        <div id="invList"></div>
-      </div>
-    </div>
-  </section>
-
   <!-- ============ ЦЕЛИ ============ -->
   <section id="view-goals" class="view" hidden>
-    <div class="cap-tabs"><button data-view="debts">Долги</button><button data-view="invest">Инвестиции</button><button data-view="goals" class="on">Цели</button></div>
+    <div class="cap-tabs"><button data-view="debts">Долги</button><button data-view="goals" class="on">Цели</button></div>
     <div class="page-head">
       <div><h1>Цели накоплений</h1><div class="sub">Прогресс, сроки и сколько нужно откладывать в месяц</div></div>
       <button class="primary" id="addGoalBtn">＋&nbsp;Цель</button>
@@ -715,7 +718,7 @@ details.more.card{padding:0 20px}
   <!-- ============ НАСТРОЙКИ ============ -->
   <section id="view-settings" class="view" hidden>
     <div class="page-head">
-      <div><h1>Настройки</h1><div class="sub">Персонализация, бюджет и справочники</div></div>
+      <div><h1>Настройки</h1><div class="sub">Персонализация, бюджет и категории</div></div>
     </div>
     <div class="grid2">
       <div class="card">
@@ -745,7 +748,7 @@ details.more.card{padding:0 20px}
       </div>
     </div>
     <details class="more card">
-      <summary>Категории и счета<span class="sum-hint">свои категории расходов и доходов, счета</span></summary>
+      <summary>Категории<span class="sum-hint">свои категории расходов и доходов</span></summary>
       <div class="grid2" style="margin:4px 0 0">
       <div class="card" style="box-shadow:none;padding:0">
         <h3>Категории расходов</h3>
@@ -765,14 +768,6 @@ details.more.card{padding:0 20px}
           <input class="inp sm" id="newIncName" maxlength="30" placeholder="Новая категория дохода" aria-label="Название новой категории доходов">
           <button class="btn btn-dark" id="addIncCat">Добавить</button>
         </div>
-        <div class="divider"></div>
-        <h3>Счета</h3>
-        <div class="cap">Карты, наличные, накопительные счета и другие места хранения денег</div>
-        <div class="set-list" id="setAccList" style="margin-top:12px"></div>
-        <div class="addline">
-          <input class="inp sm" id="newAccName" maxlength="30" placeholder="Новый счёт" aria-label="Название нового счёта">
-          <button class="btn btn-dark" id="addAcc">Добавить</button>
-        </div>
       </div>
       </div>
     </details>
@@ -783,12 +778,15 @@ details.more.card{padding:0 20px}
   <button data-view="home" class="active"><svg viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9.5v10h13v-10"/><path d="M10 19.5v-6h4v6"/></svg><span>Главная</span></button>
   <button data-view="ops"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Операции</span></button>
   <button data-view="overview"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Аналитика</span></button>
-  <button data-view="capital"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg><span>Капитал</span></button>
+  <button data-view="debts"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg><span>Долги</span></button>
   <button data-view="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h6M14 17h6"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="12" cy="17" r="2"/></svg><span>Настройки</span></button>
 </nav>
 
 <div class="ovl" id="ovl" aria-hidden="true">
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+<div class="ovl confirm" id="confirmOvl" aria-hidden="true">
+  <div class="sheet" id="confirmSheet" role="alertdialog" aria-modal="true" aria-label="Подтверждение действия"></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -799,16 +797,14 @@ var SERVER=(typeof google!=="undefined"&&google.script&&google.script.run)?true:
 var LS=(function(){try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return localStorage;}catch(e){var m={};return{getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]}};}})();
 var EXPENSE=["Жильё и ипотека","Коммунальные услуги","Продукты","Здоровье и аптека","Транспорт","Страхование","Кафе и доставка","Одежда и обувь","Развлечения","Подписки и связь","Авто","Красота и уход","Образование","Подарки","Путешествия","Дети","Налоги и штрафы","Погашение кредитов","Прочее"];
 var INCOME=["Зарплата","Фриланс и подработка","Проценты и дивиденды","Доход от аренды","Подарки","Прочее"];
-var ACCOUNTS=["Карта","Вторая карта","Наличные","Накопительный счёт","Вклад","Брокерский счёт"];
 var DEBT_TYPES=["Ипотека","Кредит","Кредитная карта","Рассрочка","Частный долг"];
-var INV_TYPES=["Вклад","Облигации","Акции","Фонды","Валюта","Золото","Прочее"];
 var GROUP={};
 ["Жильё и ипотека","Коммунальные услуги","Продукты","Здоровье и аптека","Транспорт","Страхование","Налоги и штрафы","Погашение кредитов"].forEach(function(c){GROUP[c]="Обязательные";});
 ["Кафе и доставка","Одежда и обувь","Развлечения","Подписки и связь","Авто","Красота и уход","Образование","Подарки","Путешествия","Дети"].forEach(function(c){GROUP[c]="Желаемые";});
 GROUP["Прочее"]="Прочее";
 var MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 var MONTHS_GEN=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
-var state={version:2,ops:[],debts:[],inv:[],goals:[]};
+var state={version:2,ops:[],debts:[],goals:[]};
 
 /* ================= Utils ================= */
 function $(id){return document.getElementById(id);}
@@ -839,7 +835,7 @@ function makeDemo(){
   function ri(a,b){return Math.floor(a+(b-a+1)*rnd());}
   function r10(x){return Math.round(x/10)*10;}
   var ops=[];
-  function add(m,d,type,cat,acc,amount,comment){if(d<=lastDay)ops.push({id:"d-"+uid(),date:"2026-"+pad(m)+"-"+pad(d),type:type,category:cat,account:acc,amount:amount,comment:comment});}
+  function add(m,d,type,cat,_acc,amount,comment){if(d<=lastDay)ops.push({id:"d-"+uid(),date:"2026-"+pad(m)+"-"+pad(d),type:type,category:cat,amount:amount,comment:comment});}
   var lastDay=31;
   var ACCC=["Карта","Карта","Карта","Вторая карта","Наличные"];
   for(var m=1;m<=12;m++){
@@ -888,29 +884,21 @@ function makeDemo(){
     {id:"dd4",name:"Долг другу",type:"Частный долг",principal:50000,balance:10000,rate:0,term:10,payment:5000,nextDate:nextDateFor(25),payments:[]},
     {id:"dd5",name:"Рассрочка на технику",type:"Рассрочка",principal:80000,balance:36000,rate:0,term:12,payment:4000,nextDate:nextDateFor(10),payments:[]}
   ];
-  var inv=[
-    {id:"di1",name:"Вклад «Накопительный»",type:"Вклад",qty:1,buy:150000,cur:163500},
-    {id:"di2",name:"ОФЗ 26238",type:"Облигации",qty:50,buy:980,cur:1025},
-    {id:"di3",name:"Акции Сбербанк",type:"Акции",qty:100,buy:270,cur:315},
-    {id:"di4",name:"Акции Лукойл",type:"Акции",qty:10,buy:6800,cur:7300},
-    {id:"di5",name:"Фонд денежного рынка",type:"Фонды",qty:100,buy:1000,cur:1085},
-    {id:"di6",name:"Золото (монеты)",type:"Золото",qty:5,buy:6500,cur:7100}
-  ];
   var goals=[
     {id:"dg1",name:"Резервный фонд",target:600000,saved:380000,dueDate:"2027-12-31"},
     {id:"dg2",name:"Отпуск 2027",target:150000,saved:65000,dueDate:"2027-06-01"},
     {id:"dg3",name:"Первый взнос за квартиру",target:1500000,saved:420000,dueDate:"2029-12-31"},
     {id:"dg4",name:"Новый ноутбук",target:120000,saved:45000,dueDate:"2027-05-01"}
   ];
-  return normalizeState({version:2,ops:ops,debts:debts,inv:inv,goals:goals,settings:{name:"",monthBudget:135000,salaryDay:5}});
+  return normalizeState({version:2,ops:ops,debts:debts,goals:goals,settings:{name:"",monthBudget:135000,salaryDay:5}});
 }
 
 function annuity(S,ratePct,n){S=num(S);n=Math.max(1,Math.round(num(n))||1);var r=num(ratePct)/100/12;if(!(S>0))return 0;if(!(r>0))return S/n;return S*r/(1-Math.pow(1+r,-n));}
 
 function normalizeState(s){
   s=s||{};
-  s.ops=Array.isArray(s.ops)?s.ops:[];s.debts=Array.isArray(s.debts)?s.debts:[];s.inv=Array.isArray(s.inv)?s.inv:[];s.goals=Array.isArray(s.goals)?s.goals:[];
-  s.ops=s.ops.filter(function(o){return o&&o.date;}).map(function(o){return {id:o.id||uid(),date:String(o.date).slice(0,10),type:o.type==="Доход"?"Доход":"Расход",category:String(o.category||"Прочее"),account:String(o.account||"Карта"),amount:Math.max(0,num(o.amount)),comment:String(o.comment||"")};});
+  s.ops=Array.isArray(s.ops)?s.ops:[];s.debts=Array.isArray(s.debts)?s.debts:[];s.goals=Array.isArray(s.goals)?s.goals:[];
+  s.ops=s.ops.filter(function(o){return o&&o.date;}).map(function(o){return {id:o.id||uid(),date:String(o.date).slice(0,10),type:o.type==="Доход"?"Доход":"Расход",category:String(o.category||"Прочее"),amount:Math.max(0,num(o.amount)),comment:String(o.comment||"")};});
   s.debts=s.debts.filter(function(d){return d&&(d.name||d.bal||d.balance);}).map(function(d){
     var bal=d.balance!=null?num(d.balance):num(d.bal);
     var pr=num(d.principal!=null?d.principal:d.init);
@@ -927,21 +915,17 @@ function normalizeState(s){
     var pays=Array.isArray(d.payments)?d.payments.map(function(p){return {id:p.id||uid(),date:p.date||todayISO(),amount:num(p.amount),interest:num(p.interest),principal:num(p.principal),balanceAfter:num(p.balanceAfter)};}):[];
     return {id:d.id||uid(),name:String(d.name||"Долг"),type:type,principal:pr,balance:Math.max(0,bal),rate:rate,term:term,payment:Math.max(0,pay),nextDate:next,payments:pays};
   });
-  s.inv=s.inv.filter(function(x){return x&&(x.name||x.cost||x.val);}).map(function(x){
-    if(x.qty!=null){return {id:x.id||uid(),name:String(x.name||"Актив"),type:INV_TYPES.indexOf(x.type)>=0?x.type:"Прочее",qty:num(x.qty)||1,buy:Math.max(0,num(x.buy)),cur:Math.max(0,num(x.cur))};}
-    return {id:x.id||uid(),name:String(x.name||"Актив"),type:INV_TYPES.indexOf(x.type)>=0?x.type:"Прочее",qty:1,buy:Math.max(0,num(x.cost)),cur:Math.max(0,num(x.val))};
-  });
   s.goals=s.goals.filter(function(g){return g&&g.name;}).map(function(g){var due=g.dueDate||g.due||"";if(String(due).indexOf("T")>=0)due=String(due).slice(0,10);return {id:g.id||uid(),name:String(g.name),target:Math.max(0,num(g.target)),saved:Math.max(0,num(g.saved)),dueDate:due?String(due):""};});
   s.settings=normalizeSettings(s.settings);
-  if(s.ops.length||s.debts.length||s.inv.length||s.goals.length)s.settings.onboarded=true;
+  if(s.ops.length||s.debts.length||s.goals.length)s.settings.onboarded=true;
+  try{delete s.inv;}catch(e){s.inv=undefined;}
   return s;
 }
 function defaultSettings(){
   return {
     name:"",monthBudget:0,salaryDay:0,
     expenseCats:EXPENSE.map(function(c){return {name:c,group:GROUP[c]||"Прочее"};}),
-    incomeCats:INCOME.slice(),
-    accounts:ACCOUNTS.slice()
+    incomeCats:INCOME.slice()
   };
 }
 function normalizeSettings(raw){
@@ -950,16 +934,13 @@ function normalizeSettings(raw){
   var out={name:String(raw.name||"").slice(0,30),monthBudget:Math.max(0,num(raw.monthBudget)),salaryDay:Math.max(0,Math.min(28,Math.round(num(raw.salaryDay)))),onboarded:raw.onboarded===true};
   out.expenseCats=(Array.isArray(raw.expenseCats)&&raw.expenseCats.length)?raw.expenseCats.filter(function(x){return x&&x.name;}).map(function(x){return {name:String(x.name),group:["Обязательные","Желаемые","Прочее"].indexOf(x.group)>=0?x.group:"Прочее"};}):d.expenseCats;
   out.incomeCats=(Array.isArray(raw.incomeCats)&&raw.incomeCats.length)?raw.incomeCats.map(String).filter(Boolean):d.incomeCats;
-  out.accounts=(Array.isArray(raw.accounts)&&raw.accounts.length)?raw.accounts.map(String).filter(Boolean):d.accounts;
   if(!out.expenseCats.length)out.expenseCats=d.expenseCats;
   if(!out.incomeCats.length)out.incomeCats=d.incomeCats;
-  if(!out.accounts.length)out.accounts=d.accounts;
   return out;
 }
 function expCats(){return state.settings.expenseCats;}
 function expNames(){return state.settings.expenseCats.map(function(c){return c.name;});}
 function incNames(){return state.settings.incomeCats;}
-function accNames(){return state.settings.accounts;}
 function groupFor(cat){
   var arr=state.settings.expenseCats;
   for(var i=0;i<arr.length;i++)if(arr[i].name===cat)return arr[i].group;
@@ -969,7 +950,7 @@ function groupFor(cat){
 /* ================= Persistence ================= */
 function save(){
   if(SERVER){
-    try{google.script.run.withFailureHandler(function(e){toast("Не удалось сохранить: "+(e&&e.message||e));}).saveAll({ops:state.ops,debts:state.debts,inv:state.inv,goals:state.goals,settings:state.settings});}catch(e){toast("Не удалось сохранить: "+e.message);}
+    try{google.script.run.withFailureHandler(function(e){toast("Не удалось сохранить: "+(e&&e.message||e));}).saveAll({ops:state.ops,debts:state.debts,goals:state.goals,settings:state.settings});}catch(e){toast("Не удалось сохранить: "+e.message);}
     return;
   }
   try{LS.setItem(KEY,JSON.stringify(state));}catch(e){}
@@ -990,8 +971,8 @@ function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");c
 
 /* ================= Filters & period state ================= */
 var PER={mode:"year",year:new Date().getFullYear(),month:new Date().getMonth()+1,quarter:Math.floor(new Date().getMonth()/3)+1,from:"",to:""};
-var FILTERS={type:"all",cats:[],accs:[]};
-var OPF={search:"",type:"all",cat:"",acc:"",sort:"date-desc"};
+var FILTERS={type:"all",cats:[]};
+var OPF={search:"",type:"all",cat:"",sort:"date-desc"};
 function periodBounds(){
   if(PER.mode==="month"){var last=new Date(PER.year,PER.month,0).getDate();return {from:PER.year+"-"+pad(PER.month)+"-01",to:PER.year+"-"+pad(PER.month)+"-"+pad(last)};}
   if(PER.mode==="quarter"){var sm=(PER.quarter-1)*3+1,em=sm+2,el=new Date(PER.year,em,0).getDate();return {from:PER.year+"-"+pad(sm)+"-01",to:PER.year+"-"+pad(em)+"-"+pad(el)};}
@@ -1031,11 +1012,10 @@ function filterActive(o,b){
   if(b){if(b.from&&o.date<b.from)return false;if(b.to&&o.date>b.to)return false;}
   if(FILTERS.type!=="all"&&o.type!==FILTERS.type)return false;
   if(FILTERS.cats.length&&FILTERS.cats.indexOf(o.category)<0)return false;
-  if(FILTERS.accs.length&&FILTERS.accs.indexOf(o.account)<0)return false;
   return true;
 }
 function getOps(b){return state.ops.filter(function(o){return filterActive(o,b);});}
-function activeFilterCount(){return (FILTERS.type!=="all"?1:0)+FILTERS.cats.length+FILTERS.accs.length;}
+function activeFilterCount(){return (FILTERS.type!=="all"?1:0)+FILTERS.cats.length;}
 /* ================= Overview analytics ================= */
 function periodTitle(){
   if(PER.mode==="month")return MONTHS[PER.month-1]+" "+PER.year;
@@ -1101,8 +1081,8 @@ function renderOverview(){
   setPeriodLabel();
   var b=periodBounds();
   var ops=getOps(b);
-  var inc=0,exp=0,days={},catExp={},catInc={},accExp={};
-  ops.forEach(function(o){days[o.date]=1;if(o.type==="Доход"){inc+=o.amount;catInc[o.category]=(catInc[o.category]||0)+o.amount;}else{exp+=o.amount;catExp[o.category]=(catExp[o.category]||0)+o.amount;accExp[o.account]=(accExp[o.account]||0)+o.amount;}});
+  var inc=0,exp=0,days={},catExp={},catInc={};
+  ops.forEach(function(o){days[o.date]=1;if(o.type==="Доход"){inc+=o.amount;catInc[o.category]=(catInc[o.category]||0)+o.amount;}else{exp+=o.amount;catExp[o.category]=(catExp[o.category]||0)+o.amount;}});
   var bal=inc-exp,nDays=Object.keys(days).length,rate=inc?bal/inc:0;
   var pb=prevBounds();var pOps=pb?getOps(pb):[],pInc=0,pExp=0;
   pOps.forEach(function(o){if(o.type==="Доход")pInc+=o.amount;else pExp+=o.amount;});
@@ -1132,8 +1112,7 @@ function renderOverview(){
   hBars($("chartExpCat"),catExp,exp,"Нет расходов за выбранный период",10);
   $("incCatCap").textContent="Сумма и доля от всех доходов · "+money(inc);
   hBars($("chartIncCat"),catInc,inc,"Нет доходов за выбранный период",8);
-  $("accCap").textContent="Куда уходят деньги по счетам";
-  hBars($("chartAcc"),accExp,exp,"Нет расходов за выбранный период",8);
+  var groupsCap=$("groupsCap");if(groupsCap)groupsCap.textContent="Обязательные, желаемые и прочие";
   renderGroups(catExp,exp);
   renderStats(ops,inc,exp,bal,rate,nDays);
   renderTop(ops);
@@ -1141,24 +1120,44 @@ function renderOverview(){
   renderActivePills();
 }
 
+function smoothPath(pts){
+  if(pts.length<3)return "M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L");
+  var d="M"+pts[0][0]+","+pts[0][1];
+  for(var i=0;i<pts.length-1;i++){
+    var p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+    var c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6;
+    var c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
+    d+=" C"+c1x.toFixed(1)+","+c1y.toFixed(1)+" "+c2x.toFixed(1)+","+c2y.toFixed(1)+" "+p2[0]+","+p2[1];
+  }
+  return d;
+}
 function renderFlow(data){
   var el=$("chartFlow");
   var n=data.length;var any=data.some(function(d){return d.inc>0||d.exp>0;});
-  var W=1000,H=280,padL=54,padR=10,padT=14,padB=28;
+  var W=1000,H=300,padL=58,padR=18,padT=20,padB=36;
   if(!any){el.innerHTML=emptyState("Нет данных для графика","Добавьте операции за этот период или измените фильтры.");return;}
-  var maxv=0;data.forEach(function(d){maxv=Math.max(maxv,d.inc,d.exp);});maxv=maxv*1.12||1;
-  var iw=(W-padL-padR)/n;var bw=Math.max(2,Math.min(26,iw*0.3));var gap=Math.max(1,Math.min(3,iw*0.05));
+  var sumI=0,sumE=0;data.forEach(function(d){sumI+=d.inc;sumE+=d.exp;});
+  var maxv=0;data.forEach(function(d){maxv=Math.max(maxv,d.inc,d.exp);});maxv=maxv*1.18||1;
+  var avgI=sumI/n,avgE=sumE/n;
+  var iw=(W-padL-padR)/n;var bw=Math.max(2,Math.min(30,iw*0.34));var gap=Math.max(1,Math.min(4,iw*0.06));
   var y=function(v){return padT+(H-padT-padB)*(1-v/maxv);};
+  var base=H-padB;
   var s="<svg viewBox='0 0 "+W+" "+H+"' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Динамика доходов и расходов'>";
   for(var g=0;g<=4;g++){var gy=padT+(H-padT-padB)*(g/4);s+="<line x1='"+padL+"' y1='"+gy+"' x2='"+(W-padR)+"' y2='"+gy+"' stroke='rgba(0,0,0,.07)' stroke-width='1'/>";
     s+="<text x='"+(padL-8)+"' y='"+(gy+4)+"' text-anchor='end' font-size='11' fill='#86868b'>"+moneyShort(maxv*(1-g/4))+"</text>";}
+  if(avgI>maxv*0.08){var yi0=y(avgI);s+="<line x1='"+padL+"' y1='"+yi0+"' x2='"+(W-padR)+"' y2='"+yi0+"' stroke='#1d1d1f' stroke-width='1.4' stroke-dasharray='5 5' opacity='.55'/><text x='"+(W-padR)+"' y='"+(yi0-6)+"' text-anchor='end' font-size='10.5' fill='#1d1d1f' opacity='.75'>ср. доход "+moneyShort(avgI)+"</text>";}
+  if(avgE>maxv*0.08){var ye0=y(avgE);s+="<line x1='"+padL+"' y1='"+ye0+"' x2='"+(W-padR)+"' y2='"+ye0+"' stroke='#8e8e93' stroke-width='1.4' stroke-dasharray='5 5' opacity='.7'/><text x='"+(W-padR)+"' y='"+(ye0+15)+"' text-anchor='end' font-size='10.5' fill='#6e6e73'>ср. расход "+moneyShort(avgE)+"</text>";}
   var every=Math.ceil(n/12);
   data.forEach(function(d,i){
     var x0=padL+iw*i+iw/2;
     var xI=x0-bw-gap/2,xE=x0+gap/2;
-    if(d.inc>0){var yi=y(d.inc);s+="<rect x='"+xI+"' y='"+yi+"' width='"+bw+"' height='"+Math.max(1,(H-padB)-yi)+"' rx='"+Math.min(4,bw/2)+"' fill='#1d1d1f'><title>"+esc(d.title)+": доходы "+money(d.inc)+"</title></rect>";}
-    if(d.exp>0){var ye=y(d.exp);s+="<rect x='"+xE+"' y='"+ye+"' width='"+bw+"' height='"+Math.max(1,(H-padB)-ye)+"' rx='"+Math.min(4,bw/2)+"' fill='#c7c7cc'><title>"+esc(d.title)+": расходы "+money(d.exp)+"</title></rect>";}
-    if(i%every===0||i===n-1){s+="<text x='"+x0+"' y='"+(H-9)+"' text-anchor='middle' font-size='11' fill='#86868b'>"+esc(d.label)+"</text>";}
+    if(d.inc>0){var yi=y(d.inc);s+="<rect x='"+xI+"' y='"+yi+"' width='"+bw+"' height='"+Math.max(1,base-yi)+"' rx='"+Math.min(5,bw/2)+"' fill='#1d1d1f'><title>"+esc(d.title)+": доходы "+money(d.inc)+"</title></rect>";}
+    if(d.exp>0){var ye=y(d.exp);s+="<rect x='"+xE+"' y='"+ye+"' width='"+bw+"' height='"+Math.max(1,base-ye)+"' rx='"+Math.min(5,bw/2)+"' fill='#c7c7cc'><title>"+esc(d.title)+": расходы "+money(d.exp)+"</title></rect>";}
+    if(n<=8){
+      if(d.inc>0)s+="<text x='"+(xI+bw/2)+"' y='"+(y(d.inc)-6)+"' text-anchor='middle' font-size='11' font-weight='700' fill='#1d1d1f'>"+moneyShort(d.inc)+"</text>";
+      if(d.exp>0)s+="<text x='"+(xE+bw/2)+"' y='"+(y(d.exp)-6)+"' text-anchor='middle' font-size='11' fill='#6e6e73'>"+moneyShort(d.exp)+"</text>";
+    }
+    if(i%every===0||i===n-1){s+="<text x='"+x0+"' y='"+(H-10)+"' text-anchor='middle' font-size='11' fill='#86868b'>"+esc(d.label)+"</text>";}
   });
   s+="</svg>";
   el.innerHTML=s;
@@ -1170,28 +1169,39 @@ function renderCum(data){
   var cum=[],run=0;data.forEach(function(d){run+=d.net;cum.push(run);});
   var any=cum.some(function(v){return Math.abs(v)>0.01;})||data.some(function(d){return d.inc>0||d.exp>0;});
   if(!any){el.innerHTML=emptyState("Нет данных","Накопления появятся после добавления операций.");return;}
-  var W=1000,H=280,padL=54,padR=16,padT=18,padB=28;
+  var W=1000,H=300,padL=58,padR=18,padT=22,padB=36;
   var minv=Math.min.apply(null,cum.concat([0])),maxv=Math.max.apply(null,cum.concat([0]));
   if(maxv===minv){maxv+=1;minv-=1;}
-  var span=maxv-minv;maxv+=span*0.12;minv-=span*0.12;
+  var span=maxv-minv;maxv+=span*0.16;minv-=span*0.16;
   var y=function(v){return padT+(H-padT-padB)*(1-(v-minv)/(maxv-minv));};
   var x=function(i){return padL+(W-padL-padR)*(n===1?0.5:i/(n-1));};
   var s="<svg viewBox='0 0 "+W+" "+H+"' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Накопленный баланс'>";
+  s+="<defs><linearGradient id='gCum' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1d1d1f' stop-opacity='.18'/><stop offset='1' stop-color='#1d1d1f' stop-opacity='0'/></linearGradient></defs>";
   for(var g=0;g<=4;g++){var gv=minv+(maxv-minv)*(g/4),gy=y(gv);s+="<line x1='"+padL+"' y1='"+gy+"' x2='"+(W-padR)+"' y2='"+gy+"' stroke='rgba(0,0,0,.07)' stroke-width='1'/>";
     s+="<text x='"+(padL-8)+"' y='"+(gy+4)+"' text-anchor='end' font-size='11' fill='#86868b'>"+moneyShort(gv)+"</text>";}
-  var y0=y(0);s+="<line x1='"+padL+"' y1='"+y0+"' x2='"+(W-padR)+"' y2='"+y0+"' stroke='rgba(0,0,0,.22)' stroke-dasharray='4 4' stroke-width='1'/>";
-  var pts=[];cum.forEach(function(v,i){pts.push(x(i)+","+y(v));});
+  var y0=y(0);s+="<line x1='"+padL+"' y1='"+y0+"' x2='"+(W-padR)+"' y2='"+y0+"' stroke='rgba(0,0,0,.28)' stroke-dasharray='4 4' stroke-width='1'/>";
+  var pts=[];cum.forEach(function(v,i){pts.push([x(i),y(v)]);});
   if(n>1){
-    var area="M"+x(0)+","+y0+" L"+pts.join(" L")+" L"+x(n-1)+","+y0+" Z";
-    s+="<defs><linearGradient id='gCum' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1d1d1f' stop-opacity='.16'/><stop offset='1' stop-color='#1d1d1f' stop-opacity='0'/></linearGradient></defs>";
-    s+="<path d='"+area+"' fill='url(#gCum)'/>";
-    s+="<polyline points='"+pts.join(" ")+"' fill='none' stroke='#1d1d1f' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/>";
+    var lineD=smoothPath(pts);
+    var areaD=lineD+" L"+x(n-1)+","+y0+" L"+x(0)+","+y0+" Z";
+    s+="<path d='"+areaD+"' fill='url(#gCum)'/>";
+    s+="<path d='"+lineD+"' fill='none' stroke='#1d1d1f' stroke-width='2.8' stroke-linejoin='round' stroke-linecap='round'/>";
   }
-  cum.forEach(function(v,i){if(i%Math.ceil(n/8)===0||i===n-1){s+="<circle cx='"+x(i)+"' cy='"+y(v)+"' r='"+(i===n-1?5:3)+"' fill='#1d1d1f'><title>"+esc(data[i].title)+": "+money(v)+"</title></circle>";}});
-  var lastX=x(n-1),lastY=y(cum[n-1]);var anchor=lastX>W-120?"end":"middle";
-  s+="<text x='"+(lastX+(lastX>W-120?-8:0))+"' y='"+(lastY-12)+"' text-anchor='"+anchor+"' font-size='12' font-weight='700' fill='#1d1d1f'>"+money(cum[n-1])+"</text>";
-  var every=Math.ceil(n/12);
-  data.forEach(function(d,i){if(i%every===0||i===n-1)s+="<text x='"+x(i)+"' y='"+(H-9)+"' text-anchor='middle' font-size='11' fill='#86868b'>"+esc(d.label)+"</text>";});
+  var everyMark=n<=12?1:Math.ceil(n/8);
+  cum.forEach(function(v,i){
+    if(i===n-1||i%everyMark===0){
+      s+="<circle cx='"+x(i)+"' cy='"+y(v)+"' r='"+(i===n-1?5:3)+"' fill='"+(i===n-1?"#1d1d1f":"#fff")+"' stroke='#1d1d1f' stroke-width='2'><title>"+esc(data[i].title)+": "+money(v)+"</title></circle>";
+    }
+  });
+  var lx=x(n-1),ly=y(cum[n-1]);
+  var ltxt=money(cum[n-1]);
+  var pillW=Math.max(74,ltxt.length*6.4+20),pillH=24;
+  var px=Math.min(W-padR-pillW,Math.max(padL,lx-pillW/2));
+  var py=Math.max(4,ly-pillH-12);
+  s+="<rect x='"+px.toFixed(1)+"' y='"+py.toFixed(1)+"' width='"+pillW.toFixed(1)+"' height='"+pillH+"' rx='12' fill='#1d1d1f'/>";
+  s+="<text x='"+(px+pillW/2).toFixed(1)+"' y='"+(py+16).toFixed(1)+"' text-anchor='middle' font-size='12' font-weight='700' fill='#fff'>"+ltxt+"</text>";
+  var evx=Math.ceil(n/12);
+  data.forEach(function(d,i){if(i%evx===0||i===n-1)s+="<text x='"+x(i)+"' y='"+(H-10)+"' text-anchor='middle' font-size='11' fill='#86868b'>"+esc(d.label)+"</text>";});
   s+="</svg>";
   el.innerHTML=s;
 }
@@ -1205,7 +1215,7 @@ function renderGroups(catExp,total){
   if(!sum){el.innerHTML=emptyState("Нет расходов","За выбранный период расходов нет.");return;}
   var acc=0,parts=[];
   entries.forEach(function(e){if(e.v<=0)return;var a=acc/sum*360,b=(acc+e.v)/sum*360;parts.push(e.c+" "+a.toFixed(2)+"deg "+b.toFixed(2)+"deg");acc+=e.v;});
-  var html='<div class="donut-wrap"><div class="donut" style="background:conic-gradient('+parts.join(",")+')"></div>';
+  var html='<div class="donut-wrap"><div style="position:relative;flex:none"><div class="donut" style="background:conic-gradient('+parts.join(",")+')"></div><div class="donut-center"><b>'+moneyShort(sum).replace("\u00A0"," ")+'</b><span>расходы</span></div></div>';
   html+='<div class="donut-legend">';
   entries.forEach(function(e){html+='<div class="dl-row"><i class="dot" style="background:'+e.c+'"></i><span class="dl-n">'+e.g+'</span><b>'+money(e.v)+' · '+pct(sum?e.v/sum:0,1)+'</b></div>';});
   html+='</div></div>';
@@ -1215,8 +1225,8 @@ function hBars(el,map,total,emptyText,maxRows){
   var rows=Object.keys(map).map(function(k){return {k:k,v:map[k]};}).filter(function(r){return r.v>0;}).sort(function(a,b){return b.v-a.v;});
   if(!rows.length){el.innerHTML=emptyState(emptyText,"Измените период или фильтры.");return;}
   var mx=rows[0].v||1;var out='<div class="bars">';
-  rows.slice(0,maxRows||10).forEach(function(r,i){out+='<div class="bar-row"><div class="bl"><span class="bn">'+esc(r.k)+'</span><span class="bv">'+money(r.v)+' · '+pct(total?r.v/total:0,1)+'</span></div><div class="track"><div class="fill'+(i===0?"":(i<3?" mid":" light"))+'" style="width:'+Math.max(2,r.v/mx*100).toFixed(1)+'%"></div></div></div>';});
-  if(rows.length>(maxRows||10)){var rest=rows.slice(maxRows||10).reduce(function(a,r){return a+r.v;},0);out+='<div class="bar-row"><div class="bl"><span class="bn">Остальные категории ('+nf(rows.length-(maxRows||10))+')</span><span class="bv">'+money(rest)+' · '+pct(total?rest/total:0,1)+'</span></div><div class="track"><div class="fill light" style="width:'+Math.max(2,rest/mx*100).toFixed(1)+'%"></div></div></div>';}
+  rows.slice(0,maxRows||10).forEach(function(r,i){out+='<div class="bar-row"><div class="bl"><span class="bn"><i class="brank">'+(i+1)+'</i>'+esc(r.k)+'</span><span class="bv"><b>'+money(r.v)+'</b><span class="share">'+pct(total?r.v/total:0,1)+'</span></span></div><div class="track"><div class="fill'+(i===0?"":(i<3?" mid":" light"))+'" style="width:'+Math.max(2,r.v/mx*100).toFixed(1)+'%"></div></div></div>';});
+  if(rows.length>(maxRows||10)){var rest=rows.slice(maxRows||10).reduce(function(a,r){return a+r.v;},0);out+='<div class="bar-row"><div class="bl"><span class="bn"><i class="brank">…</i>Остальные категории ('+nf(rows.length-(maxRows||10))+')</span><span class="bv"><b>'+money(rest)+'</b><span class="share">'+pct(total?rest/total:0,1)+'</span></span></div><div class="track"><div class="fill light" style="width:'+Math.max(2,rest/mx*100).toFixed(1)+'%"></div></div></div>';}
   out+='</div>';el.innerHTML=out;
 }
 
@@ -1254,23 +1264,25 @@ function renderTop(ops){
   var out='<div class="op-list" style="margin:-4px 0">';
   top.forEach(function(o){
     var inc=o.type==="Доход";
-    out+='<div class="op '+(inc?"inc":"exp")+'" data-op="'+esc(o.id)+'"><div class="ic">'+(inc?"+":"−")+'</div><div class="t"><div class="n">'+esc(o.category)+'</div><div class="s">'+esc(o.account)+(o.comment?" · "+esc(o.comment):"")+' · '+fmtDate(o.date)+'</div></div><div class="amt">'+(inc?"+":"−")+' '+money(o.amount)+'</div></div>';
+    out+='<div class="op '+(inc?"inc":"exp")+'" data-op="'+esc(o.id)+'"><div class="ic">'+(inc?"+":"−")+'</div><div class="t"><div class="n">'+esc(o.category)+'</div><div class="s">'+(o.comment?esc(o.comment)+" · ":"")+fmtDate(o.date)+'</div></div><div class="amt">'+(inc?"+":"−")+' '+money(o.amount)+'</div></div>';
   });
   out+='</div>';el.innerHTML=out;
 }
 
+function totalMoney(){
+  var inc=0,exp=0;state.ops.forEach(function(o){if(o.type==="Доход")inc+=o.amount;else exp+=o.amount;});
+  return inc-exp;
+}
 function renderCapitalSummary(){
   var el=$("capSummary");
-  var debt=0,pay=0;state.debts.forEach(function(d){debt+=d.balance;if(d.balance>0)pay+=d.payment;});
-  var invVal=0,invCost=0;state.inv.forEach(function(x){invVal+=x.qty*x.cur;invCost+=x.qty*x.buy;});
+  var debt=0,pay=0;state.debts.forEach(function(d){debt+=d.balance;if(d.balance>0.005)pay+=d.payment;});
   var gSaved=0,gTarget=0;state.goals.forEach(function(g){gSaved+=g.saved;gTarget+=g.target;});
-  var nw=invVal+gSaved-debt;var invRet=invCost?(invVal-invCost)/invCost:0;
+  var cash=totalMoney();
   el.innerHTML=
-    '<div class="stat"><div class="s-l">Чистый капитал</div><div class="s-v" style="'+(nw<0?'color:var(--red)':'')+'">'+money(nw)+'</div><div class="s-s">портфель + накопления − долги</div></div>'+
-    '<div class="stat"><div class="s-l">Остаток долга</div><div class="s-v">'+money(debt)+'</div><div class="s-s">платежи '+money(pay)+' в месяц</div></div>'+
-    '<div class="stat"><div class="s-l">Портфель</div><div class="s-v">'+money(invVal)+'</div><div class="s-s">'+(invCost?'доходность '+(invRet>=0?"+":"−")+pct(Math.abs(invRet),1):"активов: "+nf(state.inv.length))+'</div></div>'+
+    '<div class="stat"><div class="s-l">Всего денег</div><div class="s-v" style="'+(cash<0?'color:var(--red)':'')+'">'+money(cash)+'</div><div class="s-s">доходы минус расходы за всё время</div></div>'+
+    '<div class="stat"><div class="s-l">Долги и кредиты</div><div class="s-v">'+money(debt)+'</div><div class="s-s">платежи '+money(pay)+' в месяц</div></div>'+
     '<div class="stat"><div class="s-l">Накоплено по целям</div><div class="s-v">'+money(gSaved)+'</div><div class="s-s">'+(gTarget?'из '+money(gTarget)+" · "+pct(gSaved/gTarget,0):"целей пока нет")+'</div></div>'+
-    '<div style="grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;margin-top:2px"><button class="link" data-goto="debts">Долги →</button><button class="link" data-goto="invest">Инвестиции →</button><button class="link" data-goto="goals">Цели →</button></div>';
+    '<div style="grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;margin-top:2px"><button class="link" data-goto="debts">Долги →</button><button class="link" data-goto="goals">Цели →</button></div>';
 }
 
 function emptyState(title,sub){
@@ -1286,13 +1298,11 @@ function renderFilterPanel(){
   incNames().forEach(function(c){if(cats.indexOf(c)<0)cats.push(c);});
   state.ops.forEach(function(o){if(cats.indexOf(o.category)<0)cats.push(o.category);});
   $("fCats").innerHTML=cats.map(function(c){return '<button class="chip sm'+(FILTERS.cats.indexOf(c)>=0?" on":"")+'" data-fcat="'+esc(c)+'">'+esc(c)+'</button>';}).join("");
-  $("fAccs").innerHTML=accNames().map(function(a){return '<button class="chip sm'+(FILTERS.accs.indexOf(a)>=0?" on":"")+'" data-facc="'+esc(a)+'">'+esc(a)+'</button>';}).join("");
 }
 function renderActivePills(){
   var el=$("activeFilters");var html="";
   if(FILTERS.type!=="all")html+='<span class="pill">Тип: '+FILTERS.type+' <button data-rm="type" aria-label="Убрать фильтр">×</button></span>';
   FILTERS.cats.forEach(function(c){html+='<span class="pill">'+esc(c)+' <button data-rm="cat" data-v="'+esc(c)+'" aria-label="Убрать категорию">×</button></span>';});
-  FILTERS.accs.forEach(function(a){html+='<span class="pill">'+esc(a)+' <button data-rm="acc" data-v="'+esc(a)+'" aria-label="Убрать счёт">×</button></span>';});
   if(html)html+='<button class="link" data-rm="all">Сбросить всё</button>';
   el.innerHTML=html;
   var n=activeFilterCount();var b=$("filterBadge");b.hidden=!n;b.textContent=n;
@@ -1304,16 +1314,12 @@ function refreshOpsSelects(){
   var cs=$("opsCat");var cur=cs.value;
   cs.innerHTML='<option value="">Все категории</option>'+cats.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join("");
   cs.value=cur;
-  var as=$("opsAcc");var curA=as.value;
-  as.innerHTML='<option value="">Все счета</option>'+accNames().map(function(a){return '<option value="'+esc(a)+'">'+esc(a)+'</option>';}).join("");
-  as.value=curA;
 }
 function renderOps(){
   var ops=state.ops.filter(function(o){
     if(OPF.type!=="all"&&o.type!==OPF.type)return false;
     if(OPF.cat&&o.category!==OPF.cat)return false;
-    if(OPF.acc&&o.account!==OPF.acc)return false;
-    if(OPF.search){var q=OPF.search.toLowerCase();if((o.category+" "+(o.account||"")+" "+(o.comment||"")+" "+o.date).toLowerCase().indexOf(q)<0)return false;}
+    if(OPF.search){var q=OPF.search.toLowerCase();if((o.category+" "+(o.comment||"")+" "+o.date).toLowerCase().indexOf(q)<0)return false;}
     return true;
   });
   ops.sort(function(a,b){
@@ -1336,7 +1342,7 @@ function renderOps(){
     out+='<div class="op-day"><div class="op-day-h"><h4>'+fmtDateLong(d)+'</h4><span class="day-sum">'+(ge?"−"+money(ge):"")+(gi?(ge?" · ":"")+"+"+money(gi):"")+'</span></div>';
     groups[d].forEach(function(o){
       var inc2=o.type==="Доход";
-      out+='<div class="op '+(inc2?"inc":"exp")+'" data-op="'+esc(o.id)+'"><div class="ic">'+(inc2?"+":"−")+'</div><div class="t"><div class="n">'+esc(o.category)+'</div><div class="s">'+esc(o.account)+(o.comment?" · "+esc(o.comment):"")+'</div></div><div class="amt">'+(inc2?"+":"−")+' '+money(o.amount)+'</div><button class="del" data-del-op="'+esc(o.id)+'" aria-label="Удалить операцию">×</button></div>';
+      out+='<div class="op '+(inc2?"inc":"exp")+'" data-op="'+esc(o.id)+'"><div class="ic">'+(inc2?"+":"−")+'</div><div class="t"><div class="n">'+esc(o.category)+'</div><div class="s">'+(o.comment?esc(o.comment):fmtDate(o.date))+'</div></div><div class="amt">'+(inc2?"+":"−")+' '+money(o.amount)+'</div><button class="del" data-del-op="'+esc(o.id)+'" aria-label="Удалить операцию">×</button></div>';
     });
     out+='</div>';
   });
@@ -1362,6 +1368,51 @@ function debtForecast(d){
   }
   return {months:n,totalInterest:totalInt,payoffDate:addMonthsISO(d.nextDate||todayISO(),n-1),closed:false,impossible:false};
 }
+function debtSchedule(d){
+  var bal=num(d.balance),pay=num(d.payment),r=num(d.rate)/100/12;
+  var rows=[];if(bal<=0.005||!(pay>0))return rows;
+  var guard=0;
+  while(bal>0.005&&guard<600){
+    var int=round2(bal*r);
+    if(pay<=int+0.005)break;
+    var pr=Math.min(bal,round2(pay-int));
+    bal=round2(bal-pr);
+    rows.push({n:guard+1,date:addMonthsISO(d.nextDate||todayISO(),guard),payment:round2(pr+int),interest:int,principal:pr,balanceAfter:bal});
+    guard++;
+  }
+  return rows;
+}
+function renderDebtForecast(active){
+  var el=$("debtForecastChart");if(!el)return;
+  if(!active.length){el.innerHTML=emptyState("Платежей нет","Добавьте долг, чтобы увидеть прогноз платежей.");return;}
+  var base=new Date(),keys=[];var i;
+  for(i=0;i<12;i++){var d0=new Date(base.getFullYear(),base.getMonth()+i,1);keys.push(d0.getFullYear()+"-"+pad(d0.getMonth()+1));}
+  var map={};keys.forEach(function(k){map[k]={principal:0,interest:0,total:0};});
+  active.forEach(function(d){debtSchedule(d).forEach(function(r){var k=r.date.slice(0,7);if(map[k]){map[k].interest+=r.interest;map[k].principal+=r.principal;map[k].total+=r.payment;}});});
+  var maxv=0;keys.forEach(function(k){maxv=Math.max(maxv,map[k].total);});
+  if(!(maxv>0)){el.innerHTML=emptyState("В ближайшие 12 месяцев платежей нет","Проверьте даты платежей у долгов.");return;}
+  maxv*=1.18;
+  var W=1000,H=300,padL=58,padR=18,padT=18,padB=38;
+  var iw=(W-padL-padR)/keys.length,bw=Math.max(8,Math.min(44,iw*0.5));
+  var y=function(v){return padT+(H-padT-padB)*(1-v/maxv);};
+  var baseY=H-padB;
+  var s="<svg viewBox='0 0 "+W+" "+H+"' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Прогноз платежей по долгам на 12 месяцев'>";
+  for(var g=0;g<=4;g++){var gy=padT+(H-padT-padB)*(g/4);s+="<line x1='"+padL+"' y1='"+gy+"' x2='"+(W-padR)+"' y2='"+gy+"' stroke='rgba(0,0,0,.07)' stroke-width='1'/>";
+    s+="<text x='"+(padL-8)+"' y='"+(gy+4)+"' text-anchor='end' font-size='11' fill='#86868b'>"+moneyShort(maxv*(1-g/4))+"</text>";}
+  keys.forEach(function(k,i2){
+    var m=map[k],x0=padL+iw*i2+iw/2-bw/2;
+    var xI=x0,xE4=x0;
+    if(m.total>0){
+      var yP=y(m.principal),yT=y(m.total);
+      s+="<rect x='"+xI+"' y='"+yT+"' width='"+bw+"' height='"+Math.max(1,y(m.principal)-yT)+"' rx='"+Math.min(4,bw/2)+"' fill='#d1d1d6'><title>"+MONTHS[Number(k.slice(5,7))-1]+" "+k.slice(0,4)+": проценты "+money(m.interest)+"</title></rect>";
+      s+="<rect x='"+xI+"' y='"+yP+"' width='"+bw+"' height='"+Math.max(1,baseY-yP)+"' rx='"+Math.min(4,bw/2)+"' fill='#1d1d1f'><title>"+MONTHS[Number(k.slice(5,7))-1]+" "+k.slice(0,4)+": всего "+money(m.total)+", из них тело "+money(m.principal)+", проценты "+money(m.interest)+"</title></rect>";
+      s+="<text x='"+(xI+bw/2)+"' y='"+(yT-6)+"' text-anchor='middle' font-size='10.5' font-weight='700' fill='#1d1d1f'>"+moneyShort(m.total)+"</text>";
+    }
+    s+="<text x='"+(padL+iw*i2+iw/2)+"' y='"+(H-12)+"' text-anchor='middle' font-size='11' fill='#86868b'>"+MONTHS[Number(k.slice(5,7))-1].slice(0,3)+"</text>";
+  });
+  s+="</svg>";
+  el.innerHTML=s;
+}
 function avgMonthlyIncome(){
   var from=addMonthsISO(todayISO(),-5).slice(0,7)+"-01";var sum=0;
   state.ops.forEach(function(o){if(o.type==="Доход"&&o.date>=from)sum+=o.amount;});
@@ -1371,30 +1422,52 @@ function avgMonthlyIncome(){
 }
 function renderDebts(){
   var active=state.debts.filter(function(d){return d.balance>0.005;});
-  var total=0,pay=0,totalInt=0,hasImpossible=false;
+  var total=0,pay=0,totalInt=0,hasImpossible=false,maxPayoff="";
   state.debts.forEach(function(d){total+=d.balance;});
-  active.forEach(function(d){pay+=d.payment;var f=debtForecast(d);if(f.impossible)hasImpossible=true;else totalInt+=f.totalInterest||0;});
+  active.forEach(function(d){
+    pay+=d.payment;var f=debtForecast(d);
+    if(f.impossible)hasImpossible=true;
+    else{totalInt+=f.totalInterest||0;if(f.payoffDate&&f.payoffDate>maxPayoff)maxPayoff=f.payoffDate;}
+  });
   var avgInc=avgMonthlyIncome();var load=avgInc?pay/avgInc:0;
   var nearest=active.slice().sort(function(a,b){return a.nextDate<b.nextDate?-1:1;})[0];
-  var dtxt=nearest?fmtDateLong(nearest.nextDate).replace(" "+nearest.nextDate.slice(0,4),""):"—";
   $("debtKpis").innerHTML=
-    '<div class="kpi hero"><div class="k-l">Ближайший платёж</div><div class="k-v">'+(nearest?money(nearest.payment):"—")+'</div><div class="k-s"><span>'+(nearest?esc(nearest.name)+" · "+fmtDate(nearest.nextDate):"платежей нет")+'</span></div></div>'+
-    '<div class="kpi"><div class="k-l">Общий остаток долга</div><div class="k-v">'+money(total)+'</div><div class="k-s"><span>в работе: '+nf(active.length)+'</span></div></div>'+
-    '<div class="kpi"><div class="k-l">Платежи в месяц</div><div class="k-v">'+money(pay)+'</div><div class="k-s"><span>'+(load?'это '+pct(load,1)+' от среднего дохода':'нет данных о доходе')+'</span></div></div>';
+    '<div class="kpi hero"><div class="k-l">Общий остаток долга</div><div class="k-v">'+money(total)+'</div><div class="k-s"><span>в работе: '+nf(active.length)+'</span><span>'+(hasImpossible?'есть проблемный платёж':'переплата по процентам '+money(totalInt))+'</span></div></div>'+
+    '<div class="kpi"><div class="k-l">Платёж в месяц</div><div class="k-v">'+money(pay)+'</div><div class="k-s"><span>'+(load?'это '+pct(load,1)+' от среднего дохода':'нет данных о доходе')+'</span></div></div>'+
+    '<div class="kpi"><div class="k-l">Ближайший платёж</div><div class="k-v">'+(nearest?money(nearest.payment):"—")+'</div><div class="k-s"><span>'+(nearest?esc(nearest.name)+" · "+fmtDate(nearest.nextDate):"платежей нет")+'</span></div></div>'+
+    '<div class="kpi"><div class="k-l">Долг будет закрыт</div><div class="k-v">'+((!hasImpossible&&maxPayoff)?fmtDate(maxPayoff):"—")+'</div><div class="k-s"><span>'+(hasImpossible?"платёж меньше процентов":"при текущих платежах")+'</span></div></div>';
+
+  var loadEl=$("debtLoad");
+  if(loadEl){
+    if(avgInc>0){
+      var tone=load<0.2?{t:"Низкая",c:"low"}:load<0.35?{t:"Умеренная",c:"mid"}:{t:"Высокая",c:"high"};
+      var meterW=Math.max(2,Math.min(100,load/0.6*100));
+      loadEl.innerHTML=
+        '<div class="load-top"><div><div class="k-l">Долговая нагрузка</div><div class="load-v">'+pct(load,1)+' <span class="load-tag '+tone.c+'">'+tone.t+'</span></div></div>'+
+        '<div class="load-note">Платежи <b>'+money(pay)+'</b> в месяц<br>из среднего дохода <b>'+money(avgInc)+'</b></div></div>'+
+        '<div class="load-meter"><i style="width:'+meterW.toFixed(1)+'%"></i></div>'+
+        '<div class="load-scale"><span>0%</span><span>20%</span><span>35%</span><span>60%+</span></div>';
+    }else{
+      loadEl.innerHTML='<div class="load-top"><div><div class="k-l">Долговая нагрузка</div><div class="load-v">—</div></div><div class="load-note">Добавьте доходы, чтобы рассчитать нагрузку как долю платежей от среднего дохода.</div></div>';
+    }
+  }
+
   var ex=$("debtExtra");
   if(ex)ex.innerHTML=
     '<div class="stat"><div class="s-l">Осталось процентов</div><div class="s-v">'+(hasImpossible?"—":money(totalInt))+'</div><div class="s-s">'+(hasImpossible?'есть долг, где платёж меньше процентов':'прогноз по текущим платежам')+'</div></div>'+
     '<div class="stat"><div class="s-l">Средний доход в месяц</div><div class="s-v">'+money(avgInc)+'</div><div class="s-s">по последним 6 месяцам</div></div>'+
-    '<div class="stat"><div class="s-l">Долговая нагрузка</div><div class="s-v">'+(load?pct(load,1):"—")+'</div><div class="s-s">платежи к доходу</div></div>';
+    '<div class="stat"><div class="s-l">Долг к годовому доходу</div><div class="s-v">'+(avgInc?'×'+nf(total/(avgInc*12),1):"—")+'</div><div class="s-s">остаток долга / доход за год</div></div>'+
+    '<div class="stat"><div class="s-l">Осталось платежей</div><div class="s-v">'+nf(active.reduce(function(s,d){var f=debtForecast(d);return s+(f.months||0);},0))+'</div><div class="s-s">суммарно по всем долгам</div></div>';
 
-  // structure and upcoming
-  var byName={};active.forEach(function(d){byName[d.name]=(byName[d.name]||0)+d.balance;});
-  hBars($("debtStructure"),byName,total,"Нет активных долгов",6);
+  // structure, forecast and upcoming
+  var entries=active.map(function(d,i){return {g:d.name,v:d.balance,c:PALETTE[i%PALETTE.length]};}).sort(function(a,b){return b.v-a.v;});
+  $("debtStructure").innerHTML=total?donutHtml(entries,total,moneyShort(total).replace("\u00A0"," "),"долг"):emptyState("Нет активных долгов","Добавьте долг, чтобы увидеть структуру.");
+  renderDebtForecast(active);
   var up=active.slice().sort(function(a,b){return a.nextDate<b.nextDate?-1:1;});
   if(!up.length){$("debtUpcoming").innerHTML=emptyState("Платежей нет","Все долги погашены или ещё не добавлены.");}
   else{
     var u='<div class="op-list" style="margin:-4px 0">';
-    up.slice(0,3).forEach(function(d){
+    up.slice(0,5).forEach(function(d){
       var dd=parseISO(d.nextDate);var days=daysBetween(todayISO(),d.nextDate);
       u+='<div class="op" data-pay-debt="'+esc(d.id)+'" style="cursor:pointer"><div class="ic" style="flex-direction:column;line-height:1.05;font-size:11px"><b style="font-size:15px">'+dd.getDate()+'</b>'+MONTHS[dd.getMonth()].slice(0,3).toLowerCase()+'</div><div class="t"><div class="n">'+esc(d.name)+'</div><div class="s">'+(days<0?"просрочен":(days===0?"сегодня":("через "+days+" "+(days%10===1&&days%100!==11?"день":((days%10>=2&&days%10<=4&&(days%100<10||days%100>=20))?"дня":"дней")))))+'</div></div><div class="amt">'+money(d.payment)+'</div></div>';
     });
@@ -1407,10 +1480,10 @@ function renderDebts(){
   state.debts.forEach(function(d){
     var f=debtForecast(d);var paid=Math.max(0,d.principal-d.balance);var prog=d.principal?Math.min(100,paid/d.principal*100):0;
     var closed=d.balance<=0.005;
-    var meta='<span class="tag">'+esc(d.type)+'</span>'+(d.rate>0?'<span class="tag">'+nf(d.rate,1)+'% годовых</span>':'<span class="tag">без процентов</span>')+(closed?'<span class="tag dark">Погашен</span>':'');
+    var meta='<span class="tag">'+esc(d.type)+'</span>'+(d.rate>0?'<span class="tag">'+nf(d.rate,1)+'% годовых</span>':'<span class="tag">без процентов</span>')+'<span class="tag">срок '+nf(d.term)+' мес.</span>'+(closed?'<span class="tag dark">Погашен</span>':'');
     var info='<div><div class="il">Платёж в месяц</div><div class="iv">'+money(d.payment)+'</div></div>'+
       '<div><div class="il">Ставка</div><div class="iv">'+nf(d.rate,1)+'%</div></div>'+
-      '<div><div class="il">Срок кредита</div><div class="iv">'+nf(d.term)+' мес.'+(f.months!=null?" · осталось "+nf(f.months):"")+'</div></div>'+
+      '<div><div class="il">Осталось платежей</div><div class="iv">'+(closed?"0":(f.months!=null?nf(f.months)+" мес.":"—"))+'</div></div>'+
       '<div><div class="il">Следующий платёж</div><div class="iv">'+(closed?"—":fmtDate(d.nextDate))+'</div></div>'+
       '<div><div class="il">Осталось процентов</div><div class="iv">'+(f.impossible?"—":money(f.totalInterest||0))+'</div></div>'+
       '<div><div class="il">Дата погашения</div><div class="iv">'+(f.impossible?"—":(closed?"Погашен":fmtDate(f.payoffDate)))+'</div></div>';
@@ -1419,6 +1492,16 @@ function renderDebts(){
       var last=d.payments.slice(-4).reverse();
       hist='<div class="dc-history"><h5>История платежей · '+nf(d.payments.length)+'</h5>'+last.map(function(p){return '<div class="hist-row"><span>'+fmtDate(p.date)+' · проценты '+money(p.interest)+', тело '+money(p.principal)+'</span><b>−'+money(p.amount)+'</b></div>';}).join("")+'</div>';
     }
+    var sched="";
+    if(!closed){
+      var sch=debtSchedule(d);
+      if(sch.length){
+        var rows=sch.slice(0,60);
+        sched='<details class="more debt-more"><summary>График платежей<span class="sum-hint">'+nf(sch.length)+' платежей · переплата '+money(f.totalInterest||0)+'</span></summary><div class="more-body sched-wrap"><table class="sched"><thead><tr><th>№</th><th>Дата</th><th>Платёж</th><th>Проценты</th><th>Тело</th><th>Остаток</th></tr></thead><tbody>'+
+          rows.map(function(r){return '<tr><td>'+r.n+'</td><td>'+fmtDate(r.date)+'</td><td><b>'+money(r.payment)+'</b></td><td>'+money(r.interest)+'</td><td>'+money(r.principal)+'</td><td>'+money(r.balanceAfter)+'</td></tr>';}).join("")+
+          '</tbody></table>'+(sch.length>rows.length?'<div class="hintline" style="text-align:left">Показаны первые '+rows.length+' из '+nf(sch.length)+' платежей.</div>':"")+'</div></details>';
+      }
+    }
     html+='<div class="debt-card" data-debt-card="'+esc(d.id)+'">'+
       '<div class="dc-top"><div><div class="dc-name">'+esc(d.name)+'</div><div class="dc-meta">'+meta+'</div></div>'+
       '<div class="dc-actions"><button class="icon-btn" data-edit-debt="'+esc(d.id)+'" aria-label="Редактировать долг"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>'+
@@ -1426,13 +1509,12 @@ function renderDebts(){
       '<div class="dc-main"><div class="dc-bal">'+money(d.balance)+' <small>из '+money(d.principal)+'</small></div>'+
       (closed?'<span class="tag dark">Долг погашен</span>':'<button class="btn btn-dark" data-pay-debt="'+esc(d.id)+'">Оплатить платёж</button>')+'</div>'+
       '<div class="dc-prog"><div class="pl"><span>Выплачено '+pct(prog/100,0)+'</span><span>'+money(paid)+'</span></div><div class="track"><div class="fill" style="width:'+prog.toFixed(1)+'%"></div></div></div>'+
-      '<div class="dc-info">'+info+'</div>'+hist+'</div>';
+      '<div class="dc-info">'+info+'</div>'+hist+sched+'</div>';
   });
   box.innerHTML=html;
 }
 
-/* ================= Investments ================= */
-function invMetrics(x){var cost=num(x.qty)*num(x.buy),val=num(x.qty)*num(x.cur);return {cost:cost,val:val,profit:val-cost,ret:cost?(val-cost)/cost:0};}
+/* ================= Shared chart helpers ================= */
 function donutHtml(entries,total,centerTop,centerBottom){
   if(!total)return "";
   var acc=0,parts=[];
@@ -1442,42 +1524,6 @@ function donutHtml(entries,total,centerTop,centerBottom){
   h+='</div></div>';return h;
 }
 var PALETTE=["#1d1d1f","#48484a","#6e6e73","#8e8e93","#aeaeb2","#c7c7cc","#e5e5ea"];
-function renderInvest(){
-  var rows=state.inv.map(function(x){var m=invMetrics(x);return Object.assign({},x,m);});
-  var val=0,cost=0;rows.forEach(function(r){val+=r.val;cost+=r.cost;});
-  var profit=val-cost,ret=cost?profit/cost:0;
-  var best=rows.slice().sort(function(a,b){return b.ret-a.ret;})[0];
-  var largest=rows.slice().sort(function(a,b){return b.val-a.val;})[0];
-  $("invKpis").innerHTML=
-    '<div class="kpi hero"><div class="k-l">Стоимость портфеля</div><div class="k-v">'+money(val)+'</div><div class="k-s"><span>вложено '+money(cost)+'</span></div></div>'+
-    '<div class="kpi"><div class="k-l">Результат</div><div class="k-v" style="'+(profit<0?'color:var(--red)':'')+'">'+(profit>=0?"+":"")+money(profit)+'</div><div class="k-s"><span class="'+(profit>=0?"pos":"neg")+'">'+(profit>=0?"+":"")+pct(ret,1)+'</span><span>доходность</span></div></div>'+
-    '<div class="kpi"><div class="k-l">Активов в портфеле</div><div class="k-v">'+nf(rows.length)+'</div><div class="k-s"><span>'+(best?("лучший: "+esc(best.name)):"по текущим ценам")+'</span></div></div>';
-
-  // type donut
-  var byType={};rows.forEach(function(r){byType[r.type]=(byType[r.type]||0)+r.val;});
-  var entries=Object.keys(byType).sort(function(a,b){return byType[b]-byType[a];}).map(function(t,i){return {g:t,v:byType[t],c:PALETTE[i%PALETTE.length]};});
-  $("invTypeDonut").innerHTML=val?donutHtml(entries,val,moneyShort(val).replace("\u00A0"," "),"портфель"):emptyState("Портфель пуст","Добавьте первый актив кнопкой «Актив».");
-
-  // profit bars
-  var pb=rows.slice().sort(function(a,b){return b.profit-a.profit;});
-  if(!pb.length){$("invProfitBars").innerHTML=emptyState("Нет активов","Добавьте актив, чтобы увидеть результат.");}
-  else{
-    var mx=Math.max.apply(null,pb.map(function(r){return Math.abs(r.profit);}).concat([1]));
-    var h='<div class="bars">';
-    pb.forEach(function(r){var w=Math.max(2,Math.abs(r.profit)/mx*100);h+='<div class="bar-row"><div class="bl"><span class="bn">'+esc(r.name)+'</span><span class="bv" style="color:'+(r.profit>=0?"var(--ink)":"var(--red)")+'">'+(r.profit>=0?"+":"−")+money(Math.abs(r.profit))+' · '+(r.ret>=0?"+":"−")+pct(Math.abs(r.ret),1)+'</span></div><div class="track"><div class="fill'+(r.profit<0?" light":"")+'" style="width:'+w.toFixed(1)+'%;'+(r.profit<0?"background:var(--red);opacity:.55":"")+'"></div></div></div>';});
-    h+='</div>';$("invProfitBars").innerHTML=h;
-  }
-
-  // list
-  $("invListCap").textContent=rows.length?"Нажмите на актив, чтобы изменить цену или количество":"";
-  if(!rows.length){$("invList").innerHTML=emptyState("Активов пока нет","Добавьте вклад, акции, облигации или другой актив.");return;}
-  var l='';
-  rows.forEach(function(r){
-    var share=val?r.val/val:0;
-    l+='<div class="inv-row" data-edit-inv="'+esc(r.id)+'"><div class="inv-ava">'+esc(r.name.trim().charAt(0).toUpperCase()||"А")+'</div><div class="inv-main"><div class="inv-name">'+esc(r.name)+'</div><div class="inv-sub">'+esc(r.type)+' · '+nf(r.qty,2)+' шт × '+money(r.buy)+' → '+money(r.cur)+' · доля '+pct(share,1)+'</div></div><div class="inv-val"><b>'+money(r.val)+'</b><div class="pl '+(r.profit>=0?"pos":"neg")+'">'+(r.profit>=0?"+":"−")+money(Math.abs(r.profit))+' · '+(r.ret>=0?"+":"−")+pct(Math.abs(r.ret),1)+'</div></div></div>';
-  });
-  $("invList").innerHTML=l;
-}
 
 /* ================= Goals ================= */
 function goalMetrics(g){
@@ -1568,16 +1614,15 @@ function renderHome(){
   if(!recent.length){$("homeRecent").innerHTML=emptyState("Операций пока нет","Нажмите «Добавить расход» или «Сказать голосом» выше.");}
   else{
     var rout='<div class="op-list" style="margin:-6px 0">';
-    recent.forEach(function(o){var inc=o.type==="Доход";rout+='<div class="op '+(inc?"inc":"exp")+'" data-op="'+esc(o.id)+'"><div class="ic">'+(inc?"+":"−")+'</div><div class="t"><div class="n">'+esc(o.category)+'</div><div class="s">'+fmtDate(o.date)+' · '+esc(o.account)+(o.comment?" · "+esc(o.comment):"")+'</div></div><div class="amt">'+(inc?"+":"−")+' '+money(o.amount)+'</div></div>';});
+    recent.forEach(function(o){var inc=o.type==="Доход";rout+='<div class="op '+(inc?"inc":"exp")+'" data-op="'+esc(o.id)+'"><div class="ic">'+(inc?"+":"−")+'</div><div class="t"><div class="n">'+esc(o.category)+'</div><div class="s">'+fmtDate(o.date)+(o.comment?" · "+esc(o.comment):"")+'</div></div><div class="amt">'+(inc?"+":"−")+' '+money(o.amount)+'</div></div>';});
     $("homeRecent").innerHTML=rout+'</div>';
   }
   var debt=0,pay=0;state.debts.forEach(function(d){debt+=d.balance;if(d.balance>0.005)pay+=d.payment;});
-  var invVal=0,invCost=0;state.inv.forEach(function(x){invVal+=x.qty*x.cur;invCost+=x.qty*x.buy;});
   var gSaved=0,gTarget=0;state.goals.forEach(function(g){gSaved+=g.saved;gTarget+=g.target;});
-  var ret=invCost?(invVal-invCost)/invCost:0;
+  var cash=totalMoney();
   $("homeCapital").innerHTML=
+    '<div class="home-cap-row" data-goto="overview" style="cursor:pointer"><div class="home-cap-icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10h19"/><circle cx="17" cy="14.5" r="1.2" fill="currentColor" stroke="none"/></svg></div><div class="home-cap-main"><div class="hc-t">Всего денег</div><div class="hc-s">доходы минус расходы за всё время</div></div><div class="home-cap-val" style="'+(cash<0?'color:var(--red)':'')+'">'+money(cash)+'</div></div>'+
     '<div class="home-cap-row" data-goto="debts" style="cursor:pointer"><div class="home-cap-icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg></div><div class="home-cap-main"><div class="hc-t">Долги и кредиты</div><div class="hc-s">'+(debt>0?("платежи "+money(pay)+" в месяц"):"долгов нет")+'</div></div><div class="home-cap-val">'+money(debt)+'</div></div>'+
-    '<div class="home-cap-row" data-goto="invest" style="cursor:pointer"><div class="home-cap-icon"><svg viewBox="0 0 24 24"><path d="M3.5 17.5l5.5-6 4 3.5 7.5-8"/><path d="M15 7h5.5v5.5"/></svg></div><div class="home-cap-main"><div class="hc-t">Инвестиции</div><div class="hc-s">'+(invCost?("вложено "+money(invCost)):"пока нет активов")+'</div></div><div class="home-cap-val">'+money(invVal)+(invCost?'<small class="'+(ret>=0?"pos":"neg")+'">'+(ret>=0?"+":"−")+pct(Math.abs(ret),1)+'</small>':"")+'</div></div>'+
     '<div class="home-cap-row" data-goto="goals" style="cursor:pointer"><div class="home-cap-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></div><div class="home-cap-main"><div class="hc-t">Цели накоплений</div><div class="hc-s">'+(gTarget?("накоплено "+pct(gSaved/gTarget,0)+" от "+money(gTarget)+" · нужно ещё "+money(Math.max(0,gTarget-gSaved))):"целей пока нет")+'</div></div><div class="home-cap-val">'+money(gSaved)+'</div></div>';
 }
 function renderSettings(){
@@ -1588,14 +1633,13 @@ function renderSettings(){
   if(!sd.options.length){var opts='<option value="0">Не указывать</option>';for(var i=1;i<=28;i++)opts+='<option value="'+i+'">'+i+' число</option>';sd.innerHTML=opts;}
   sd.value=String(state.settings.salaryDay||0);
   $("setStorageNote").textContent=SERVER?"Данные сохраняются в вашей Google Таблице через Apps Script.":"Данные сохраняются локально в этом браузере (localStorage). Делайте резервные копии через «Скачать JSON».";
-  var usageCat={},usageAcc={};state.ops.forEach(function(o){usageCat[o.category]=(usageCat[o.category]||0)+1;usageAcc[o.account]=(usageAcc[o.account]||0)+1;});
+  var usageCat={};state.ops.forEach(function(o){usageCat[o.category]=(usageCat[o.category]||0)+1;});
   function row(name,tag,kind){
-    var used=kind==="account"?(usageAcc[name]||0):(usageCat[name]||0);
+    var used=usageCat[name]||0;
     return '<div class="set-item"><span class="si-name">'+esc(name)+'</span>'+(tag?'<span class="tag">'+esc(tag)+'</span>':"")+(used?'<span class="tag">'+nf(used)+'</span>':"")+'<button type="button" class="ai-remove" data-set-del="'+kind+'" data-v="'+esc(name)+'" aria-label="Удалить '+esc(name)+'"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>';
   }
   $("setExpList").innerHTML=expCats().map(function(c){return row(c.name,c.group,"expense");}).join("");
   $("setIncList").innerHTML=incNames().map(function(c){return row(c,"","income");}).join("");
-  $("setAccList").innerHTML=accNames().map(function(a){return row(a,"","account");}).join("");
 }
 function saveSettings(){
   var name=$("setName").value.trim().slice(0,30),budget=Math.max(0,num($("setBudget").value)),sd=Math.round(num($("setSalaryDay").value));
@@ -1604,18 +1648,13 @@ function saveSettings(){
   save();renderAll();toast("Настройки сохранены");
 }
 function addSettingItem(kind){
-  var inpId=kind==="expense"?"newExpName":(kind==="income"?"newIncName":"newAccName");
+  var inpId=kind==="expense"?"newExpName":"newIncName";
   var name=$(inpId).value.trim().replace(/\s+/g," ").slice(0,30);
   if(!name){toast("Введите название");return;}
-  if(kind==="account"){
-    if(accNames().some(function(a){return a.toLowerCase()===name.toLowerCase();})){toast("Такой счёт уже есть");return;}
-    state.settings.accounts.push(name);
-  }else{
-    var all=expNames().concat(incNames()).map(function(x){return x.toLowerCase();});
-    if(all.indexOf(name.toLowerCase())>=0){toast("Такая категория уже есть");return;}
-    if(kind==="expense")state.settings.expenseCats.push({name:name,group:$("newExpGroup").value||"Прочее"});
-    else state.settings.incomeCats.push(name);
-  }
+  var all=expNames().concat(incNames()).map(function(x){return x.toLowerCase();});
+  if(all.indexOf(name.toLowerCase())>=0){toast("Такая категория уже есть");return;}
+  if(kind==="expense")state.settings.expenseCats.push({name:name,group:$("newExpGroup").value||"Прочее"});
+  else state.settings.incomeCats.push(name);
   $(inpId).value="";save();renderAll();toast("Добавлено: "+name);
 }
 function deleteSettingItem(kind,name){
@@ -1629,19 +1668,13 @@ function deleteSettingItem(kind,name){
     if(used2){toast("Нельзя удалить: категория используется в "+nf(used2)+" операциях");return;}
     if(incNames().length<=1){toast("Должна остаться хотя бы одна категория доходов");return;}
     state.settings.incomeCats=state.settings.incomeCats.filter(function(c){return c!==name;});
-  }else{
-    var used3=state.ops.filter(function(o){return o.account===name;}).length;
-    if(used3){toast("Нельзя удалить: счёт используется в "+nf(used3)+" операциях");return;}
-    if(accNames().length<=1){toast("Должен остаться хотя бы один счёт");return;}
-    state.settings.accounts=state.settings.accounts.filter(function(a){return a!==name;});
   }
   FILTERS.cats=FILTERS.cats.filter(function(c){return expNames().indexOf(c)>=0||incNames().indexOf(c)>=0;});
-  FILTERS.accs=FILTERS.accs.filter(function(a){return accNames().indexOf(a)>=0;});
   save();renderAll();toast("Удалено: "+name);
 }
 
 function renderAll(){
-  refreshOpsSelects();renderFilterPanel();renderHome();renderOverview();renderOps();renderDebts();renderInvest();renderGoals();renderSettings();
+  refreshOpsSelects();renderFilterPanel();renderHome();renderOverview();renderOps();renderDebts();renderGoals();renderSettings();
 }
 /* ================= Modal system ================= */
 var MODAL={open:false};
@@ -1657,6 +1690,17 @@ function closeSheet(){
   document.body.style.overflow="";MODAL.open=false;
   setTimeout(function(){if(!MODAL.open)$("sheet").innerHTML="";},360);
 }
+var CONFIRM={onOk:null};
+function askConfirm(opt){
+  CONFIRM.onOk=opt.onOk||null;
+  $("confirmSheet").innerHTML='<div class="confirm-ic">?</div><h2 class="confirm-title">'+esc(opt.title||"Удалить запись?")+'</h2><p class="confirm-text">'+esc(opt.text||"")+'</p><div class="confirm-actions"><button type="button" class="btn btn-soft" id="cfCancel">'+esc(opt.cancel||"Отмена")+'</button><button type="button" class="btn '+(opt.danger===false?"btn-dark":"btn-danger")+'" id="cfOk">'+esc(opt.ok||"Удалить")+'</button></div>';
+  $("confirmOvl").classList.add("open");$("confirmOvl").setAttribute("aria-hidden","false");
+  $("cfCancel").onclick=closeConfirm;
+  $("cfOk").onclick=function(){var fn=CONFIRM.onOk;closeConfirm();if(fn)fn();};
+  setTimeout(function(){var b=$("cfCancel");if(b)b.focus();},60);
+}
+function closeConfirm(){$("confirmOvl").classList.remove("open");$("confirmOvl").setAttribute("aria-hidden","true");CONFIRM.onOk=null;}
+function confirmOpen(){return $("confirmOvl").classList.contains("open");}
 function sheetHead(title,editing){
   return '<div class="mhead"><h2>'+title+'</h2><button class="mclose" data-close aria-label="Закрыть"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button></div>';
 }
@@ -1672,14 +1716,13 @@ function bindSubmitEnter(){
 var opType="Расход",opCat=null,editOpId=null;
 function openOpModal(type,op){
   editOpId=op?op.id:null;opType=op?op.type:(type==="Доход"?"Доход":"Расход");opCat=op?op.category:null;
-  var accs=accNames().map(function(a){return '<option'+(op&&op.account===a?" selected":"")+'>'+esc(a)+'</option>';}).join("");
   openSheet(
     sheetHead(op?"Редактировать операцию":"Новая операция",!!op)+
     (op?"":'<button type="button" class="ai-link" id="opAiLink">Опишите словами или голосом → ИИ-помощник</button>')+
     '<div class="toggle"><button type="button" id="tgExpense" class="'+(opType==="Расход"?"on":"")+'">Расход</button><button type="button" id="tgIncome" class="'+(opType==="Доход"?"on":"")+'">Доход</button></div>'+
     '<div class="field"><label for="mAmount">Сумма</label><div class="amount-wrap"><input class="inp" id="mAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" value="'+(op?op.amount:"")+'"><span class="cur">₽</span></div></div>'+
     '<div class="field"><label>Категория</label><div class="chips" id="catChips"></div></div>'+
-    '<div class="row2"><div class="field"><label for="mDate">Дата</label><input class="inp" id="mDate" type="date" value="'+(op?op.date:todayISO())+'"></div><div class="field"><label for="mAcc">Счёт</label><select class="inp" id="mAcc">'+accs+'</select></div></div>'+
+    '<div class="field"><label for="mDate">Дата</label><input class="inp" id="mDate" type="date" value="'+(op?op.date:todayISO())+'"></div>'+
     '<div class="field"><label for="mComment">Комментарий <span class="hint">(необязательно)</span></label><input class="inp" id="mComment" type="text" maxlength="200" placeholder="Например, продукты на неделю" value="'+(op?esc(op.comment):"")+'"></div>'+
     '<div class="err" id="mErr"></div>'+
     '<div class="mfoot">'+(op?'<button class="btn btn-soft" id="mDelete" style="color:var(--red)">Удалить</button>':"")+'<button class="btn btn-dark" id="mSubmit">'+(op?"Сохранить":(opType==="Доход"?"Добавить доход":"Добавить расход"))+'</button></div>'+
@@ -1717,17 +1760,20 @@ function submitOp(){
   amount=round2(amount);
   if(editOpId){
     var op=state.ops.find(function(o){return o.id===editOpId;});
-    if(op){op.amount=amount;op.date=date;op.type=opType;op.category=opCat;op.account=$("mAcc").value;op.comment=$("mComment").value.trim();}
+    if(op){op.amount=amount;op.date=date;op.type=opType;op.category=opCat;op.comment=$("mComment").value.trim();}
     toast("Операция обновлена");
   }else{
-    state.ops.push({id:uid(),date:date,type:opType,category:opCat,account:$("mAcc").value,amount:amount,comment:$("mComment").value.trim()});
+    state.ops.push({id:uid(),date:date,type:opType,category:opCat,amount:amount,comment:$("mComment").value.trim()});
     toast((opType==="Доход"?"Доход":"Расход")+" добавлен · "+money(amount));
   }
   save();closeSheet();renderAll();
 }
 function deleteOp(id){
-  state.ops=state.ops.filter(function(o){return o.id!==id;});
-  save();closeSheet();renderAll();toast("Операция удалена");
+  var op=state.ops.find(function(o){return o.id===id;});if(!op)return;
+  askConfirm({title:"Удалить операцию?",text:"«"+op.category+"» на "+money(op.amount)+" от "+fmtDate(op.date)+". Это действие нельзя отменить.",ok:"Удалить",onOk:function(){
+    state.ops=state.ops.filter(function(o){return o.id!==id;});
+    save();closeSheet();renderAll();toast("Операция удалена");
+  }});
 }
 
 /* ---------- Debt modal ---------- */
@@ -1736,35 +1782,36 @@ function openDebtModal(d){
   var types=DEBT_TYPES.map(function(t){return '<option'+(d&&d.type===t?" selected":"")+'>'+t+'</option>';}).join("");
   openSheet(
     sheetHead(editing?"Редактировать долг":"Новый долг",editing)+
-    '<div class="field"><label for="dName">Название</label><input class="inp" id="dName" type="text" maxlength="60" placeholder="Например, Автокредит" value="'+(d?esc(d.name):"")+'"></div>'+
+    '<div class="field"><label for="dName">Название</label><input class="inp" id="dName" type="text" maxlength="60" placeholder="Например, Ипотека или Автокредит" value="'+(d?esc(d.name):"")+'"></div>'+
     '<div class="row2"><div class="field"><label for="dType">Тип</label><select class="inp" id="dType">'+types+'</select></div><div class="field"><label for="dRate">Ставка, % годовых</label><input class="inp" id="dRate" type="number" min="0" step="0.1" placeholder="14" value="'+(d?d.rate:"")+'"></div></div>'+
-    '<div class="row2"><div class="field"><label for="dPrincipal">Сумма долга</label><input class="inp" id="dPrincipal" type="number" min="0" step="100" placeholder="500000" value="'+(d?d.principal:"")+'"></div><div class="field"><label for="dTerm">Срок, месяцев</label><input class="inp" id="dTerm" type="number" min="1" step="1" placeholder="60" value="'+(d?d.term:"")+'"></div></div>'+
-    (editing?'<div class="field"><label for="dBalance">Текущий остаток</label><input class="inp" id="dBalance" type="number" min="0" step="100" value="'+d.balance+'"></div>':"")+
-    '<div class="row2"><div class="field"><label for="dPayment">Платёж в месяц</label><input class="inp" id="dPayment" type="number" min="0" step="50" placeholder="рассчитается" value="'+(d?d.payment:"")+'"></div><div class="field"><label for="dNext">Следующий платёж</label><input class="inp" id="dNext" type="date" value="'+(d?d.nextDate:nextDateFor(new Date().getDate()))+'"></div></div>'+
+    '<div class="row2"><div class="field"><label for="dPrincipal">Сумма долга</label><input class="inp" id="dPrincipal" type="number" min="0" step="100" placeholder="500000" value="'+(d?d.principal:"")+'"></div><div class="field"><label for="dBalance">Текущий остаток</label><input class="inp" id="dBalance" type="number" min="0" step="100" placeholder="если ещё не платили — как сумма" value="'+(d?d.balance:"")+'"></div></div>'+
+    '<div class="row2"><div class="field"><label for="dTerm">Срок, месяцев</label><input class="inp" id="dTerm" type="number" min="1" step="1" placeholder="60" value="'+(d?d.term:"")+'"></div><div class="field"><label for="dPayment">Платёж в месяц</label><input class="inp" id="dPayment" type="number" min="0" step="50" placeholder="рассчитается" value="'+(d?d.payment:"")+'"></div></div>'+
+    '<div class="field"><label for="dNext">Дата следующего платежа</label><input class="inp" id="dNext" type="date" value="'+(d?d.nextDate:nextDateFor(new Date().getDate()))+'"></div>'+
     '<div class="form-note" id="dNote"></div>'+
     '<div class="err" id="dErr"></div>'+
     '<div class="mfoot">'+(editing?'<button class="btn btn-soft" id="dDelete" style="color:var(--red)">Удалить</button>':"")+'<button class="btn btn-dark" id="dSubmit">'+(editing?"Сохранить":"Добавить долг")+'</button></div>'+
-    '<div class="hintline">Платёж рассчитывается по аннуитетной формуле, его можно изменить вручную</div>'
+    '<div class="hintline">Платёж считается по аннуитету от остатка и срока, его можно изменить вручную</div>'
   );
   var autoPay=!editing;
   function calc(){
-    var S=num($("dPrincipal").value),rate=num($("dRate").value),n=Math.round(num($("dTerm").value));
-    if(autoPay&&S>0&&n>0){$("dPayment").value=round2(annuity(S,rate,n));}
+    var S=num($("dPrincipal").value),bal=num($("dBalance").value),rate=num($("dRate").value),n=Math.round(num($("dTerm").value));
+    if(!(bal>0)&&S>0&&!$("dBalance").value)bal=S;
+    if(autoPay&&bal>0&&n>0){$("dPayment").value=round2(annuity(bal,rate,n));}
     var pay=num($("dPayment").value);var f={months:null,totalInterest:null,payoffDate:""};
-    if(S>0&&pay>0){var bal=editing?num($("dBalance").value):S;f=debtForecast({balance:bal,payment:pay,rate:rate,nextDate:$("dNext").value});}
+    if(bal>0&&pay>0){f=debtForecast({balance:bal,payment:pay,rate:rate,nextDate:$("dNext").value});}
     var note="";
-    if(pay>0&&S>0&&n>0){
-      var total=pay*n;
-      note='<div class="fn-row"><span>Платёж по аннуитету</span><b>'+money(annuity(S,rate,n))+'</b></div><div class="fn-row"><span>Всего к возврату</span><b>'+money(total)+'</b></div><div class="fn-row"><span>Переплата за срок</span><b>'+money(Math.max(0,total-S))+'</b></div>'+
-        (f.months!=null&&f.payoffDate?'<div class="fn-row"><span>Прогноз погашения при этом платеже</span><b>'+fmtDate(f.payoffDate)+' · '+nf(f.months)+' мес.</b></div>':(f.impossible?'<div class="fn-row"><span style="color:var(--red)">Платёж меньше процентов — долг не уменьшится</span><b></b></div>':""));
-    }else{note='<div class="fn-row"><span>Укажите сумму, ставку, срок и платёж</span><b></b></div>';}
+    if(pay>0&&bal>0){
+      var total=f.months!=null?pay*f.months:null;
+      note='<div class="fn-row"><span>Платёж по аннуитету</span><b>'+money(annuity(bal,rate,Math.max(1,n||1)))+'</b></div>'+
+        (f.months!=null?'<div class="fn-row"><span>Осталось платежей</span><b>'+nf(f.months)+' мес. до '+fmtDate(f.payoffDate)+'</b></div><div class="fn-row"><span>Всего к возврату</span><b>'+money(total)+'</b></div><div class="fn-row"><span>Переплата</span><b>'+money(Math.max(0,total-bal))+'</b></div>':'<div class="fn-row"><span style="color:var(--red)">Платёж меньше процентов — долг не уменьшится</span><b></b></div>');
+    }else{note='<div class="fn-row"><span>Укажите сумму, остаток, ставку, срок и платёж</span><b></b></div>';}
     $("dNote").innerHTML=note;
   }
-  ["dPrincipal","dRate","dTerm","dNext"].forEach(function(id){$(id).addEventListener("input",calc);});
+  ["dPrincipal","dRate","dTerm","dNext","dBalance"].forEach(function(id){$(id).addEventListener("input",calc);});
   $("dPayment").addEventListener("input",function(){autoPay=false;calc();});
-  if(editing)$("dBalance").addEventListener("input",calc);
   $("dSubmit").onclick=function(){
     var name=$("dName").value.trim();var principal=num($("dPrincipal").value);var rate=Math.max(0,num($("dRate").value));var term=Math.round(num($("dTerm").value));var payment=num($("dPayment").value);var next=$("dNext").value;
+    var balRaw=$("dBalance").value.trim();var balance=balRaw===""?principal:Math.max(0,num(balRaw));
     if(!name){$("dErr").textContent="Введите название долга.";return;}
     if(!(principal>0)){$("dErr").textContent="Введите сумму долга больше нуля.";return;}
     if(!(term>=1)){$("dErr").textContent="Срок должен быть не меньше 1 месяца.";return;}
@@ -1772,10 +1819,10 @@ function openDebtModal(d){
     if(!next){$("dErr").textContent="Укажите дату следующего платежа.";return;}
     if(editing){
       var dd=state.debts.find(function(x){return x.id===d.id;});
-      if(dd){dd.name=name;dd.type=$("dType").value;dd.principal=principal;dd.balance=Math.max(0,num($("dBalance").value));dd.rate=rate;dd.term=term;dd.payment=payment;dd.nextDate=next;}
+      if(dd){dd.name=name;dd.type=$("dType").value;dd.principal=principal;dd.balance=balance;dd.rate=rate;dd.term=term;dd.payment=payment;dd.nextDate=next;}
       toast("Долг обновлён");
     }else{
-      state.debts.push({id:uid(),name:name,type:$("dType").value,principal:principal,balance:principal,rate:rate,term:term,payment:payment,nextDate:next,payments:[]});
+      state.debts.push({id:uid(),name:name,type:$("dType").value,principal:principal,balance:balance,rate:rate,term:term,payment:payment,nextDate:next,payments:[]});
       toast("Долг добавлен · платёж "+money(payment)+" в месяц");
     }
     save();closeSheet();renderAll();
@@ -1785,9 +1832,10 @@ function openDebtModal(d){
 }
 function deleteDebt(id){
   var d=state.debts.find(function(x){return x.id===id;});if(!d)return;
-  if(!confirm("Удалить долг «"+d.name+"» вместе с историей платежей?"))return;
-  state.debts=state.debts.filter(function(x){return x.id!==id;});
-  save();closeSheet();renderAll();toast("Долг удалён");
+  askConfirm({title:"Удалить долг?",text:"«"+d.name+"» и всю историю платежей по нему. Это действие нельзя отменить.",ok:"Удалить",onOk:function(){
+    state.debts=state.debts.filter(function(x){return x.id!==id;});
+    save();closeSheet();renderAll();toast("Долг удалён");
+  }});
 }
 
 /* ---------- Debt payment modal ---------- */
@@ -1795,14 +1843,13 @@ function openPayModal(id){
   var d=state.debts.find(function(x){return x.id===id;});if(!d)return;
   if(d.balance<=0.005){toast("Этот долг уже погашен");return;}
   var catOpts=expNames().map(function(c){return '<option'+(c==="Погашение кредитов"?" selected":"")+'>'+esc(c)+'</option>';}).join("");
-  var accOpts=accNames().map(function(a){return '<option>'+esc(a)+'</option>';}).join("");
   openSheet(
     sheetHead("Платёж по долгу",true)+
     '<div class="form-note"><div class="fn-row"><span>Долг</span><b>'+esc(d.name)+'</b></div><div class="fn-row"><span>Остаток сейчас</span><b>'+money(d.balance)+'</b></div><div class="fn-row"><span>Ставка</span><b>'+nf(d.rate,1)+'% годовых</b></div></div>'+
     '<div class="row2"><div class="field"><label for="pAmount">Сумма платежа</label><input class="inp" id="pAmount" type="number" min="0" step="50" value="'+d.payment+'"></div><div class="field"><label for="pDate">Дата платежа</label><input class="inp" id="pDate" type="date" value="'+todayISO()+'"></div></div>'+
     '<div class="form-note" id="pPreview"></div>'+
     '<label class="check"><input type="checkbox" id="pAddOp" checked> Добавить платёж в расходы</label>'+
-    '<div class="row2" id="pOpRow"><div class="field"><label for="pOpCat">Категория расхода</label><select class="inp" id="pOpCat">'+catOpts+'</select></div><div class="field"><label for="pOpAcc">Счёт</label><select class="inp" id="pOpAcc">'+accOpts+'</select></div></div>'+
+    '<div class="field" id="pOpRow"><label for="pOpCat">Категория расхода</label><select class="inp" id="pOpCat">'+catOpts+'</select></div>'+
     '<div class="err" id="pErr"></div>'+
     '<div class="mfoot"><button class="btn btn-soft" data-close>Отмена</button><button class="btn btn-dark" id="pSubmit">Провести платёж</button></div>'
   );
@@ -1812,7 +1859,7 @@ function openPayModal(id){
     $("pPreview").innerHTML='<div class="fn-row"><span>Проценты за период</span><b>'+money(parts.interest)+'</b></div><div class="fn-row"><span>В тело долга</span><b>'+money(parts.principal)+'</b></div><div class="fn-row"><span>Остаток после платежа</span><b>'+money(parts.newBalance)+'</b></div>'+(warn?'<div class="fn-row"><span style="color:var(--red)">Платёж не покрывает проценты — долг не уменьшится</span><b></b></div>':"");
   }
   $("pAmount").addEventListener("input",preview);preview();
-  $("pAddOp").addEventListener("change",function(){$("pOpRow").style.display=this.checked?"grid":"none";});
+  $("pAddOp").addEventListener("change",function(){$("pOpRow").style.display=this.checked?"":"none";});
   $("pSubmit").onclick=function(){
     var amt=num($("pAmount").value);var date=$("pDate").value;
     if(!(amt>0)){$("pErr").textContent="Введите сумму платежа больше нуля.";return;}
@@ -1822,56 +1869,12 @@ function openPayModal(id){
     d.balance=parts.newBalance;d.nextDate=addMonthsISO(d.nextDate,1);
     d.payments.push({id:uid(),date:date,amount:parts.payment,interest:parts.interest,principal:parts.principal,balanceAfter:parts.newBalance});
     if($("pAddOp").checked){
-      state.ops.push({id:uid(),date:date,type:"Расход",category:$("pOpCat").value,account:$("pOpAcc").value,amount:parts.payment,comment:"Платёж по долгу «"+d.name+"»"});
+      state.ops.push({id:uid(),date:date,type:"Расход",category:$("pOpCat").value,amount:parts.payment,comment:"Платёж по долгу «"+d.name+"»"});
     }
     save();closeSheet();renderAll();
     toast(d.balance<=0.005?("Долг «"+d.name+"» погашен"):("Платёж проведён · остаток "+money(d.balance)));
   };
   bindSubmitEnter();setTimeout(function(){$("pAmount").focus();$("pAmount").select();},80);
-}
-
-/* ---------- Investment modal ---------- */
-function openInvModal(x){
-  var editing=!!x;
-  var types=INV_TYPES.map(function(t){return '<option'+(x&&x.type===t?" selected":"")+'>'+t+'</option>';}).join("");
-  openSheet(
-    sheetHead(editing?"Редактировать актив":"Новый актив",editing)+
-    '<div class="field"><label for="iName">Название</label><input class="inp" id="iName" type="text" maxlength="60" placeholder="Например, Акции Сбербанк" value="'+(x?esc(x.name):"")+'"></div>'+
-    '<div class="row2"><div class="field"><label for="iType">Тип</label><select class="inp" id="iType">'+types+'</select></div><div class="field"><label for="iQty">Количество</label><input class="inp" id="iQty" type="number" min="0" step="any" value="'+(x?x.qty:1)+'"></div></div>'+
-    '<div class="row2"><div class="field"><label for="iBuy">Цена покупки, ₽</label><input class="inp" id="iBuy" type="number" min="0" step="any" placeholder="1000" value="'+(x?x.buy:"")+'"></div><div class="field"><label for="iCur">Текущая цена, ₽</label><input class="inp" id="iCur" type="number" min="0" step="any" placeholder="1100" value="'+(x?x.cur:"")+'"></div></div>'+
-    '<div class="form-note" id="iNote"></div>'+
-    '<div class="err" id="iErr"></div>'+
-    '<div class="mfoot">'+(editing?'<button class="btn btn-soft" id="iDelete" style="color:var(--red)">Удалить</button>':"")+'<button class="btn btn-dark" id="iSubmit">'+(editing?"Сохранить":"Добавить актив")+'</button></div>'
-  );
-  function calc(){
-    var q=num($("iQty").value),b=num($("iBuy").value),c=num($("iCur").value);
-    var cost=q*b,val=q*c,pr=val-cost,ret=cost?pr/cost:0;
-    $("iNote").innerHTML='<div class="fn-row"><span>Вложено</span><b>'+money(cost)+'</b></div><div class="fn-row"><span>Текущая стоимость</span><b>'+money(val)+'</b></div><div class="fn-row"><span>Результат</span><b style="color:'+(pr<0?"var(--red)":"var(--ink)")+'">'+(pr>=0?"+":"")+money(pr)+' · '+(ret>=0?"+":"−")+pct(Math.abs(ret),1)+'</b></div>';
-  }
-  ["iQty","iBuy","iCur"].forEach(function(id){$(id).addEventListener("input",calc);});
-  $("iSubmit").onclick=function(){
-    var name=$("iName").value.trim();var qty=num($("iQty").value);var buy=num($("iBuy").value);var cur=num($("iCur").value);
-    if(!name){$("iErr").textContent="Введите название актива.";return;}
-    if(!(qty>0)){$("iErr").textContent="Количество должно быть больше нуля.";return;}
-    if(buy<0||cur<0){$("iErr").textContent="Цены не могут быть отрицательными.";return;}
-    if(editing){
-      var xx=state.inv.find(function(i){return i.id===x.id;});
-      if(xx){xx.name=name;xx.type=$("iType").value;xx.qty=qty;xx.buy=buy;xx.cur=cur;}
-      toast("Актив обновлён");
-    }else{
-      state.inv.push({id:uid(),name:name,type:$("iType").value,qty:qty,buy:buy,cur:cur});
-      toast("Актив добавлен");
-    }
-    save();closeSheet();renderAll();
-  };
-  if(editing)$("iDelete").onclick=function(){deleteInv(x.id);};
-  calc();bindSubmitEnter();setTimeout(function(){$("iName").focus();},80);
-}
-function deleteInv(id){
-  var x=state.inv.find(function(i){return i.id===id;});if(!x)return;
-  if(!confirm("Удалить актив «"+x.name+"»?"))return;
-  state.inv=state.inv.filter(function(i){return i.id!==id;});
-  save();closeSheet();renderAll();toast("Актив удалён");
 }
 
 /* ---------- Goal modal & fund modal ---------- */
@@ -1915,9 +1918,10 @@ function openGoalModal(g){
 }
 function deleteGoal(id){
   var g=state.goals.find(function(x){return x.id===id;});if(!g)return;
-  if(!confirm("Удалить цель «"+g.name+"»?"))return;
-  state.goals=state.goals.filter(function(x){return x.id!==id;});
-  save();closeSheet();renderAll();toast("Цель удалена");
+  askConfirm({title:"Удалить цель?",text:"«"+g.name+"» и все накопления по ней. Это действие нельзя отменить.",ok:"Удалить",onOk:function(){
+    state.goals=state.goals.filter(function(x){return x.id!==id;});
+    save();closeSheet();renderAll();toast("Цель удалена");
+  }});
 }
 function openFundModal(id){
   var g=state.goals.find(function(x){return x.id===id;});if(!g)return;
@@ -1999,14 +2003,10 @@ function ruleParse(text){
     if(!isInc){
       for(i=0;i<CAT_RULES.length;i++){var hit=false;for(k=0;k<CAT_RULES[i][0].length;k++){if(l.indexOf(CAT_RULES[i][0][k])>=0){cat=CAT_RULES[i][1];hit=true;break;}}if(hit)break;}
     }
-    var acc="Карта";
-    if(/наличн/.test(l))acc="Наличные";else if(/втор[ао][яй] карт/.test(l))acc="Вторая карта";else if(/накопит/.test(l))acc="Накопительный счёт";else if(/вклад/.test(l))acc="Вклад";else if(/брокер/.test(l))acc="Брокерский счёт";
     var validCats=isInc?incNames():expNames();
     if(validCats.indexOf(cat)<0)cat=validCats.indexOf("Прочее")>=0?"Прочее":validCats[0];
-    var validAccs=accNames();
-    if(validAccs.indexOf(acc)<0)acc=validAccs[0];
     var comment=ch.replace(/\s+/g," ").trim();if(comment.length>80)comment=comment.slice(0,80);
-    ops.push({type:isInc?"Доход":"Расход",amount:round2(amt),category:cat,account:acc,date:date,comment:comment});
+    ops.push({type:isInc?"Доход":"Расход",amount:round2(amt),category:cat,date:date,comment:comment});
   });
   if(!ops.length)return {operations:[],error:"Не удалось найти сумму. Назовите число, например: «кофе 350» или «такси 450 вчера»."};
   return {operations:ops,error:""};
@@ -2115,7 +2115,7 @@ function aiDoParse(){
 function renderAiDrafts(){
   var res=$("aiResult");if(!res)return;
   if(!AI.drafts.length){res.innerHTML="";return;}
-  var html='<div class="ai-res-head">Проверьте, что я понял</div><div class="ai-src">'+(AI.source?("Источник разбора: "+esc(AI.source)+". "):"")+'Можно поправить сумму, категорию, дату и счёт.</div>';
+  var html='<div class="ai-res-head">Проверьте, что я понял</div><div class="ai-src">'+(AI.source?("Источник разбора: "+esc(AI.source)+". "):"")+'Можно поправить сумму, категорию, дату и комментарий.</div>';
   AI.drafts.forEach(function(d,i){
     var cats=d.type==="Доход"?incNames():expNames();
     html+='<div class="ai-draft">'+
@@ -2123,9 +2123,8 @@ function renderAiDrafts(){
       '<input class="inp sm" type="number" min="0" step="0.01" data-ai="amount" data-i="'+i+'" value="'+d.amount+'" aria-label="Сумма"><span style="color:var(--sec);font-weight:600">₽</span>'+
       '<button type="button" class="ai-remove" data-ai-remove="'+i+'" aria-label="Убрать операцию"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>'+
       '<div class="row2"><div class="field"><label>Категория</label><select class="inp sm" data-ai="category" data-i="'+i+'" aria-label="Категория">'+cats.map(function(c){return '<option'+(d.category===c?" selected":"")+'>'+esc(c)+'</option>';}).join("")+'</select></div>'+
-      '<div class="field"><label>Счёт</label><select class="inp sm" data-ai="account" data-i="'+i+'" aria-label="Счёт">'+accNames().map(function(a){return '<option'+(d.account===a?" selected":"")+'>'+esc(a)+'</option>';}).join("")+'</select></div></div>'+
-      '<div class="row2"><div class="field"><label>Дата</label><input class="inp sm" type="date" data-ai="date" data-i="'+i+'" value="'+esc(d.date)+'" aria-label="Дата"></div>'+
-      '<div class="field"><label>Комментарий</label><input class="inp sm" type="text" maxlength="200" data-ai="comment" data-i="'+i+'" value="'+esc(d.comment||"")+'" aria-label="Комментарий"></div></div></div>';
+      '<div class="field"><label>Дата</label><input class="inp sm" type="date" data-ai="date" data-i="'+i+'" value="'+esc(d.date)+'" aria-label="Дата"></div></div>'+
+      '<div class="field"><label>Комментарий</label><input class="inp sm" type="text" maxlength="200" data-ai="comment" data-i="'+i+'" value="'+esc(d.comment||"")+'" aria-label="Комментарий"></div></div>';
   });
   html+='<button class="btn btn-dark btn-full" id="aiAddAll">Добавить всё ('+AI.drafts.length+')</button><div class="hintline">Ничего не сохраняется, пока вы не нажмёте «Добавить всё»</div>';
   res.innerHTML=html;
@@ -2137,7 +2136,7 @@ function aiAddAll(){
   AI.drafts.forEach(function(d){if(!(num(d.amount)>0)||!d.category||!d.date)bad=true;});
   if(bad){$("aiErr").textContent="Проверьте суммы и даты: у каждой операции должна быть сумма больше нуля.";return;}
   AI.drafts.forEach(function(d){
-    state.ops.push({id:uid(),date:d.date,type:d.type==="Доход"?"Доход":"Расход",category:d.category,account:d.account,amount:round2(num(d.amount)),comment:String(d.comment||"").trim().slice(0,200)});
+    state.ops.push({id:uid(),date:d.date,type:d.type==="Доход"?"Доход":"Расход",category:d.category,amount:round2(num(d.amount)),comment:String(d.comment||"").trim().slice(0,200)});
   });
   var n=AI.drafts.length;
   save();closeSheet();renderAll();toast("Добавлено операций: "+n);
@@ -2146,10 +2145,10 @@ function aiAddAll(){
 /* ================= Onboarding (первый запуск) ================= */
 var ONB=null;
 var ONB_PRESETS={
-  basic:{title:"Базовый набор",desc:"Самое нужное для большинства: 8 категорий расходов, 4 дохода, 3 счёта",exp:["Жильё и ипотека","Коммунальные услуги","Продукты","Транспорт","Здоровье и аптека","Кафе и доставка","Подписки и связь","Прочее"],inc:["Зарплата","Фриланс и подработка","Проценты и дивиденды","Прочее"],acc:["Карта","Наличные","Накопительный счёт"]},
-  min:{title:"Минимум",desc:"Только основное: 4 категории расходов, 2 дохода и 2 счёта",exp:["Продукты","Транспорт","Кафе и доставка","Прочее"],inc:["Зарплата","Прочее"],acc:["Карта","Наличные"]},
-  all:{title:"Всё сразу",desc:"Полный набор категорий и счетов — лишнее можно выключить позже",exp:EXPENSE.slice(),inc:INCOME.slice(),acc:ACCOUNTS.slice()},
-  custom:{title:"Выбрать вручную",desc:"Сами отметите категории и счета — как удобно вам",exp:[],inc:[],acc:[]}
+  basic:{title:"Базовый набор",desc:"Самое нужное для большинства: 8 категорий расходов и 4 категории доходов",exp:["Жильё и ипотека","Коммунальные услуги","Продукты","Транспорт","Здоровье и аптека","Кафе и доставка","Подписки и связь","Прочее"],inc:["Зарплата","Фриланс и подработка","Проценты и дивиденды","Прочее"]},
+  min:{title:"Минимум",desc:"Только основное: 4 категории расходов и 2 категории доходов",exp:["Продукты","Транспорт","Кафе и доставка","Прочее"],inc:["Зарплата","Прочее"]},
+  all:{title:"Всё сразу",desc:"Полный набор категорий — лишнее можно выключить позже",exp:EXPENSE.slice(),inc:INCOME.slice()},
+  custom:{title:"Выбрать вручную",desc:"Сами отметите категории расходов и доходов — как удобно вам",exp:[],inc:[]}
 };
 function openOnboarding(){
   var s=state.settings||defaultSettings();
@@ -2157,8 +2156,7 @@ function openOnboarding(){
     step:1,name:s.name||"",budget:num(s.monthBudget)?String(num(s.monthBudget)):"",salaryDay:num(s.salaryDay)||0,
     preset:s.onboarded?"custom":"basic",
     exp:expCats().map(function(c){return {name:c.name,group:c.group,on:true};}),
-    inc:incNames().map(function(n){return {name:n,on:true};}),
-    acc:accNames().map(function(n){return {name:n,on:true};})
+    inc:incNames().map(function(n){return {name:n,on:true};})
   };
   renderOnboarding();
 }
@@ -2171,10 +2169,10 @@ function onbCollect(){
 function onbChosen(){
   var p=ONB.preset||"basic";
   if(p==="custom"){
-    return {title:"Свои настройки",ex:ONB.exp.filter(function(c){return c.on;}).map(function(c){return {name:c.name,group:c.group};}),inc:ONB.inc.filter(function(c){return c.on;}).map(function(c){return c.name;}),acc:ONB.acc.filter(function(c){return c.on;}).map(function(c){return c.name;})};
+    return {title:"Свои настройки",ex:ONB.exp.filter(function(c){return c.on;}).map(function(c){return {name:c.name,group:c.group};}),inc:ONB.inc.filter(function(c){return c.on;}).map(function(c){return c.name;})};
   }
   var pr=ONB_PRESETS[p]||ONB_PRESETS.basic;
-  return {title:pr.title,ex:pr.exp.map(function(n){return {name:n,group:GROUP[n]||"Прочее"};}),inc:pr.inc.slice(),acc:pr.acc.slice()};
+  return {title:pr.title,ex:pr.exp.map(function(n){return {name:n,group:GROUP[n]||"Прочее"};}),inc:pr.inc.slice()};
 }
 function renderOnboarding(){
   if(!ONB)return;
@@ -2205,14 +2203,13 @@ function renderOnboarding(){
     if(ONB.preset==="custom"){
       body+='<div class="field"><label>Категории расходов <span class="hint">(выбрано: <b id="onbExpCount">0</b>)</span></label><div class="chips" id="onbExpChips" style="max-height:150px"></div></div>'+
         '<div class="field"><label>Категории доходов <span class="hint">(выбрано: <b id="onbIncCount">0</b>)</span></label><div class="chips" id="onbIncChips"></div></div>'+
-        '<div class="field"><label>Счета <span class="hint">(выбрано: <b id="onbAccCount">0</b>)</span></label><div class="chips" id="onbAccChips"></div></div>'+
         '<div class="addline" style="margin-top:0">'+
           '<input class="inp sm" id="onbNewCat" maxlength="30" placeholder="Своя категория расходов" aria-label="Своя категория расходов">'+
           '<select class="inp sm" id="onbNewGroup" aria-label="Группа"><option>Обязательные</option><option>Желаемые</option><option>Прочее</option></select>'+
           '<button type="button" class="btn btn-soft" id="onbAddCat" style="padding:9px 12px">Добавить</button>'+
         '</div>';
     }else{
-      body+='<div class="form-note"><div class="fn-row"><span>Будет добавлено</span><b>'+ch.ex.length+' кат. расходов · '+ch.inc.length+' дох. · '+ch.acc.length+' счетов</b></div><div class="fn-row"><span>Изменить позже</span><b>Настройки → Категории и счета</b></div></div>';
+      body+='<div class="form-note"><div class="fn-row"><span>Будет добавлено</span><b>'+ch.ex.length+' кат. расходов · '+ch.inc.length+' кат. доходов</b></div><div class="fn-row"><span>Изменить позже</span><b>Настройки → Категории</b></div></div>';
     }
   }else{
     var ch2=onbChosen();
@@ -2221,7 +2218,7 @@ function renderOnboarding(){
         '<div class="fn-row"><span>Имя</span><b>'+(ONB.name?esc(ONB.name):"не указано")+'</b></div>'+
         '<div class="fn-row"><span>Бюджет на месяц</span><b>'+(num(ONB.budget)>0?money(num(ONB.budget)):"по доходам месяца")+'</b></div>'+
         '<div class="fn-row"><span>День зарплаты</span><b>'+(ONB.salaryDay?ONB.salaryDay+" число":"не указан")+'</b></div>'+
-        '<div class="fn-row"><span>Набор категорий</span><b>'+esc(ch2.title)+' · '+ch2.ex.length+' расх. · '+ch2.inc.length+' дох. · '+ch2.acc.length+' счетов</b></div>'+
+        '<div class="fn-row"><span>Набор категорий</span><b>'+esc(ch2.title)+' · '+ch2.ex.length+' расх. · '+ch2.inc.length+' дох.</b></div>'+
       '</div>'+
       '<div class="form-note"><div class="fn-row"><span>Где менять позже</span><b>Нижнее меню → «Настройки»</b></div></div>';
   }
@@ -2259,9 +2256,8 @@ function renderOnboarding(){
       function updCounts(){
         $("onbExpCount").textContent=ONB.exp.filter(function(c){return c.on;}).length;
         $("onbIncCount").textContent=ONB.inc.filter(function(c){return c.on;}).length;
-        $("onbAccCount").textContent=ONB.acc.filter(function(c){return c.on;}).length;
       }
-      chips(ONB.exp,"onbExpChips","exp");chips(ONB.inc,"onbIncChips","inc");chips(ONB.acc,"onbAccChips","acc");updCounts();
+      chips(ONB.exp,"onbExpChips","exp");chips(ONB.inc,"onbIncChips","inc");updCounts();
       $("onbAddCat").onclick=function(){
         var inp=$("onbNewCat"),val=inp.value.trim().replace(/\s+/g," ").slice(0,30);
         if(!val){toast("Введите название категории");return;}
@@ -2281,7 +2277,6 @@ function onbNext(){
   if(ONB.step===2&&ONB.preset==="custom"){
     if(!ONB.exp.some(function(c){return c.on;})){$("onbErr").textContent="Оставьте хотя бы одну категорию расходов.";return;}
     if(!ONB.inc.some(function(c){return c.on;})){$("onbErr").textContent="Оставьте хотя бы одну категорию доходов.";return;}
-    if(!ONB.acc.some(function(c){return c.on;})){$("onbErr").textContent="Оставьте хотя бы один счёт.";return;}
   }
   if(ONB.step<3){ONB.step++;renderOnboarding();}
 }
@@ -2289,19 +2284,17 @@ function onbFinish(openSettings){
   if(!ONB)return;
   onbCollect();
   var ch=onbChosen();
-  var ex=ch.ex.slice(),inc=ch.inc.slice(),acc=ch.acc.slice();
+  var ex=ch.ex.slice(),inc=ch.inc.slice();
   // сохраняем всё, что уже используется в операциях, чтобы ничего не сломать
   state.ops.forEach(function(o){
     if(o.type==="Расход"&&!ex.some(function(c){return c.name===o.category;}))ex.push({name:o.category,group:GROUP[o.category]||"Прочее"});
     if(o.type==="Доход"&&inc.indexOf(o.category)<0)inc.push(o.category);
-    if(o.account&&acc.indexOf(o.account)<0)acc.push(o.account);
   });
-  if(!ex.length||!inc.length||!acc.length){toast("Выберите хотя бы одну категорию и счёт");return;}
+  if(!ex.length||!inc.length){toast("Выберите хотя бы одну категорию расходов и доходов");return;}
   var s=state.settings;
   s.name=ONB.name.slice(0,30);s.monthBudget=Math.max(0,num(ONB.budget));s.salaryDay=Math.max(0,Math.min(28,ONB.salaryDay||0));
-  s.expenseCats=ex;s.incomeCats=inc;s.accounts=acc;s.onboarded=true;ONB=null;
+  s.expenseCats=ex;s.incomeCats=inc;s.onboarded=true;ONB=null;
   FILTERS.cats=FILTERS.cats.filter(function(c){return inc.indexOf(c)>=0||ex.some(function(x){return x.name===c;});});
-  FILTERS.accs=FILTERS.accs.filter(function(a){return acc.indexOf(a)>=0;});
   save();closeSheet();renderAll();
   if(openSettings)switchView("settings");else switchView("home");
   toast(openSettings?"Настройки открыты — меняйте что угодно в любой момент":"Готово! Приложение настроено под вас");
@@ -2328,8 +2321,8 @@ function exportJson(){
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="finansy-data-"+todayISO()+".json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
 }
 function exportCsv(){
-  var lines=['Дата;Тип;Категория;Счёт;Сумма;Комментарий'];
-  state.ops.forEach(function(o){lines.push([o.date,o.type,o.category,o.account||"",o.amount,o.comment||""].map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(";"));});
+  var lines=['Дата;Тип;Категория;Сумма;Комментарий'];
+  state.ops.forEach(function(o){lines.push([o.date,o.type,o.category,o.amount,o.comment||""].map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(";"));});
   var blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="finansy-operations-"+todayISO()+".csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
 }
@@ -2345,24 +2338,19 @@ function importJson(file){
 }
 
 /* ================= View switching & events ================= */
-var VIEWS=["home","ops","overview","debts","invest","goals","settings"];
-var CAPITAL=["debts","invest","goals"];
-var currentCapital="debts";
+var VIEWS=["home","ops","overview","debts","goals","settings"];
 var currentView="home";
 function switchView(v){
-  if(v==="capital")v=currentCapital||"debts";
-  if(CAPITAL.indexOf(v)>=0)currentCapital=v;
   if(VIEWS.indexOf(v)<0)return;
   currentView=v;
   VIEWS.forEach(function(x){var el=$("view-"+x);if(el)el.hidden=(x!==v);});
-  var activeDock=CAPITAL.indexOf(v)>=0?"capital":v;
+  var activeDock=v==="goals"?"debts":v;
   Array.prototype.forEach.call(document.querySelectorAll("#dock [data-view]"),function(b){b.classList.toggle("active",b.getAttribute("data-view")===activeDock);});
   Array.prototype.forEach.call(document.querySelectorAll(".cap-tabs [data-view]"),function(b){b.classList.toggle("on",b.getAttribute("data-view")===v);});
   if(v==="home")renderHome();
   else if(v==="overview")renderOverview();
   else if(v==="ops")renderOps();
   else if(v==="debts")renderDebts();
-  else if(v==="invest")renderInvest();
   else if(v==="goals")renderGoals();
   else if(v==="settings")renderSettings();
   try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}
@@ -2395,7 +2383,7 @@ function bindEvents(){
   $("filterBtn").addEventListener("click",function(){
     var p=$("filterPanel");p.hidden=!p.hidden;renderActivePills();
   });
-  $("fReset").addEventListener("click",function(){FILTERS.type="all";FILTERS.cats=[];FILTERS.accs=[];renderFilterPanel();renderOverview();});
+  $("fReset").addEventListener("click",function(){FILTERS.type="all";FILTERS.cats=[];renderFilterPanel();renderOverview();});
   // analytics sub-tabs
   Array.prototype.forEach.call(document.querySelectorAll("#anTabs button"),function(b){
     b.addEventListener("click",function(){
@@ -2409,19 +2397,16 @@ function bindEvents(){
   $("opsSearch").addEventListener("input",function(){OPF.search=this.value.trim();renderOps();});
   $("opsType").addEventListener("change",function(){OPF.type=this.value;renderOps();});
   $("opsCat").addEventListener("change",function(){OPF.cat=this.value;renderOps();});
-  $("opsAcc").addEventListener("change",function(){OPF.acc=this.value;renderOps();});
   $("opsSort").addEventListener("change",function(){OPF.sort=this.value;renderOps();});
 
   // add buttons
   $("addDebtBtn").addEventListener("click",function(){openDebtModal(null);});
-  $("addInvBtn").addEventListener("click",function(){openInvModal(null);});
   $("addGoalBtn").addEventListener("click",function(){openGoalModal(null);});
   // settings
   $("saveSettingsBtn").addEventListener("click",saveSettings);
   $("setOnboarding").addEventListener("click",function(){openOnboarding();});
   $("addExpCat").addEventListener("click",function(){addSettingItem("expense");});
   $("addIncCat").addEventListener("click",function(){addSettingItem("income");});
-  $("addAcc").addEventListener("click",function(){addSettingItem("account");});
   $("setExportJson").addEventListener("click",exportJson);
   $("setExportCsv").addEventListener("click",exportCsv);
   $("setImportJson").addEventListener("click",function(){$("importFile").click();});
@@ -2430,8 +2415,7 @@ function bindEvents(){
     state=makeDemo();save();renderAll();toast("Загружены демо-данные");
   });
   $("setClear").addEventListener("click",function(){
-    if(!confirm("Удалить все операции, долги, инвестиции и цели? Это действие нельзя отменить."))return;
-    state=normalizeState({});save();renderAll();toast("Все данные очищены");
+    askConfirm({title:"Очистить все данные?",text:"Все операции, долги и цели будут удалены без возможности восстановления.",ok:"Очистить",onOk:function(){state=normalizeState({});save();renderAll();toast("Все данные очищены");}});
   });
 
   // data menu (если присутствует в шапке)
@@ -2448,7 +2432,7 @@ function bindEvents(){
     });
     $("btnClear").addEventListener("click",function(){
       toggleDataMenu(false);
-      if(!confirm("Удалить все операции, долги, инвестиции и цели? Это действие нельзя отменить."))return;
+      if(!confirm("Удалить все операции, долги и цели? Это действие нельзя отменить."))return;
       state=normalizeState({});save();renderAll();toast("Все данные очищены");
     });
   }
@@ -2456,9 +2440,10 @@ function bindEvents(){
 
   // modal backdrop + escape
   $("ovl").addEventListener("mousedown",function(e){if(e.target===this)closeSheet();});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&MODAL.open){e.preventDefault();closeSheet();}});
+  $("confirmOvl").addEventListener("mousedown",function(e){if(e.target===this)closeConfirm();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&confirmOpen()){e.preventDefault();closeConfirm();}else if(e.key==="Escape"&&MODAL.open){e.preventDefault();closeSheet();}});
   document.body.addEventListener("keydown",function(e){
-    if(e.key==="Tab"&&MODAL.open){
+    if(e.key==="Tab"&&MODAL.open&&!confirmOpen()){
       var f=Array.prototype.slice.call($("sheet").querySelectorAll("button,input,select,textarea,[tabindex]:not([tabindex='-1'])")).filter(function(el){return !el.disabled&&el.offsetParent!==null;});
       if(!f.length)return;var first=f[0],last=f[f.length-1];
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
@@ -2471,13 +2456,12 @@ function bindEvents(){
     var el;
     el=e.target.closest?e.target.closest("[data-close]"):null;if(el){closeSheet();return;}
     el=e.target.closest?e.target.closest("[data-home-act]"):null;
-    if(el){var act=el.getAttribute("data-home-act");if(act==="expense")openOpModal("Расход");else if(act==="income")openOpModal("Доход");else if(act==="ai")openAiSheet();else if(act==="debt")openDebtModal(null);else if(act==="inv")openInvModal(null);else if(act==="goal")openGoalModal(null);return;}
+    if(el){var act=el.getAttribute("data-home-act");if(act==="expense")openOpModal("Расход");else if(act==="income")openOpModal("Доход");else if(act==="ai")openAiSheet();return;}
     el=e.target.closest?e.target.closest("[data-set-del]"):null;if(el){deleteSettingItem(el.getAttribute("data-set-del"),el.getAttribute("data-v"));return;}
     el=e.target.closest?e.target.closest("[data-ftype]"):null;if(el){FILTERS.type=el.getAttribute("data-ftype");renderFilterPanel();renderOverview();return;}
     el=e.target.closest?e.target.closest("[data-fcat]"):null;if(el){toggleIn(FILTERS.cats,el.getAttribute("data-fcat"));renderFilterPanel();renderOverview();return;}
-    el=e.target.closest?e.target.closest("[data-facc]"):null;if(el){toggleIn(FILTERS.accs,el.getAttribute("data-facc"));renderFilterPanel();renderOverview();return;}
     el=e.target.closest?e.target.closest("[data-rm]"):null;
-    if(el){var k=el.getAttribute("data-rm");if(k==="all"){FILTERS.type="all";FILTERS.cats=[];FILTERS.accs=[];}else if(k==="type"){FILTERS.type="all";}else if(k==="cat"){toggleIn(FILTERS.cats,el.getAttribute("data-v"));}else if(k==="acc"){toggleIn(FILTERS.accs,el.getAttribute("data-v"));}renderFilterPanel();renderOverview();return;}
+    if(el){var k=el.getAttribute("data-rm");if(k==="all"){FILTERS.type="all";FILTERS.cats=[];}else if(k==="type"){FILTERS.type="all";}else if(k==="cat"){toggleIn(FILTERS.cats,el.getAttribute("data-v"));}renderFilterPanel();renderOverview();return;}
     el=e.target.closest?e.target.closest("[data-goto]"):null;if(el){switchView(el.getAttribute("data-goto"));return;}
     el=e.target.closest?e.target.closest("[data-open-op]"):null;if(el){openOpModal(el.getAttribute("data-open-op"));return;}
     el=e.target.closest?e.target.closest("[data-del-op]"):null;if(el){deleteOp(el.getAttribute("data-del-op"));return;}
@@ -2487,8 +2471,6 @@ function bindEvents(){
     el=e.target.closest?e.target.closest("[data-pay-debt]"):null;if(el){openPayModal(el.getAttribute("data-pay-debt"));return;}
     el=e.target.closest?e.target.closest("[data-edit-debt]"):null;if(el){var d=state.debts.find(function(x){return x.id===el.getAttribute("data-edit-debt");});if(d)openDebtModal(d);return;}
     el=e.target.closest?e.target.closest("[data-del-debt]"):null;if(el){deleteDebt(el.getAttribute("data-del-debt"));return;}
-    // investments
-    el=e.target.closest?e.target.closest("[data-edit-inv]"):null;if(el){var x=state.inv.find(function(i){return i.id===el.getAttribute("data-edit-inv");});if(x)openInvModal(x);return;}
     // goals
     el=e.target.closest?e.target.closest("[data-fund-goal]"):null;if(el){openFundModal(el.getAttribute("data-fund-goal"));return;}
     el=e.target.closest?e.target.closest("[data-edit-goal]"):null;if(el){var g=state.goals.find(function(y){return y.id===el.getAttribute("data-edit-goal");});if(g)openGoalModal(g);return;}
