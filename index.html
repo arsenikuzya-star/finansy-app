@@ -358,19 +358,14 @@ body{padding-bottom:118px}
 .hh-chip{background:rgba(255,255,255,.09);border-radius:14px;padding:10px 12px;min-width:0}
 .hh-chip span{display:block;font-size:11px;color:#bdbdc2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hh-chip b{display:block;font-size:15px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hh-top{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
-.hh-top .hh-value{margin-top:8px}
-.hh-delta-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:5px}
-.hh-delta{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.14);color:#fff}
-.hh-delta.up{background:rgba(120,220,150,.18);color:#b7f0c4}
-.hh-delta.down{background:rgba(255,138,128,.2);color:#ffb4ae}
-.hh-delta-note{font-size:11.5px;color:#b5b5ba;white-space:nowrap}
-.hh-debt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.hh-debt.one{grid-template-columns:minmax(0,240px)}
-.hh-debt>div{background:rgba(255,255,255,.09);border-radius:14px;padding:10px 12px;min-width:0}
-.hh-debt span{display:block;font-size:11px;color:#bdbdc2;margin-bottom:3px}
-.hh-debt b{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hh-value.neg-light,.hh-debt b.neg-light{color:#ff8a80}
+.hh-boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.hh-box{background:rgba(255,255,255,.09);border-radius:14px;padding:10px 12px;min-width:0}
+.hh-box .hb-l{display:block;font-size:11px;color:#bdbdc2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hh-box .hb-v{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;color:#fff}
+.hh-box .hb-v.up{color:#b7f0c4}
+.hh-box .hb-v.down{color:#ffb4ae}
+.hh-box .hb-s{display:block;font-size:11px;color:#b5b5ba;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hh-value.neg-light,.hh-box .hb-v.neg-light{color:#ff8a80}
 .home-today{padding:20px 20px 18px}
 .home-today-v{font-size:36px;font-weight:800;letter-spacing:-.045em;line-height:1.1;margin-top:8px;font-variant-numeric:tabular-nums}
 .home-today-sub{font-size:12.5px;color:var(--sec);margin-top:6px}
@@ -1603,17 +1598,21 @@ function renderHome(){
   state.ops.forEach(function(o){if(o.date<firstDay){hasPrev=true;prevMoney+=o.type==="Доход"?o.amount:-o.amount;}});
   var deltaHtml="";
   if(hasPrev&&Math.abs(prevMoney)>0.005){
-    var dch=(cash-prevMoney)/Math.abs(prevMoney);
-    var cls=Math.abs(dch)<0.0005?"flat":(dch>0?"up":"down");
-    var arrow=dch>0.0005?"↑":(dch<-0.0005?"↓":"→");
-    deltaHtml='<div class="hh-delta-wrap"><span class="hh-delta '+cls+'">'+arrow+' '+pct(Math.abs(dch),1)+'</span><span class="hh-delta-note">к прошлому месяцу</span></div>';
+    var diff=cash-prevMoney;
+    var dch=diff/Math.abs(prevMoney);
+    var cls=Math.abs(dch)<0.0005?"flat":(diff>0?"up":"down");
+    var word=diff>0.005?"больше":(diff<-0.005?"меньше":"без изменений");
+    var sign=diff>0.005?"+":(diff<-0.005?"−":"");
+    deltaHtml='<div class="hh-box hh-box-delta"><span class="hb-l">К прошлому месяцу</span><b class="hb-v '+cls+'">'+sign+money(Math.abs(diff),true)+'</b><small class="hb-s">'+(Math.abs(dch)<0.0005?"0%":(dch>0?"+":"−")+pct(Math.abs(dch),1))+' · '+word+'</small></div>';
+  }else{
+    deltaHtml='<div class="hh-box hh-box-delta"><span class="hb-l">К прошлому месяцу</span><b class="hb-v">—</b><small class="hb-s">нет данных за прошлый месяц</small></div>';
   }
   $("homeHero").innerHTML=
     '<div class="hh-label">Всего денег</div>'+
-    '<div class="hh-top"><div class="hh-value'+(cash<0?" neg-light":"")+'">'+money(cash)+'</div>'+deltaHtml+'</div>'+
-    '<div class="hh-debt">'+
-      '<div><span>С учётом долгов</span><b'+(net<0?' class="neg-light"':'')+'>'+money(net)+'</b></div>'+
-      '<div><span>Всего долгов</span><b>'+(debt>0.005?money(debt):"нет")+'</b></div>'+
+    '<div class="hh-value'+(cash<0?" neg-light":"")+'">'+money(cash)+'</div>'+
+    '<div class="hh-boxes">'+
+      '<div class="hh-box hh-box-debt"><span class="hb-l">С учётом долгов</span><b class="hb-v'+(net<0?" neg-light":"")+'">'+money(net)+'</b><small class="hb-s">'+(debt>0.005?("Всего долгов "+money(debt)):"Долгов нет")+'</small></div>'+
+      deltaHtml+
     '</div>';
   $("homeMonthCap").textContent=MONTHS[now.getMonth()]+" "+now.getFullYear();
   $("homeMonth").innerHTML='<div class="stat-grid" style="margin-top:0;grid-template-columns:repeat(3,minmax(0,1fr))">'+
