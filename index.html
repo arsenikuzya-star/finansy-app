@@ -660,6 +660,10 @@ details.more.card{padding:0 20px}
         <div id="homeCapital"></div>
       </div>
     </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><div><h3>Постоянные платежи</h3><div class="cap" id="homeRegularsCap">Квартплата, подписки, связь — по расписанию</div></div><div style="display:flex;gap:12px;align-items:center"><button class="link" data-add-regular>＋ Добавить</button><button class="link" data-goto="regulars">Все →</button></div></div>
+      <div id="homeRegulars"></div>
+    </div>
     <div class="card">
       <div class="card-head"><div><h3>Последние операции</h3><div class="cap">Последние 3 записи</div></div><button class="link" data-view="ops">Все →</button></div>
       <div id="homeRecent"></div>
@@ -846,7 +850,7 @@ details.more.card{padding:0 20px}
 
   <!-- ============ ДОЛГИ ============ -->
   <section id="view-debts" class="view" hidden>
-    <div class="cap-tabs"><button data-view="debts" class="on">Долги</button><button data-view="goals">Цели</button></div>
+    <div class="cap-tabs"><button data-view="debts" class="on">Долги</button><button data-view="goals">Цели</button><button data-view="regulars">Постоянные</button></div>
     <div class="page-head">
       <div><h1>Долги и кредиты</h1><div class="sub">График платежей, проценты, нагрузка и остаток считаются автоматически</div></div>
       <button class="primary" id="addDebtBtn">＋&nbsp;Долг</button>
@@ -873,13 +877,24 @@ details.more.card{padding:0 20px}
 
   <!-- ============ ЦЕЛИ ============ -->
   <section id="view-goals" class="view" hidden>
-    <div class="cap-tabs"><button data-view="debts">Долги</button><button data-view="goals" class="on">Цели</button></div>
+    <div class="cap-tabs"><button data-view="debts">Долги</button><button data-view="goals" class="on">Цели</button><button data-view="regulars">Постоянные</button></div>
     <div class="page-head">
       <div><h1>Цели накоплений</h1><div class="sub">Прогресс, сроки и сколько нужно откладывать в месяц</div></div>
       <button class="primary" id="addGoalBtn">＋&nbsp;Цель</button>
     </div>
     <div class="kpi-grid" id="goalKpis"></div>
     <div class="goal-grid" id="goalList"></div>
+  </section>
+
+  <!-- ============ ПОСТОЯННЫЕ ПЛАТЕЖИ ============ -->
+  <section id="view-regulars" class="view" hidden>
+    <div class="cap-tabs"><button data-view="debts">Долги</button><button data-view="goals">Цели</button><button data-view="regulars" class="on">Постоянные</button></div>
+    <div class="page-head">
+      <div><h1>Постоянные платежи</h1><div class="sub">Квартплата, аренда, подписки, связь и интернет — по расписанию, с отметкой об оплате</div></div>
+      <button class="primary" id="addRegularBtn">＋&nbsp;Платёж</button>
+    </div>
+    <div class="kpi-grid" id="regKpis"></div>
+    <div class="debt-list" id="regList"></div>
   </section>
 
   <!-- ============ АССИСТЕНТ ============ -->
@@ -978,9 +993,15 @@ var LS=(function(){try{localStorage.setItem("__t","1");localStorage.removeItem("
 var EXPENSE=["Жильё и ипотека","Коммунальные услуги","Продукты","Здоровье и аптека","Транспорт","Страхование","Кафе и доставка","Одежда и обувь","Развлечения","Подписки и связь","Авто","Красота и уход","Образование","Подарки","Путешествия","Дети","Налоги и штрафы","Погашение кредитов","Прочее"];
 var INCOME=["Зарплата","Фриланс и подработка","Проценты и дивиденды","Доход от аренды","Подарки","Прочее"];
 var DEBT_TYPES=["Ипотека","Кредит","Кредитная карта","Рассрочка","Частный долг","Микрозайм"];
+var REG_PERIODS={
+  week:{label:"Каждую неделю",short:"еженедельно",gen:"в неделю",perMonth:52/12,step:"нед."},
+  month:{label:"Каждый месяц",short:"ежемесячно",gen:"в месяц",perMonth:1,step:"мес."},
+  quarter:{label:"Каждый квартал",short:"ежеквартально",gen:"в квартал",perMonth:1/3,step:"кварт."},
+  year:{label:"Каждый год",short:"ежегодно",gen:"в год",perMonth:1/12,step:"год"}
+};
 var MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 var MONTHS_GEN=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
-var state={version:2,ops:[],debts:[],goals:[]};
+var state={version:2,ops:[],debts:[],goals:[],regulars:[]};
 
 /* ================= Utils ================= */
 function $(id){return document.getElementById(id);}
@@ -1066,7 +1087,15 @@ function makeDemo(){
     {id:"dg3",name:"Первый взнос за квартиру",target:1500000,saved:420000,dueDate:"2029-12-31"},
     {id:"dg4",name:"Новый ноутбук",target:120000,saved:45000,dueDate:"2027-05-01"}
   ];
-  return normalizeState({version:2,ops:ops,debts:debts,goals:goals,settings:{name:"",monthBudget:135000,salaryDay:5}});
+  var regulars=[
+    {id:"dr1",name:"Аренда квартиры",amount:42000,category:"Жильё и ипотека",period:"month",nextDate:nextDateFor(1),comment:"Аренда квартиры",active:true},
+    {id:"dr2",name:"Квартплата",amount:5800,category:"Коммунальные услуги",period:"month",nextDate:nextDateFor(10),comment:"Коммунальные услуги",active:true},
+    {id:"dr3",name:"Мобильная связь",amount:900,category:"Подписки и связь",period:"month",nextDate:nextDateFor(3),comment:"Мобильная связь",active:true},
+    {id:"dr4",name:"Интернет и ТВ",amount:750,category:"Подписки и связь",period:"month",nextDate:nextDateFor(12),comment:"Домашний интернет",active:true},
+    {id:"dr5",name:"Онлайн-подписки",amount:599,category:"Подписки и связь",period:"month",nextDate:nextDateFor(15),comment:"Кино и музыка",active:true},
+    {id:"dr6",name:"Секции и кружки",amount:6000,category:"Дети",period:"month",nextDate:nextDateFor(5),comment:"Детские секции",active:true}
+  ];
+  return normalizeState({version:2,ops:ops,debts:debts,goals:goals,regulars:regulars,settings:{name:"",monthBudget:135000,salaryDay:5}});
 }
 
 function annuity(S,ratePct,n){S=num(S);n=Math.max(1,Math.round(num(n))||1);var r=num(ratePct)/100/12;if(!(S>0))return 0;if(!(r>0))return S/n;return S*r/(1-Math.pow(1+r,-n));}
@@ -1085,6 +1114,32 @@ function bulletDays(d){var td=Math.round(num(d.termDays));if(td>0)return td;var 
 function bulletInterest(d){var bal=num(d.balance),days=bulletDays(d),r=num(d.rate);var p=ratePeriodOf(d);if(p==="day")return round2(bal*r/100*days);if(p==="month")return round2(bal*r/100*(days/30));return round2(bal*r/100*days/365);}
 function bulletTotal(d){return round2(num(d.balance)+bulletInterest(d));}
 function rateDisplay(d,rate){var r=rate!=null?num(rate):num(d.rate);var p=ratePeriodOf(d);return nf(r,r<1?2:1)+"% "+(p==="day"?"в день":(p==="month"?"в месяц":"годовых"));}
+
+/* ================= Regular payments helpers ================= */
+function regMonth(iso,period){if(period==="week")return addDaysISO(iso,7);if(period==="quarter")return addMonthsISO(iso,3);if(period==="year")return addMonthsISO(iso,12);return addMonthsISO(iso,1);}
+function regMonthly(r){var cfg=REG_PERIODS[r&&r.period]||REG_PERIODS.month;return num(r&&r.amount)*cfg.perMonth;}
+function regAnnual(r){return regMonthly(r)*12;}
+function regCfg(r){return REG_PERIODS[r&&r.period]||REG_PERIODS.month;}
+function activeRegulars(){
+  return state.regulars.filter(function(r){return r.active&&num(r.amount)>0;}).slice().sort(function(a,b){return a.nextDate<b.nextDate?-1:(a.nextDate>b.nextDate?1:0);});
+}
+function regDaysWord(n){n=Math.abs(n)%100;var n1=n%10;if(n>10&&n<20)return "дней";if(n1===1)return "день";if(n1>=2&&n1<=4)return "дня";return "дней";}
+function pluralPay(n){n=Math.abs(n)%100;var n1=n%10;if(n>10&&n<20)return "платежей";if(n1===1)return "платёж";if(n1>=2&&n1<=4)return "платежа";return "платежей";}
+function regWhen(r){
+  var d=daysBetween(todayISO(),r.nextDate);
+  if(d<0)return {overdue:true,today:false,days:d,text:"просрочен на "+Math.abs(d)+" "+regDaysWord(d)};
+  if(d===0)return {overdue:false,today:true,days:0,text:"сегодня"};
+  return {overdue:false,today:false,days:d,text:"через "+d+" "+regDaysWord(d)};
+}
+function guessRegularCategory(name){
+  var low=String(name||"").toLowerCase().replace(/ё/g,"е");
+  var cats=expNames();
+  for(var i=0;i<CAT_RULES.length;i++){
+    if(cats.indexOf(CAT_RULES[i][1])<0)continue;
+    for(var k=0;k<CAT_RULES[i][0].length;k++){if(low.indexOf(CAT_RULES[i][0][k])>=0)return CAT_RULES[i][1];}
+  }
+  return cats.indexOf("Прочее")>=0?"Прочее":cats[0];
+}
 
 function normalizeState(s){
   s=s||{};
@@ -1126,8 +1181,17 @@ function normalizeState(s){
     return {id:d.id||uid(),name:String(d.name||"Долг"),type:type,scheme:scheme,principal:pr,balance:balN,rate:rate,ratePeriod:ratePeriod,term:term,termDays:termDays,payment:Math.max(0,pay),nextDate:next,creditLimit:creditLimit,graceDays:graceDays,graceEnd:graceEnd,minPct:minPct,minFixed:minFixed,payments:pays};
   });
   s.goals=s.goals.filter(function(g){return g&&g.name;}).map(function(g){var due=g.dueDate||g.due||"";if(String(due).indexOf("T")>=0)due=String(due).slice(0,10);return {id:g.id||uid(),name:String(g.name),target:Math.max(0,num(g.target)),saved:Math.max(0,num(g.saved)),dueDate:due?String(due):""};});
+  s.regulars=Array.isArray(s.regulars)?s.regulars:[];
+  s.regulars=s.regulars.filter(function(r){return r&&r.name;}).map(function(r){
+    var period=REG_PERIODS[r.period]?r.period:"month";
+    var next=String(r.nextDate||r.next||"").slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(next))next=todayISO();
+    var last=r.lastPaidDate?String(r.lastPaidDate).slice(0,10):"";
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(last))last="";
+    return {id:r.id||uid(),name:String(r.name).slice(0,60),amount:Math.max(0,num(r.amount)),category:String(r.category||"Прочее"),period:period,nextDate:next,comment:String(r.comment||"").slice(0,200),active:r.active!==false,lastPaidDate:last};
+  });
   s.settings=normalizeSettings(s.settings);
-  if(s.ops.length||s.debts.length||s.goals.length)s.settings.onboarded=true;
+  if(s.ops.length||s.debts.length||s.goals.length||s.regulars.length)s.settings.onboarded=true;
   try{delete s.inv;}catch(e){s.inv=undefined;}
   return s;
 }
@@ -1155,7 +1219,7 @@ function incNames(){return state.settings.incomeCats;}
 /* ================= Persistence ================= */
 function save(){
   if(SERVER){
-    try{google.script.run.withFailureHandler(function(e){toast("Не удалось сохранить: "+(e&&e.message||e));}).saveAll({ops:state.ops,debts:state.debts,goals:state.goals,settings:state.settings});}catch(e){toast("Не удалось сохранить: "+e.message);}
+    try{google.script.run.withFailureHandler(function(e){toast("Не удалось сохранить: "+(e&&e.message||e));}).saveAll({ops:state.ops,debts:state.debts,goals:state.goals,regulars:state.regulars,settings:state.settings});}catch(e){toast("Не удалось сохранить: "+e.message);}
     return;
   }
   try{LS.setItem(KEY,JSON.stringify(state));}catch(e){}
@@ -1632,16 +1696,29 @@ function renderInsights(ops,inc,exp,catExp,cCatExp,hasPrev,b,cmpOn){
   Object.keys(daySum).forEach(function(d){if(daySum[d]>maxDayV){maxDayV=daySum[d];maxDay=d;}});
   if(maxDay)items.push('<button type="button" class="ins-item" data-drill-day="'+maxDay+'"><span class="ins-l">Самый дорогой день</span><b class="ins-v">'+fmtDate(maxDay)+'</b><span class="ins-s">'+money(maxDayV)+'</span></button>');
   var html='<div class="ins-card-head"><h3>Коротко о главном</h3><span class="cap">'+periodTitle()+'</span></div><div class="ins-grid">'+items.join("")+'</div>';
-  var rec=recurringPayments();
-  if(rec.list.length){
-    var mb=monthBounds(new Date().getFullYear(),new Date().getMonth()+1);
-    html+='<div class="recurring"><div class="rec-head"><span>Регулярные платежи</span><b>'+money(rec.total)+' в месяц</b></div>';
-    rec.list.slice(0,4).forEach(function(r){
-      var nm=r.comment||r.category;
-      html+='<div class="rec-row" data-drill-cat="Расход" data-cat="'+esc(r.category)+'" data-from="'+mb.from+'" data-to="'+mb.to+'"><span class="rn">'+esc(nm)+(r.comment&&r.comment!==r.category?'<small>'+esc(r.category)+'</small>':'')+'</span><b>'+money(r.amount)+' / мес</b></div>';
+  var manualRegs=activeRegulars();
+  if(manualRegs.length){
+    var regTotal=0;manualRegs.forEach(function(r){regTotal+=regMonthly(r);});
+    html+='<div class="recurring"><div class="rec-head"><span>Постоянные платежи</span><b>'+money(regTotal)+' в месяц</b></div>';
+    manualRegs.slice(0,4).forEach(function(r){
+      var w=regWhen(r);
+      html+='<div class="rec-row" data-goto="regulars"><span class="rn">'+esc(r.name)+'<small'+(w.overdue?' style="color:var(--red)"':'')+'>'+fmtDate(r.nextDate)+' · '+esc(regCfg(r).short)+'</small></span><b>'+money(r.amount)+'</b></div>';
     });
-    if(rec.list.length>4)html+='<div class="hintline" style="text-align:left">и ещё '+nf(rec.list.length-4)+' регулярных платежей</div>';
+    if(manualRegs.length>4)html+='<div class="hintline" style="text-align:left">и ещё '+nf(manualRegs.length-4)+' '+pluralPay(manualRegs.length-4)+' · <button type="button" class="link" data-goto="regulars">Все →</button></div>';
+    else html+='<div class="hintline" style="text-align:left"><button type="button" class="link" data-goto="regulars">Настроить постоянные платежи →</button></div>';
     html+='</div>';
+  }else{
+    var rec=recurringPayments();
+    if(rec.list.length){
+      var mb=monthBounds(new Date().getFullYear(),new Date().getMonth()+1);
+      html+='<div class="recurring"><div class="rec-head"><span>Регулярные платежи</span><b>'+money(rec.total)+' в месяц</b></div>';
+      rec.list.slice(0,4).forEach(function(r){
+        var nm=r.comment||r.category;
+        html+='<div class="rec-row" data-drill-cat="Расход" data-cat="'+esc(r.category)+'" data-from="'+mb.from+'" data-to="'+mb.to+'"><span class="rn">'+esc(nm)+(r.comment&&r.comment!==r.category?'<small>'+esc(r.category)+'</small>':'')+'</span><b>'+money(r.amount)+' / мес</b></div>';
+      });
+      if(rec.list.length>4)html+='<div class="hintline" style="text-align:left">и ещё '+nf(rec.list.length-4)+' регулярных платежей</div>';
+      html+='</div>';
+    }
   }
   el.innerHTML=html;
 }
@@ -2156,6 +2233,53 @@ function renderGoals(){
   box.innerHTML=out;
 }
 
+/* ================= Regular payments ================= */
+function renderRegulars(){
+  var box=$("regList");if(!box)return;
+  var kpi=$("regKpis");
+  var active=state.regulars.filter(function(r){return r.active&&num(r.amount)>0;});
+  var monthly=0;active.forEach(function(r){monthly+=regMonthly(r);});
+  var ordered=active.slice().sort(function(a,b){return a.nextDate<b.nextDate?-1:(a.nextDate>b.nextDate?1:0);});
+  var next=ordered[0]||null;
+  var overdue=ordered.filter(function(r){return r.nextDate<todayISO();});
+  var overdueSum=0;overdue.forEach(function(r){overdueSum+=num(r.amount);});
+  if(kpi){
+    kpi.innerHTML=
+      '<div class="kpi hero"><div class="k-l">Постоянные платежи в месяц</div><div class="k-v">'+money(monthly)+'</div><div class="k-s"><span>в год '+money(monthly*12)+'</span><span>активных: '+nf(active.length)+'</span></div></div>'+
+      '<div class="kpi"><div class="k-l">Ближайший платёж</div><div class="k-v">'+(next?money(next.amount):"—")+'</div><div class="k-s"><span>'+(next?esc(next.name)+' · '+fmtDate(next.nextDate)+' · '+esc(regWhen(next).text):"платежей нет")+'</span></div></div>'+
+      '<div class="kpi"><div class="k-l">Просрочено</div><div class="k-v" style="'+(overdue.length?'color:var(--red)':'')+'">'+(overdue.length?money(overdueSum):"0 ₽")+'</div><div class="k-s"><span>'+(overdue.length?nf(overdue.length)+" "+pluralPay(overdue.length)+" ждут оплаты":"всё по графику")+'</span></div></div>';
+  }
+  if(!state.regulars.length){
+    box.innerHTML='<div class="card">'+emptyState("Постоянных платежей пока нет","Добавьте квартплату, аренду, подписки, интернет или мобильную связь — приложение подскажет, когда и сколько платить.")+'<div style="display:flex;justify-content:center;margin-top:6px"><button class="btn btn-dark" data-add-regular>＋&nbsp;Добавить постоянный платёж</button></div></div>';
+    return;
+  }
+  var list=state.regulars.slice().sort(function(a,b){
+    if((a.active?0:1)!==(b.active?0:1))return a.active?-1:1;
+    return a.nextDate<b.nextDate?-1:(a.nextDate>b.nextDate?1:0);
+  });
+  var html="";
+  list.forEach(function(r){
+    var cfg=regCfg(r);var when=regWhen(r);var activeNow=r.active&&num(r.amount)>0;
+    var statusTag=!r.active?'<span class="tag">На паузе</span>':(when.overdue?'<span class="tag" style="color:var(--red)">'+esc(when.text.charAt(0).toUpperCase()+when.text.slice(1))+'</span>':(when.today?'<span class="tag dark">Сегодня</span>':'<span class="tag">'+esc(when.text)+'</span>'));
+    var meta='<span class="tag">'+esc(cfg.short)+'</span><span class="tag">'+esc(r.category)+'</span>'+statusTag;
+    var action=activeNow?'<button class="btn btn-dark" data-pay-regular="'+esc(r.id)+'">Оплачено</button>':'<button class="btn btn-soft" data-edit-regular="'+esc(r.id)+'">Возобновить</button>';
+    var info=
+      '<div><div class="il">Следующий платёж</div><div class="iv">'+(r.active?fmtDate(r.nextDate):"—")+'</div></div>'+
+      '<div><div class="il">Периодичность</div><div class="iv">'+esc(cfg.label.toLowerCase())+'</div></div>'+
+      '<div><div class="il">В месяц</div><div class="iv">'+money(regMonthly(r))+'</div></div>'+
+      '<div><div class="il">В год</div><div class="iv">'+money(regAnnual(r))+'</div></div>'+
+      '<div><div class="il">Категория</div><div class="iv">'+esc(r.category)+'</div></div>'+
+      '<div><div class="il">Последняя оплата</div><div class="iv">'+(r.lastPaidDate?fmtDate(r.lastPaidDate):"—")+'</div></div>';
+    html+='<div class="debt-card reg-card" data-reg-card="'+esc(r.id)+'">'+
+      '<div class="dc-top"><div><div class="dc-name">'+esc(r.name)+'</div><div class="dc-meta">'+meta+'</div>'+(r.comment?'<div class="cap" style="margin-top:6px">'+esc(r.comment)+'</div>':"")+'</div>'+
+      '<div class="dc-actions"><button class="icon-btn" data-edit-regular="'+esc(r.id)+'" aria-label="Редактировать платёж"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>'+
+      '<button class="icon-btn danger" data-del-regular="'+esc(r.id)+'" aria-label="Удалить платёж"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></div>'+
+      '<div class="dc-main"><div class="dc-bal">'+money(r.amount)+' <small>'+esc(cfg.gen)+'</small></div>'+action+'</div>'+
+      '<div class="dc-info">'+info+'</div></div>';
+  });
+  box.innerHTML=html;
+}
+
 /* ================= Home & Settings ================= */
 function homeGreetWord(){
   var h=new Date().getHours();
@@ -2222,12 +2346,29 @@ function renderHome(){
   $("homeCapital").innerHTML=
     '<div class="home-cap-row" data-goto="debts" style="cursor:pointer"><div class="home-cap-icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg></div><div class="home-cap-main"><div class="hc-t">Долги и кредиты</div><div class="hc-s">'+(debt>0?("платежи "+money(pay)+" в месяц"):"долгов нет")+'</div></div><div class="home-cap-val">'+money(debt)+'</div></div>'+
     '<div class="home-cap-row" data-goto="goals" style="cursor:pointer"><div class="home-cap-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></div><div class="home-cap-main"><div class="hc-t">Цели накоплений</div><div class="hc-s">'+(gTarget?("накоплено "+pct(gSaved/gTarget,0)+" от "+money(gTarget)+" · нужно ещё "+money(Math.max(0,gTarget-gSaved))):"целей пока нет")+'</div></div><div class="home-cap-val">'+money(gSaved)+'</div></div>';
+  var regEl=$("homeRegulars"),regCap=$("homeRegularsCap");
+  if(regEl){
+    var regs=activeRegulars(),regMonthlyTotal=0;regs.forEach(function(r){regMonthlyTotal+=regMonthly(r);});
+    if(regCap)regCap.textContent=regs.length?("В месяц "+money(regMonthlyTotal)+" · ближайший "+fmtDate(regs[0].nextDate)):"Квартплата, подписки, связь — по расписанию";
+    if(!regs.length){
+      regEl.innerHTML=state.regulars.length?('<div class="hintline" style="text-align:left">Все постоянные платежи на паузе. <button type="button" class="link" data-goto="regulars">Открыть →</button></div>'):('<div class="hintline" style="text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Добавьте квартплату, аренду, подписки или связь — и увидите, сколько это стоит в месяц.</span><button type="button" class="btn btn-soft" data-add-regular>Добавить платёж</button></div>');
+    }else{
+      var regHtml="";
+      regs.slice(0,4).forEach(function(r){
+        var w=regWhen(r);var sub=fmtDate(r.nextDate)+" · "+regCfg(r).short;
+        regHtml+='<div class="rec-row" data-goto="regulars"><span class="rn">'+esc(r.name)+'<small'+(w.overdue?' style="color:var(--red)"':'')+'>'+esc(sub)+'</small></span><b>'+money(r.amount)+'</b></div>';
+      });
+      if(regs.length>4)regHtml+='<div class="hintline" style="text-align:left">и ещё '+nf(regs.length-4)+' '+pluralPay(regs.length-4)+'</div>';
+      regEl.innerHTML=regHtml;
+    }
+  }
 }
 function renderSettings(){
   if(!state.settings)state.settings=defaultSettings();
   $("setName").value=state.settings.name||"";
   $("setStorageNote").textContent=SERVER?"Данные сохраняются в вашей Google Таблице через Apps Script.":"Данные сохраняются локально в этом браузере (localStorage). Делайте резервные копии через «Скачать JSON».";
   var usageCat={};state.ops.forEach(function(o){usageCat[o.category]=(usageCat[o.category]||0)+1;});
+  state.regulars.forEach(function(r){usageCat[r.category]=(usageCat[r.category]||0)+1;});
   function row(name,tag,kind){
     var used=usageCat[name]||0;
     return '<div class="set-item"><span class="si-name">'+esc(name)+'</span>'+(tag?'<span class="tag">'+esc(tag)+'</span>':"")+(used?'<span class="tag">'+nf(used)+'</span>':"")+'<button type="button" class="ai-remove" data-set-del="'+kind+'" data-v="'+esc(name)+'" aria-label="Удалить '+esc(name)+'"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>';
@@ -2253,6 +2394,8 @@ function addSettingItem(kind){
 function deleteSettingItem(kind,name){
   if(kind==="expense"){
     var used=state.ops.filter(function(o){return o.category===name;}).length;
+    var usedReg=state.regulars.filter(function(r){return r.category===name;}).length;
+    if(usedReg){toast("Нельзя удалить: категория используется в постоянных платежах ("+nf(usedReg)+")");return;}
     if(used){toast("Нельзя удалить: категория используется в "+nf(used)+" операциях");return;}
     if(expCats().length<=1){toast("Должна остаться хотя бы одна категория расходов");return;}
     state.settings.expenseCats=state.settings.expenseCats.filter(function(c){return c.name!==name;});
@@ -2267,7 +2410,7 @@ function deleteSettingItem(kind,name){
 }
 
 function renderAll(){
-  refreshOpsSelects();renderFilterPanel();renderHome();renderOverview();renderOps();renderDebts();renderGoals();renderSettings();
+  refreshOpsSelects();renderFilterPanel();renderHome();renderOverview();renderOps();renderDebts();renderGoals();renderRegulars();renderSettings();
 }
 /* ================= Modal system ================= */
 var MODAL={open:false};
@@ -2632,6 +2775,110 @@ function openFundModal(id){
   };
   bindSubmitEnter();setTimeout(function(){$("fAmount").focus();},80);
 }
+/* ================= Regular payment modals ================= */
+function openRegularModal(r){
+  var editing=!!r;
+  var regCat=editing&&expNames().indexOf(r.category)>=0?r.category:"Прочее";
+  var catTouched=editing;
+  var period=editing&&REG_PERIODS[r.period]?r.period:"month";
+  var periodOpts=Object.keys(REG_PERIODS).map(function(k){return '<option value="'+k+'"'+(k===period?" selected":"")+'>'+REG_PERIODS[k].label+'</option>';}).join("");
+  openSheet(
+    sheetHead(editing?"Редактировать постоянный платёж":"Новый постоянный платёж",editing)+
+    '<div class="field"><label for="rName">Название</label><input class="inp" id="rName" type="text" maxlength="60" placeholder="Например, Квартплата, Интернет, Подписка" value="'+(editing?esc(r.name):"")+'"></div>'+
+    '<div class="row2"><div class="field"><label for="rAmount">Сумма платежа, ₽</label><input class="inp" id="rAmount" type="number" min="0" step="0.01" placeholder="0" value="'+(editing?r.amount:"")+'"></div><div class="field"><label for="rPeriod">Периодичность</label><select class="inp" id="rPeriod">'+periodOpts+'</select></div></div>'+
+    '<div class="field"><label for="rNext">Ближайшая дата платежа</label><input class="inp" id="rNext" type="date" value="'+(editing?r.nextDate:todayISO())+'"></div>'+
+    '<div class="field"><label>Категория расхода</label><div class="chips" id="regCats"></div></div>'+
+    '<div class="field"><label for="rComment">Комментарий <span class="hint">(необязательно)</span></label><input class="inp" id="rComment" type="text" maxlength="200" placeholder="Например, квартплата за квартиру" value="'+(editing?esc(r.comment):"")+'"></div>'+
+    '<label class="check"><input type="checkbox" id="rActive" '+(editing&&r.active===false?"":"checked")+'> Активен — учитывать в ближайших платежах</label>'+
+    '<div class="form-note" id="rNote"></div>'+
+    '<div class="err" id="rErr"></div>'+
+    '<div class="mfoot">'+(editing?'<button class="btn btn-soft" id="rDelete" style="color:var(--red)">Удалить</button>':"")+'<button class="btn btn-dark" id="rSubmit">'+(editing?"Сохранить":"Добавить платёж")+'</button></div>'+
+    '<div class="hintline">От ближайшей даты считается расписание — после каждой оплаты она сдвинется на следующий период.</div>'
+  );
+  function fillRegChips(){
+    $("regCats").innerHTML=expNames().map(function(c){return '<button type="button" class="chip'+(regCat===c?" on":"")+'" data-regcat="'+esc(c)+'">'+esc(c)+'</button>';}).join("");
+    Array.prototype.forEach.call($("regCats").querySelectorAll("[data-regcat]"),function(b){
+      b.onclick=function(){regCat=b.getAttribute("data-regcat");catTouched=true;fillRegChips();};
+    });
+  }
+  function calcReg(){
+    var amt=num($("rAmount").value);var per=$("rPeriod").value;var cfg=REG_PERIODS[per]||REG_PERIODS.month;var nd=$("rNext").value;
+    var note="";
+    if(amt>0)note+='<div class="fn-row"><span>В месяц</span><b>'+money(amt*cfg.perMonth)+'</b></div><div class="fn-row"><span>В год</span><b>'+money(amt*cfg.perMonth*12)+'</b></div>';
+    else note+='<div class="fn-row"><span>Укажите сумму платежа</span><b></b></div>';
+    if(/^\d{4}-\d{2}-\d{2}$/.test(nd))note+='<div class="fn-row"><span>Следующий платёж</span><b>'+fmtDate(nd)+'</b></div><div class="fn-row"><span>Далее</span><b>'+fmtDate(regMonth(nd,per))+'</b></div>';
+    $("rNote").innerHTML=note;
+  }
+  fillRegChips();calcReg();
+  $("rName").addEventListener("input",function(){
+    if(!editing&&!catTouched){
+      var sug=guessRegularCategory(this.value);
+      if(sug!==regCat){regCat=sug;fillRegChips();}
+    }
+  });
+  ["rAmount","rNext"].forEach(function(id){$(id).addEventListener("input",calcReg);});
+  $("rPeriod").addEventListener("change",calcReg);
+  $("rSubmit").onclick=function(){
+    var name=$("rName").value.trim().replace(/\s+/g," ").slice(0,60);
+    var amount=round2(num($("rAmount").value));
+    var per=REG_PERIODS[$("rPeriod").value]?$("rPeriod").value:"month";
+    var next=$("rNext").value;
+    var comment=$("rComment").value.trim().slice(0,200);
+    var isActive=$("rActive").checked;
+    if(!name){$("rErr").textContent="Введите название платежа.";return;}
+    if(!(amount>0)){$("rErr").textContent="Введите сумму больше нуля.";return;}
+    if(!next){$("rErr").textContent="Укажите ближайшую дату платежа.";return;}
+    if(!regCat){$("rErr").textContent="Выберите категорию расхода.";return;}
+    if(editing){
+      var rr=state.regulars.find(function(x){return x.id===r.id;});
+      if(rr){rr.name=name;rr.amount=amount;rr.category=regCat;rr.period=per;rr.nextDate=next;rr.comment=comment;rr.active=isActive;}
+      toast("Постоянный платёж обновлён");
+    }else{
+      state.regulars.push({id:uid(),name:name,amount:amount,category:regCat,period:per,nextDate:next,comment:comment,active:isActive,lastPaidDate:""});
+      toast("Постоянный платёж добавлен");
+    }
+    save();closeSheet();renderAll();
+  };
+  if(editing)$("rDelete").onclick=function(){deleteRegular(r.id);};
+  bindSubmitEnter();setTimeout(function(){$("rName").focus();},80);
+}
+function deleteRegular(id){
+  var r=state.regulars.find(function(x){return x.id===id;});if(!r)return;
+  askConfirm({title:"Удалить постоянный платёж?",text:"«"+r.name+"» на "+money(r.amount)+" ("+regCfg(r).short+"). Ранее добавленные операции останутся. Это действие нельзя отменить.",ok:"Удалить",onOk:function(){
+    state.regulars=state.regulars.filter(function(x){return x.id!==id;});
+    save();closeSheet();renderAll();toast("Постоянный платёж удалён");
+  }});
+}
+function openRegularPayModal(id){
+  var r=state.regulars.find(function(x){return x.id===id;});if(!r)return;
+  if(!r.active){toast("Платёж на паузе — сначала возобновите его в карточке платежа");return;}
+  var cats=expNames();var cat=cats.indexOf(r.category)>=0?r.category:(cats.indexOf("Прочее")>=0?"Прочее":cats[0]);
+  var catOpts=cats.map(function(c){return '<option'+(c===cat?" selected":"")+'>'+esc(c)+'</option>';}).join("");
+  var nextAfter=regMonth(r.nextDate,r.period);
+  openSheet(
+    sheetHead("Оплатить постоянный платёж",true)+
+    '<div class="form-note"><div class="fn-row"><span>Платёж</span><b>'+esc(r.name)+'</b></div><div class="fn-row"><span>По графику</span><b>'+fmtDate(r.nextDate)+'</b></div><div class="fn-row"><span>Следующий после оплаты</span><b>'+fmtDate(nextAfter)+'</b></div></div>'+
+    '<div class="row2"><div class="field"><label for="rpAmount">Сумма списания, ₽</label><input class="inp" id="rpAmount" type="number" min="0" step="0.01" value="'+r.amount+'"></div><div class="field"><label for="rpDate">Дата оплаты</label><input class="inp" id="rpDate" type="date" value="'+todayISO()+'"></div></div>'+
+    '<div class="field"><label for="rpCat">Категория расхода</label><select class="inp" id="rpCat">'+catOpts+'</select></div>'+
+    '<div class="field"><label for="rpComment">Комментарий</label><input class="inp" id="rpComment" type="text" maxlength="200" value="'+esc(r.comment||r.name)+'"></div>'+
+    '<div class="hintline" style="text-align:left">Расход появится в операциях, а ближайшая дата сдвинется на следующий период. Если сумма изменилась навсегда — поправьте её в карточке платежа.</div>'+
+    '<div class="err" id="rpErr"></div>'+
+    '<div class="mfoot"><button class="btn btn-soft" data-close>Отмена</button><button class="btn btn-dark" id="rpSubmit">Записать оплату</button></div>'
+  );
+  $("rpSubmit").onclick=function(){
+    var amt=num($("rpAmount").value);var date=$("rpDate").value;var c=$("rpCat").value;
+    if(!(amt>0)){$("rpErr").textContent="Введите сумму больше нуля.";return;}
+    if(!date){$("rpErr").textContent="Укажите дату оплаты.";return;}
+    var comment=$("rpComment").value.trim()||r.name;
+    state.ops.push({id:uid(),date:date,type:"Расход",category:c||r.category,amount:round2(amt),comment:comment.slice(0,200)});
+    r.nextDate=regMonth(r.nextDate,r.period);
+    r.lastPaidDate=date;
+    save();closeSheet();renderAll();
+    toast("Оплата записана · следующий платёж "+fmtDate(r.nextDate));
+  };
+  bindSubmitEnter();setTimeout(function(){$("rpAmount").focus();$("rpAmount").select();},80);
+}
+
 /* ================= AI input (GigaChat + Web Speech) ================= */
 var CAT_RULES=[
   [["кофе","кафе","ресторан","доставк","пицц","суши","обед","ужин","завтрак","буфет","столов","кофейн","шаурм"],"Кафе и доставка"],
@@ -2640,7 +2887,7 @@ var CAT_RULES=[
   [["бензин","заправ","азс","топлив","мойк","шиномонтаж","парковк","автомобил","авто"],"Авто"],
   [["аренд","квартир","ипотек","жиль"],"Жильё и ипотека"],
   [["коммунал","жкх","электричеств","квартплат","водоснаб","отоплен"],"Коммунальные услуги"],
-  [["интернет","связь","мобильн","подписк","нетфликс","spotify","яндекс плюс","телегид"],"Подписки и связь"],
+  [["интернет","связь","мобильн","телефон","телефони","телефония","подписк","нетфликс","spotify","яндекс плюс","телегид"],"Подписки и связь"],
   [["аптек","врач","таблет","здоров","стоматолог","анализ","больниц","клиник"],"Здоровье и аптека"],
   [["одежд","обув","куртк","джинс","футболк","кроссовк","платье"],"Одежда и обувь"],
   [["кино","театр","концерт","развлечен","каток","боулинг","игр"],"Развлечения"],
@@ -2675,8 +2922,9 @@ function cleanOpComment(ch){
   c=c.replace(/^(добавь|запиши|занеси|зафиксируй|поставь|создай|потратил[а]?|потрачено|купил[а]?|заплатил[а]?|получил[а]?)\s+/i,"");
   c=c.replace(/^(расход|доход|трата|операция)\s+/i,"");
   c=c.replace(/\d[\d\s\u00A0]*(?:[.,]\d+)?\s*(?:тыс[а-я]*|млн|миллион[а-я]*|к\b|руб[а-я]*|р\.?|₽)?/gi," ");
-  c=c.replace(/\b(вчера|сегодня|позавчера|завтра|на прошлой неделе|на этой неделе|в прошлом месяце|в этом месяце|вечером|утром|днем|днём)\b/gi," ");
+  c=c.replace(/(^|\s)(вчера|сегодня|позавчера|завтра|на прошлой неделе|на этой неделе|в прошлом месяце|в этом месяце|вечером|утром|днем|днём)(?=\s|$|[.,;!?])/gi," ");
   c=c.replace(/^(на|за|по|в|с|о|об|про)\s+/i,"");
+  c=c.replace(/\s+(на|за|по|в|с|о|об|про)$/i,"");
   c=c.replace(/[.,;:!?]+$/,"");
   c=c.replace(/\s+/g," ").trim();
   if(c.length>80)c=c.slice(0,80);
@@ -3196,8 +3444,9 @@ function buildAssistantContext(){
   var top=Object.keys(catExp).sort(function(a,b){return catExp[b]-catExp[a];}).slice(0,5).map(function(k){return k+" "+Math.round(catExp[k]);}).join(", ");
   var dl=state.debts.filter(function(d){return d.balance>0.005;}).map(function(d){return d.name+" (остаток "+Math.round(d.balance)+", платёж "+Math.round(debtPayAmount(d))+")";}).join("; ");
   var gl=state.goals.map(function(g){return g.name+" ("+Math.round(g.saved)+" из "+Math.round(g.target)+")";}).join("; ");
-  var ctx="Данные пользователя (рубли): всего денег (доходы минус расходы за всё время) "+Math.round(totalMoney())+"; за текущий месяц доходы "+Math.round(mInc)+", расходы "+Math.round(mExp)+"; топ категорий расходов за месяц: "+(top||"нет")+"; долги: "+(dl||"нет")+"; всего долгов "+Math.round(debt)+", платежей в месяц "+Math.round(pay)+"; цели: "+(gl||"нет")+"; категории расходов: "+expNames().join(", ")+"; категории доходов: "+incNames().join(", ")+"; типы долгов: Ипотека, Кредит, Кредитная карта, Рассрочка, Частный долг, Микрозайм; сегодня "+todayISO()+".";
-  return ctx.slice(0,3800);
+  var rl="",regM=0;activeRegulars().forEach(function(r){regM+=regMonthly(r);rl+=(rl?"; ":"")+r.name+" ("+Math.round(r.amount)+", "+regCfg(r).short+", ближайший "+r.nextDate+", категория "+r.category+")";});
+  var ctx="Данные пользователя (рубли): всего денег (доходы минус расходы за всё время) "+Math.round(totalMoney())+"; за текущий месяц доходы "+Math.round(mInc)+", расходы "+Math.round(mExp)+"; топ категорий расходов за месяц: "+(top||"нет")+"; долги: "+(dl||"нет")+"; всего долгов "+Math.round(debt)+", платежей в месяц "+Math.round(pay)+"; цели: "+(gl||"нет")+"; постоянные платежи: "+(rl||"нет")+"; всего постоянных платежей в месяц "+Math.round(regM)+"; категории расходов: "+expNames().join(", ")+"; категории доходов: "+incNames().join(", ")+"; типы долгов: Ипотека, Кредит, Кредитная карта, Рассрочка, Частный долг, Микрозайм; сегодня "+todayISO()+".";
+  return ctx.slice(0,4200);
 }
 function chatAskServer(text,low){
   if(!SERVER||!window.google||!google.script||!google.script.run){chatLocalHandle(text,low);return;}
@@ -3278,6 +3527,15 @@ function handleAssistantAction(action,reply){
     if(exists){chatPush("assistant","Такая категория уже есть: «"+esc(catName)+"».");return true;}
     if(note)chatPush("assistant",esc(note).replace(/\n/g,"<br>"));
     chatConfirmCategory({kind:kind,name:catName});return true;
+  }
+  if(type==="add_regular"){
+    var rrSrc=action.regular||action;var rName=String(rrSrc.name||"").replace(/\s+/g," ").trim().slice(0,60);
+    var rAmt=round2(num(rrSrc.amount));var rPer=REG_PERIODS[rrSrc.period]?rrSrc.period:"month";
+    if(!rName||!(rAmt>0))return false;
+    var rNext=String(rrSrc.nextDate||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(rNext))rNext=todayISO();
+    var rCat=normalizeAiCategory(rrSrc.category||guessRegularCategory(rName),"Расход");
+    if(note)chatPush("assistant",esc(note).replace(/\n/g,"<br>"));
+    chatConfirmRegular({name:rName,amount:rAmt,category:rCat,period:rPer,nextDate:rNext,comment:String(rrSrc.comment||rName).slice(0,200)});return true;
   }
   return false;
 }
@@ -3361,6 +3619,14 @@ function chatConfirmCategory(cmd){
     return "Категория "+kindName+" «"+esc(cmd.name)+"» добавлена.";
   });
 }
+function chatConfirmRegular(r){
+  var lines=chatLine("Название",esc(r.name))+chatLine("Сумма",money(r.amount))+chatLine("Периодичность",esc(regCfg(r).label.toLowerCase()))+chatLine("Ближайший платёж",fmtDate(r.nextDate))+chatLine("Категория",esc(r.category));
+  chatConfirmCard("Добавить постоянный платёж",lines,function(){
+    state.regulars.push({id:uid(),name:r.name,amount:round2(r.amount),category:r.category,period:r.period,nextDate:r.nextDate,comment:r.comment||r.name,active:true,lastPaidDate:""});
+    save();renderAll();
+    return "Постоянный платёж «"+esc(r.name)+"» добавлен."+chatLinkBtn("regulars","Открыть постоянные →");
+  });
+}
 function chatApplyPayment(debtId,amount){
   var d=state.debts.find(function(x){return x.id===debtId;});if(!d)throw new Error("Долг не найден");
   if(d.balance<=0.005)throw new Error("Этот долг уже погашен");
@@ -3438,6 +3704,31 @@ function parseCategoryCmd(text,low){
   var list=kind==="expense"?expNames():incNames();
   if(list.some(function(c){return c.toLowerCase()===name.toLowerCase();}))return {ok:false,error:"Такая категория уже есть: «"+name+"»."};
   return {ok:true,kind:kind,name:name};
+}
+function parseRegularIntent(text,low){
+  if(!/(добав|созд|завед|оформ)/.test(low))return null;
+  if(!/(постоянн|регулярн)[а-я]*\s*плат/.test(low))return null;
+  var period="month";
+  if(/каждую неделю|еженедельн|раз в неделю|в неделю/.test(low))period="week";
+  else if(/каждый месяц|ежемесячн|раз в месяц|в месяц/.test(low))period="month";
+  else if(/каждый квартал|ежеквартальн|раз в квартал|в квартал/.test(low))period="quarter";
+  else if(/каждый год|ежегодн|раз в год|в год/.test(low))period="year";
+  var dayM=/(?:каждого\s+|по\s+)?(\d{1,2})\s*(?:-?го|числа|ое)(?![а-яёa-z0-9])/i.exec(low);
+  var day=dayM?parseInt(dayM[1],10):0;
+  var name=text.replace(/^.*?(?:постоянн|регулярн)[а-я]*\s*плат[её]ж[а-я]*\s*[:\-—]?\s*/i,"");
+  name=name.replace(/(каждую неделю|каждый месяц|каждый квартал|каждый год|еженедельн[а-я]*|ежемесячн[а-я]*|ежеквартальн[а-я]*|ежегодн[а-я]*|раз в (?:неделю|месяц|квартал|год)|в (?:неделю|месяц|квартал|год))/gi," ");
+  name=name.replace(/\d{1,2}\s*(?:-?го|числа|ое)(?![а-яёa-z0-9])/gi," ");
+  name=name.replace(/\d[\d\s\u00A0]*(?:[.,]\d+)?\s*(?:тыс[а-я]*|млн|миллион[а-я]*|к(?![а-яёa-z])|руб[а-я]*|р\.?|₽)?/gi," ");
+  name=name.replace(/(^|\s)(каждого|числа|по|на|за)(?=\s|$)/gi," ").replace(/[.,;:!?—–-]+$/," ").replace(/\s+/g," ").trim();
+  if(name.length<2)return {ok:false,error:"Напишите название платежа, например: «Добавь постоянный платёж Интернет 800 в месяц 12 числа»."};
+  var cleanAmt=text.replace(/\d{1,2}\s*(?:-?го|числа|ое)(?![а-яёa-z0-9])/gi," ");
+  var amt=extractAmount(cleanAmt);
+  if(!(amt>0))return {ok:false,error:"Укажите сумму постоянного платежа, например: «Добавь постоянный платёж Квартплата 5800 каждый месяц 10 числа»."};
+  var next=todayISO();
+  if(day>=1&&day<=28)next=nextDateFor(day);
+  var cat=guessRegularCategory(name);
+  name=name.charAt(0).toUpperCase()+name.slice(1);
+  return {ok:true,regular:{name:name.slice(0,60),amount:round2(amt),category:cat,period:period,nextDate:next,comment:name.slice(0,200)}};
 }
 function chatPeriod(low){
   var now=new Date(),y=now.getFullYear(),m=now.getMonth()+1,today=todayISO();
@@ -3541,6 +3832,8 @@ function chatLocalHandle(text,low){
   }
   var catCmd=parseCategoryCmd(text,low);
   if(catCmd){if(catCmd.ok)chatConfirmCategory(catCmd);else chatPush("assistant",esc(catCmd.error));return;}
+  var regIntent=parseRegularIntent(text,low);
+  if(regIntent){if(regIntent.ok)chatConfirmRegular(regIntent.regular);else chatPush("assistant",esc(regIntent.error));return;}
   var qa=assistantQuery(text,low);
   if(qa){chatPush("assistant",qa.html);return;}
   var dt=ruleParseDebt(text);
@@ -3737,13 +4030,13 @@ function importJson(file){
 }
 
 /* ================= View switching & events ================= */
-var VIEWS=["home","ops","overview","assistant","debts","goals","settings"];
+var VIEWS=["home","ops","overview","assistant","debts","goals","regulars","settings"];
 var currentView="home";
 function switchView(v){
   if(VIEWS.indexOf(v)<0)return;
   currentView=v;
   VIEWS.forEach(function(x){var el=$("view-"+x);if(el)el.hidden=(x!==v);});
-  var activeDock=v==="goals"?"debts":v;
+  var activeDock=(v==="goals"||v==="regulars")?"debts":v;
   Array.prototype.forEach.call(document.querySelectorAll("#dock [data-view]"),function(b){b.classList.toggle("active",b.getAttribute("data-view")===activeDock);});
   Array.prototype.forEach.call(document.querySelectorAll(".cap-tabs [data-view]"),function(b){b.classList.toggle("on",b.getAttribute("data-view")===v);});
   if(v==="home")renderHome();
@@ -3752,6 +4045,7 @@ function switchView(v){
   else if(v==="ops")renderOps();
   else if(v==="debts")renderDebts();
   else if(v==="goals")renderGoals();
+  else if(v==="regulars")renderRegulars();
   else if(v==="settings")renderSettings();
   try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}
 }
@@ -3819,6 +4113,7 @@ function bindEvents(){
   // add buttons
   $("addDebtBtn").addEventListener("click",function(){openDebtModal(null);});
   $("addGoalBtn").addEventListener("click",function(){openGoalModal(null);});
+  $("addRegularBtn").addEventListener("click",function(){openRegularModal(null);});
   // settings
   $("saveSettingsBtn").addEventListener("click",saveSettings);
   $("setOnboarding").addEventListener("click",function(){openOnboarding();});
@@ -3832,7 +4127,7 @@ function bindEvents(){
     state=makeDemo();save();renderAll();toast("Загружены демо-данные");
   });
   $("setClear").addEventListener("click",function(){
-    askConfirm({title:"Очистить все данные?",text:"Все операции, долги и цели будут удалены без возможности восстановления.",ok:"Очистить",onOk:function(){state=normalizeState({});save();renderAll();toast("Все данные очищены");}});
+    askConfirm({title:"Очистить все данные?",text:"Все операции, долги, цели и постоянные платежи будут удалены без возможности восстановления.",ok:"Очистить",onOk:function(){state=normalizeState({});save();renderAll();toast("Все данные очищены");}});
   });
 
   // data menu (если присутствует в шапке)
@@ -3849,7 +4144,7 @@ function bindEvents(){
     });
     $("btnClear").addEventListener("click",function(){
       toggleDataMenu(false);
-      if(!confirm("Удалить все операции, долги и цели? Это действие нельзя отменить."))return;
+      if(!confirm("Удалить все операции, долги, цели и постоянные платежи? Это действие нельзя отменить."))return;
       state=normalizeState({});save();renderAll();toast("Все данные очищены");
     });
   }
@@ -3909,6 +4204,11 @@ function bindEvents(){
     el=e.target.closest?e.target.closest("[data-fund-goal]"):null;if(el){openFundModal(el.getAttribute("data-fund-goal"));return;}
     el=e.target.closest?e.target.closest("[data-edit-goal]"):null;if(el){var g=state.goals.find(function(y){return y.id===el.getAttribute("data-edit-goal");});if(g)openGoalModal(g);return;}
     el=e.target.closest?e.target.closest("[data-del-goal]"):null;if(el){deleteGoal(el.getAttribute("data-del-goal"));return;}
+    // regular payments
+    el=e.target.closest?e.target.closest("[data-add-regular]"):null;if(el){openRegularModal(null);return;}
+    el=e.target.closest?e.target.closest("[data-pay-regular]"):null;if(el){openRegularPayModal(el.getAttribute("data-pay-regular"));return;}
+    el=e.target.closest?e.target.closest("[data-edit-regular]"):null;if(el){var reg=state.regulars.find(function(x){return x.id===el.getAttribute("data-edit-regular");});if(reg)openRegularModal(reg);return;}
+    el=e.target.closest?e.target.closest("[data-del-regular]"):null;if(el){deleteRegular(el.getAttribute("data-del-regular"));return;}
   });
 }
 
