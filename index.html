@@ -253,6 +253,32 @@ button.ins-item:active{transform:scale(.98)}
 .drill-trend{margin:6px 0 12px}
 .drill-trend svg{display:block;width:100%;height:auto}
 .drill-act{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+/* assistant chat */
+.chat-card{display:flex;flex-direction:column;height:min(68vh,640px);padding:0;overflow:hidden}
+.chat-scroll{flex:1;overflow-y:auto;padding:18px 18px 8px;display:flex;flex-direction:column;gap:12px}
+.chat-msg{max-width:84%;display:flex;flex-direction:column;gap:8px}
+.chat-msg.user{align-self:flex-end;align-items:flex-end}
+.chat-msg.assistant{align-self:flex-start}
+.chat-bubble{padding:11px 14px;border-radius:18px;font-size:14px;line-height:1.45;word-break:break-word}
+.chat-msg.user .chat-bubble{background:var(--ink);color:#fff;border-bottom-right-radius:6px;white-space:pre-wrap}
+.chat-msg.assistant .chat-bubble{background:var(--soft);color:var(--ink);border-bottom-left-radius:6px}
+.chat-bubble b{font-weight:700}
+.chat-card-msg{width:100%;max-width:100%}
+.chat-confirm-card{background:var(--soft);border-radius:16px;padding:12px 13px;font-size:13.5px;line-height:1.45;max-width:100%}
+.cc-title{font-weight:700;font-size:14px;margin-bottom:6px}
+.cc-lines>div{display:flex;justify-content:space-between;gap:12px;color:var(--sec);margin-top:3px}
+.cc-lines b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.cc-actions{display:flex;gap:8px;margin-top:10px}
+.cc-actions .btn{padding:9px 14px;font-size:13px}
+.cc-done{font-size:12.5px;color:var(--sec);margin-top:8px}
+.chat-suggest{display:flex;gap:8px;flex-wrap:wrap;padding:8px 18px 2px}
+.chat-suggest button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer}
+.chat-suggest button:hover{background:var(--soft)}
+.chat-inputbar{display:flex;gap:8px;align-items:flex-end;padding:12px 14px 14px;border-top:1px solid var(--line);background:#fff}
+.chat-inputbar textarea{flex:1;resize:none;min-height:44px;max-height:110px;border-radius:16px;padding:11px 14px;font-size:14px;line-height:1.35}
+.chat-inputbar .mic-btn{flex:none}
+.chat-inputbar .btn{padding:12px 16px;flex:none}
+.chat-link{margin-top:6px}
 /* debt cards */
 .debt-list{display:flex;flex-direction:column;gap:14px}
 .debt-card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh);padding:20px;transition:box-shadow .25s var(--ease)}
@@ -509,7 +535,7 @@ details.more.card{padding:0 20px}
 }
 @media (max-width:860px){
   .dock{left:0;right:0;bottom:0;transform:none;border-radius:22px 22px 0 0;border-left:none;border-right:none;border-bottom:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;gap:0;box-shadow:0 -6px 24px rgba(0,0,0,.07)}
-  .dock button{flex:1;flex-direction:column;gap:3px;padding:6px 0 4px;border-radius:12px;font-size:10.5px;background:none}
+  .dock button{flex:1;flex-direction:column;gap:2px;padding:6px 0 4px;border-radius:12px;font-size:9.5px;background:none}
   .dock button:hover{background:none;color:var(--ink)}
   .dock button.active{background:var(--fill);color:var(--ink)}
   .dock button svg{width:22px;height:22px}
@@ -557,6 +583,13 @@ details.more.card{padding:0 20px}
   .load-v{font-size:26px}
   .grace-note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--sec);margin-top:12px;line-height:1.45}
   .d-group[hidden]{display:none}
+  .chat-card{height:calc(100vh - 255px);min-height:340px;border-radius:19px;padding:0}
+  .chat-scroll{padding:14px 14px 6px}
+  .chat-suggest{padding:6px 14px 2px}
+  .chat-suggest button{padding:6px 10px;font-size:12px}
+  .chat-inputbar{padding:10px 10px 12px}
+  .chat-inputbar .btn{padding:11px 13px}
+  .chat-msg{max-width:90%}
   .insights-card{padding:15px 14px;border-radius:19px}
   .ins-grid{grid-template-columns:1fr 1fr;gap:8px}
   .ins-item{padding:10px 10px;border-radius:12px}
@@ -588,9 +621,9 @@ details.more.card{padding:0 20px}
   <div class="topbar-in">
     <div class="brand"><span class="logo">₽</span><span>Финансы</span></div>
     <div class="top-actions">
-      <button class="ghost ai-btn" id="aiBtn" aria-label="ИИ-помощник: описать операцию словами или голосом">
+      <button class="ghost ai-btn" id="aiBtn" aria-label="ИИ-ассистент — открыть чат">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>
-        <span>ИИ-ввод</span>
+        <span>Ассистент</span>
       </button>
       <button class="primary" id="addTop" aria-label="Добавить операцию">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -615,7 +648,7 @@ details.more.card{padding:0 20px}
     <div class="quick-big">
       <button class="qbig dark" data-home-act="expense"><span class="qi"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span><span>Добавить расход<span class="qs">Продукты, кафе, транспорт…</span></span></button>
       <button class="qbig" data-home-act="income"><span class="qi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>Добавить доход<span class="qs">Зарплата, фриланс, подарок</span></span></button>
-      <button class="qbig ai-accent" data-home-act="ai-debt"><span class="qi"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></span><span>Добавить долг с ИИ<span class="qs">Напишите или надиктуйте — ИИ всё оформит сам</span></span><span class="qai-badge">ИИ</span></button>
+      <button class="qbig ai-accent" data-home-act="assistant"><span class="qi"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></span><span>ИИ-ассистент<span class="qs">Спросите или надиктуйте — посчитает, добавит, подскажет</span></span><span class="qai-badge">ИИ</span></button>
     </div>
     <div class="grid2">
       <div class="card">
@@ -849,6 +882,23 @@ details.more.card{padding:0 20px}
     <div class="goal-grid" id="goalList"></div>
   </section>
 
+  <!-- ============ АССИСТЕНТ ============ -->
+  <section id="view-assistant" class="view" hidden>
+    <div class="page-head">
+      <div><h1>ИИ-ассистент</h1><div class="sub">Спросите о финансах или попросите что-то сделать — я подготовлю действие, а вы подтвердите</div></div>
+      <button class="ghost" id="chatClear" style="background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08)">Очистить чат</button>
+    </div>
+    <div class="card chat-card">
+      <div class="chat-scroll" id="chatScroll" aria-live="polite"></div>
+      <div class="chat-suggest" id="chatSuggest"></div>
+      <div class="chat-inputbar">
+        <textarea class="inp" id="chatInput" rows="1" placeholder="Напишите или надиктуйте: «Сколько потратил на продукты в ноябре?»" aria-label="Сообщение ассистенту"></textarea>
+        <button type="button" class="mic-btn" id="chatMic" aria-label="Надиктовать голосом" title="Надиктовать голосом"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"/></svg></button>
+        <button type="button" class="btn btn-dark" id="chatSend">Отправить</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ НАСТРОЙКИ ============ -->
   <section id="view-settings" class="view" hidden>
     <div class="page-head">
@@ -907,6 +957,7 @@ details.more.card{padding:0 20px}
   <button data-view="home" class="active"><svg viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9.5v10h13v-10"/><path d="M10 19.5v-6h4v6"/></svg><span>Главная</span></button>
   <button data-view="ops"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Операции</span></button>
   <button data-view="overview"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Аналитика</span></button>
+  <button data-view="assistant"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg><span>Ассистент</span></button>
   <button data-view="debts"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg><span>Долги</span></button>
   <button data-view="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h6M14 17h6"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="12" cy="17" r="2"/></svg><span>Настройки</span></button>
 </nav>
@@ -3052,6 +3103,368 @@ function aiAddAll(){
   save();closeSheet();renderAll();toast("Добавлено операций: "+n);
 }
 
+/* ================= AI Assistant (chat) ================= */
+var CHAT={messages:[],pending:{},seq:0,rec:null,recording:false,baseText:"",inited:false};
+var CHAT_SUGGESTIONS=[
+  "Что ты умеешь?",
+  "Сколько я потратил за этот месяц?",
+  "Топ категорий расходов за этот месяц",
+  "Сколько всего денег?",
+  "Какие у меня долги?",
+  "Добавь расход 4500 на бензин вчера",
+  "Добавь цель на отпуск 150 000 к июню",
+  "Добавь категорию расходов Спортзал"
+];
+function chatWelcomeHtml(){
+  return 'Привет! Я ИИ-ассистент по вашим финансам.<br>Могу ответить на вопросы о доходах, расходах, долгах и целях, а также выполнить действия: добавить операцию, долг, цель, платёж по долгу или категорию. Перед выполнением я покажу, что собираюсь сделать, и попрошу подтверждение.<br><br>Напишите вопрос или нажмите на подсказку ниже.';
+}
+function chatHelpHtml(){
+  return 'Я умею:<br>• отвечать на вопросы: «Сколько я потратил на продукты в ноябре?», «Сколько всего денег?», «Какие у меня долги?», «Топ категорий расходов за месяц»;<br>• добавлять расходы и доходы: «Добавь расход 4500 на бензин вчера»;<br>• добавлять долги: «Кредит 200 тысяч на 3 года под 15%», «Кредитная карта: лимит 150 тысяч, долг 62 тысячи, льготный период 55 дней»;<br>• проводить платёж по долгу: «Оплати платёж по автокредиту»;<br>• добавлять цели: «Добавь цель на отпуск 150 тысяч к июню»;<br>• добавлять категории: «Добавь категорию расходов Спортзал».<br>Перед любым изменением я попрошу подтверждение. Удаление операций и долгов остаётся вручную в соответствующих разделах.';
+}
+function chatInit(force){
+  if(CHAT.inited&&!force)return;
+  CHAT.inited=true;
+  if(force){CHAT.messages=[];CHAT.pending={};}
+  if(!CHAT.messages.length)CHAT.messages.push({role:"assistant",html:chatWelcomeHtml()});
+  var sug=$("chatSuggest");
+  if(sug)sug.innerHTML=CHAT_SUGGESTIONS.map(function(s){return '<button type="button" data-chat-sug="'+esc(s)+'">'+esc(s)+'</button>';}).join("");
+  setupChatSpeech();
+  renderChat();
+}
+function renderChat(){
+  var box=$("chatScroll");if(!box)return;
+  var html="";
+  CHAT.messages.forEach(function(m){
+    if(m.card){
+      html+='<div class="chat-msg assistant chat-card-msg"><div class="chat-confirm-card"><div class="cc-title">'+esc(m.card.title)+'</div><div class="cc-lines">'+m.card.lines+'</div>';
+      if(m.card.done)html+='<div class="cc-done">'+esc(m.card.doneText||"Готово")+'</div>';
+      else html+='<div class="cc-actions"><button type="button" class="btn btn-dark" data-chat-confirm="'+esc(m.card.id)+'">Подтвердить</button><button type="button" class="btn btn-soft" data-chat-cancel="'+esc(m.card.id)+'">Отмена</button></div>';
+      html+='</div></div>';
+    }else{
+      html+='<div class="chat-msg '+m.role+'"><div class="chat-bubble">'+m.html+'</div></div>';
+    }
+  });
+  box.innerHTML=html;
+  try{box.scrollTop=box.scrollHeight;}catch(e){}
+}
+function chatPush(role,html){CHAT.messages.push({role:role,html:html});renderChat();}
+function chatConfirmCard(title,linesHtml,applyFn){
+  var id="p"+(++CHAT.seq);
+  CHAT.pending[id]={apply:applyFn};
+  CHAT.messages.push({role:"assistant",card:{id:id,title:title,lines:linesHtml,done:false,doneText:""}});
+  renderChat();
+  return id;
+}
+function chatResolvePending(id,ok){
+  var p=CHAT.pending[id];if(!p)return;
+  var msg=null;for(var i=CHAT.messages.length-1;i>=0;i--){if(CHAT.messages[i].card&&CHAT.messages[i].card.id===id){msg=CHAT.messages[i];break;}}
+  delete CHAT.pending[id];
+  if(!ok){if(msg){msg.card.done=true;msg.card.doneText="Отменено";}renderChat();return;}
+  try{
+    var res=p.apply();
+    if(msg){msg.card.done=true;msg.card.doneText="Готово";}
+    renderChat();
+    if(res)chatPush("assistant",typeof res==="string"?res:esc(String(res)));
+  }catch(err){
+    if(msg){msg.card.done=true;msg.card.doneText="Не выполнено";}
+    renderChat();
+    chatPush("assistant","Не получилось выполнить: "+esc(err&&err.message?err.message:String(err)));
+  }
+}
+function chatLine(label,valHtml){return '<div><span>'+esc(label)+'</span><b>'+valHtml+'</b></div>';}
+function chatLinkBtn(view,text){return ' <button type="button" class="link" data-goto="'+view+'">'+text+'</button>';}
+function chatNotUnderstood(){
+  chatPush("assistant","Не понял запрос. Попробуйте переформулировать или нажмите на подсказку ниже. Например: «Сколько я потратил на продукты в ноябре?», «Добавь расход 4500 на бензин вчера», «Добавь долг — кредитная карта…».");
+}
+function chatServerFallback(text){
+  if(!SERVER){chatNotUnderstood();return;}
+  google.script.run.withSuccessHandler(function(res){
+    if(res&&res.ok&&res.reply)chatPush("assistant",esc(res.reply).replace(/\n/g,"<br>"));
+    else chatNotUnderstood();
+  }).withFailureHandler(function(){chatNotUnderstood();}).aiChat(text,buildAssistantContext());
+}
+function buildAssistantContext(){
+  var now=new Date(),ym=now.getFullYear()+"-"+pad(now.getMonth()+1);
+  var mInc=0,mExp=0,catExp={};var debt=0,pay=0;
+  state.ops.forEach(function(o){if(o.date.slice(0,7)===ym){if(o.type==="Доход")mInc+=o.amount;else{mExp+=o.amount;catExp[o.category]=(catExp[o.category]||0)+o.amount;}}});
+  state.debts.forEach(function(d){if(d.balance>0.005){debt+=d.balance;pay+=debtMonthPay(d);}});
+  var top=Object.keys(catExp).sort(function(a,b){return catExp[b]-catExp[a];}).slice(0,5).map(function(k){return k+" "+Math.round(catExp[k]);}).join(", ");
+  var dl=state.debts.filter(function(d){return d.balance>0.005;}).map(function(d){return d.name+" (остаток "+Math.round(d.balance)+", платёж "+Math.round(debtPayAmount(d))+")";}).join("; ");
+  var gl=state.goals.map(function(g){return g.name+" ("+Math.round(g.saved)+" из "+Math.round(g.target)+")";}).join("; ");
+  var ctx="Данные пользователя (рубли): всего денег (доходы минус расходы за всё время) "+Math.round(totalMoney())+"; за текущий месяц доходы "+Math.round(mInc)+", расходы "+Math.round(mExp)+"; топ категорий расходов за месяц: "+(top||"нет")+"; долги: "+(dl||"нет")+"; всего долгов "+Math.round(debt)+", платежей в месяц "+Math.round(pay)+"; цели: "+(gl||"нет")+"; сегодня "+todayISO()+".";
+  return ctx.slice(0,3500);
+}
+function openAssistant(prefill){
+  switchView("assistant");
+  chatInit();
+  if(prefill){var inp=$("chatInput");if(inp)inp.value=prefill;}
+  setTimeout(function(){var inp=$("chatInput");if(inp)inp.focus();},80);
+}
+function chatAutoGrow(){
+  var t=$("chatInput");if(!t)return;
+  t.style.height="auto";t.style.height=Math.min(110,Math.max(44,t.scrollHeight))+"px";
+}
+function setupChatSpeech(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var mic=$("chatMic");if(!mic)return;
+  if(!SR){
+    mic.onclick=function(){toast("Голосовой ввод недоступен в этом браузере — введите текст");};
+    return;
+  }
+  mic.onclick=function(){
+    if(CHAT.recording&&CHAT.rec){try{CHAT.rec.stop();}catch(e){}return;}
+    try{
+      var rec=new SR();CHAT.rec=rec;CHAT.recording=true;CHAT.baseText=$("chatInput").value.trim();
+      rec.lang="ru-RU";rec.interimResults=true;rec.continuous=true;
+      rec.onresult=function(ev){var txt="";for(var i=0;i<ev.results.length;i++)txt+=ev.results[i][0].transcript+" ";$("chatInput").value=((CHAT.baseText?CHAT.baseText+" ":"")+txt).replace(/\s+/g," ").trim();chatAutoGrow();};
+      rec.onerror=function(ev){var map={"not-allowed":"Нет доступа к микрофону — разрешите его в браузере.","service-not-allowed":"Браузер запретил распознавание речи.","no-speech":"Речь не распознана — попробуйте ещё раз.","network":"Сетевая ошибка распознавания речи."};toast(map[ev.error]||("Ошибка микрофона: "+ev.error));};
+      rec.onend=function(){CHAT.recording=false;CHAT.rec=null;mic.classList.remove("rec");};
+      mic.classList.add("rec");rec.start();
+    }catch(err){CHAT.recording=false;mic.classList.remove("rec");toast("Не удалось запустить микрофон: "+err.message);}
+  };
+}
+/* --- chat actions --- */
+function chatApplyOperations(ops){
+  var sum=0;
+  ops.forEach(function(o){state.ops.push({id:uid(),date:o.date,type:o.type==="Доход"?"Доход":"Расход",category:o.category,amount:round2(num(o.amount)),comment:String(o.comment||"").trim().slice(0,200)});sum+=num(o.amount);});
+  save();renderAll();
+  return "Готово: добавлено операций — "+ops.length+" на сумму "+money(sum)+".";
+}
+function chatConfirmOperations(ops){
+  var lines=ops.map(function(o){return '<div><span>'+esc(o.category)+' · '+fmtDate(o.date)+'</span><b>'+(o.type==="Доход"?"+":"−")+money(o.amount)+'</b></div>';}).join("");
+  chatPush("assistant","Я понял так — проверьте и подтвердите:");
+  chatConfirmCard("Добавить операции ("+ops.length+")",lines,function(){return chatApplyOperations(ops);});
+}
+function chatConfirmDebt(draft){
+  var d=prepareDebtDraft(draft);var sch=d.scheme;var lines="";
+  if(sch==="revolving"){
+    lines+=chatLine("Тип",esc(d.type));
+    if(d.creditLimit>0)lines+=chatLine("Лимит",money(d.creditLimit));
+    lines+=chatLine("Текущий долг",money(d.balance))+chatLine("Ставка",esc(rateDisplay(d)))+chatLine("Минимальный платёж",money(cardMinPayment(d,d.balance)));
+    if(d.minPct>0)lines+=chatLine("Минимум",nf(d.minPct,1)+"% от долга"+(d.minFixed>0?", не меньше "+money(d.minFixed):""));
+    if(d.graceDays>0)lines+=chatLine("Льготный период",nf(d.graceDays)+" дн."+(d.graceEnd?" до "+fmtDate(d.graceEnd):""));
+    lines+=chatLine("Следующий платёж",fmtDate(d.nextDate));
+  }else if(sch==="bullet"){
+    lines+=chatLine("Тип","Микрозайм")+chatLine("Сумма долга",money(d.balance))+chatLine("Ставка",esc(rateDisplay(d)))+chatLine("Срок",nf(d.termDays)+" дн.")+chatLine("К возврату",money(bulletTotal(d)))+chatLine("Дата погашения",fmtDate(d.nextDate));
+  }else{
+    lines+=chatLine("Тип",esc(d.type))+chatLine("Сумма долга",money(d.balance))+chatLine("Ставка",esc(rateDisplay(d)))+chatLine("Срок",nf(d.term)+" мес.")+chatLine("Платёж в месяц",money(d.payment))+chatLine("Следующий платёж",fmtDate(d.nextDate));
+  }
+  chatConfirmCard("Добавить долг",lines,function(){
+    var item=prepareDebtDraft(d);item.id=uid();item.name=String(d.name||d.type);item.type=d.type;item.payments=[];item.principal=item.balance;
+    state.debts.push(item);save();renderAll();
+    var tail=item.scheme==="revolving"?(" Минимальный платёж: "+money(cardMinPayment(item,item.balance))+"."):(item.scheme==="bullet"?(" К возврату: "+money(bulletTotal(item))+" до "+fmtDate(item.nextDate)+"."):(" Платёж: "+money(item.payment)+" в месяц."));
+    return "Долг «"+esc(item.name)+"» добавлен."+tail;
+  });
+}
+function chatConfirmGoal(g){
+  var lines=chatLine("Название",esc(g.name))+chatLine("Цель",money(g.target));
+  if(g.saved>0)lines+=chatLine("Уже накоплено",money(g.saved));
+  if(g.dueDate)lines+=chatLine("Срок до",fmtDate(g.dueDate));
+  chatConfirmCard("Добавить цель",lines,function(){
+    state.goals.push({id:uid(),name:g.name,target:g.target,saved:g.saved||0,dueDate:g.dueDate||""});save();renderAll();
+    return "Цель «"+esc(g.name)+"» добавлена.";
+  });
+}
+function chatConfirmCategory(cmd){
+  var kindName=cmd.kind==="expense"?"расходов":"доходов";
+  var lines=chatLine("Тип",esc(kindName))+chatLine("Название",esc(cmd.name));
+  chatConfirmCard("Добавить категорию",lines,function(){
+    if(cmd.kind==="expense")state.settings.expenseCats.push({name:cmd.name});else state.settings.incomeCats.push(cmd.name);
+    save();renderAll();
+    return "Категория "+kindName+" «"+esc(cmd.name)+"» добавлена.";
+  });
+}
+function chatApplyPayment(debtId,amount){
+  var d=state.debts.find(function(x){return x.id===debtId;});if(!d)throw new Error("Долг не найден");
+  if(d.balance<=0.005)throw new Error("Этот долг уже погашен");
+  var parts=debtNextParts(d,amount);
+  if(!(parts.principal>0))throw new Error("Платёж не покрывает начисленные проценты — увеличьте сумму");
+  d.balance=parts.newBalance;
+  if(debtScheme(d)!=="bullet")d.nextDate=addMonthsISO(d.nextDate,1);
+  if(debtScheme(d)==="revolving")d.payment=cardMinPayment(d,parts.newBalance);
+  d.payments.push({id:uid(),date:todayISO(),amount:parts.payment,interest:parts.interest,principal:parts.principal,balanceAfter:parts.newBalance});
+  var cat=expNames().indexOf("Погашение кредитов")>=0?"Погашение кредитов":"Прочее";
+  state.ops.push({id:uid(),date:todayISO(),type:"Расход",category:cat,amount:parts.payment,comment:"Платёж по долгу «"+d.name+"»"});
+  save();renderAll();
+  return "Платёж "+money(parts.payment)+" проведён. Остаток: <b>"+money(d.balance)+"</b>"+(d.balance<=0.005?" · долг погашен":"")+". Сумма добавлена в расходы.";
+}
+function chatConfirmPayment(debt,amount){
+  var parts=debtNextParts(debt,amount);
+  var lines=chatLine("Долг",esc(debt.name))+chatLine("Сумма платежа",money(amount))+chatLine("Проценты",money(parts.interest))+chatLine("В тело долга",money(parts.principal))+chatLine("Остаток после",money(parts.newBalance));
+  chatConfirmCard("Провести платёж по долгу",lines,function(){return chatApplyPayment(debt.id,amount);});
+}
+/* --- local intent parsers --- */
+function chatDebtMatch(d,low){
+  var nm=String(d.name||"").toLowerCase().replace(/ё/g,"е");
+  if(nm&&low.indexOf(nm)>=0)return true;
+  var words=nm.split(/\s+/);
+  for(var i=0;i<words.length;i++){var w=words[i];if(w.length>=5){var stem=w.slice(0,Math.max(4,w.length-2));if(low.indexOf(stem)>=0)return true;}}
+  var ty=String(d.type||"").toLowerCase();
+  if(ty==="кредитная карта"&&/кредитн[а-я]*\s*карт|карт[уы]|кредитк/.test(low))return true;
+  if(ty==="ипотека"&&/ипотек/.test(low))return true;
+  if(ty==="микрозайм"&&/микрозайм|займ/.test(low))return true;
+  if(ty==="рассрочка"&&/рассрочк/.test(low))return true;
+  return false;
+}
+function parseDebtPayIntent(text,low){
+  if(!/(оплати|оплатить|погаси|погасить|внеси|внести|заплати|заплатить)/.test(low))return null;
+  if(!/(платеж|платёж|долг|кредит|ипотек|карт|рассрочк|микрозайм|займ)/.test(low))return null;
+  var active=state.debts.filter(function(d){return d.balance>0.005;});
+  if(!active.length)return {ok:false,error:"Активных долгов нет — платить нечего."};
+  var matches=active.filter(function(d){return chatDebtMatch(d,low);});
+  if(!matches.length)return {ok:false,error:"Не понял, по какому долгу платёж. Укажите название, например: «оплати платёж по автокредиту»."};
+  if(matches.length>1){
+    var exact=matches.filter(function(d){return low.indexOf(String(d.name||"").toLowerCase())>=0;});
+    if(exact.length===1)matches=exact;
+    else return {ok:false,error:"Уточните долг: "+matches.map(function(d){return "«"+d.name+"»";}).join(", ")+"."};
+  }
+  var d=matches[0];var amt=extractAmount(text);if(amt==null)amt=debtPayAmount(d);
+  return {ok:true,debt:d,amount:round2(amt)};
+}
+function parseGoalIntent(text,low){
+  var mName=/(?:цел[ьяи]|цели)\s*(?:(?:на|по|для)\s+)?([а-яёa-z][а-яёa-z0-9\s-]{2,40}?)(?=\s+(?:на\s+\d|\d|к\s|до\s|уже|накопл)|[,.!]|$)/i.exec(text)
+    ||/(?:накопить|накопления)\s+на\s+([а-яёa-z][а-яёa-z0-9\s-]{2,40}?)(?=\s+(?:на\s+\d|\d|к\s|до\s|уже|накопл)|[,.!]|$)/i.exec(text);
+  var name=mName?mName[1].trim():"Цель";
+  var amounts=[],re=/([0-9][0-9\s\u00A0]*(?:[.,]\d+)?)\s*(тыс[а-я]*|млн|миллион[а-я]*|к\b)?/g,m;
+  while((m=re.exec(low))){var v=_amountToken(m[1]+(m[2]?" "+m[2]:""));if(v>0)amounts.push(v);}
+  if(!amounts.length)return {ok:false,error:"Укажите сумму цели, например: «добавь цель на отпуск 150 тысяч к июню»."};
+  var saved=null;var sm=/(?:накоплен[а-я]*|уже есть|отложен[а-я]*)[^0-9]{0,12}([0-9][0-9\s\u00A0]*(?:[.,]\d+)?)\s*(тыс[а-я]*|млн|миллион[а-я]*|к\b)?/.exec(low);
+  if(sm)saved=_amountToken(sm[1]+(sm[2]?" "+sm[2]:""));
+  var target=null;for(var i=0;i<amounts.length;i++){if(saved==null||Math.abs(amounts[i]-saved)>0.01){target=amounts[i];break;}}
+  if(!target)target=amounts[0];
+  var now=new Date(),y=now.getFullYear(),mNow=now.getMonth()+1;var due="";
+  var stemList=[["январ",0],["феврал",1],["март",2],["апрел",3],["ма[йяе]",4],["июн",5],["июл",6],["август",7],["сентябр",8],["октябр",9],["ноябр",10],["декабр",11]];
+  var dm=/(?:к|до)\s+(январ|феврал|март|апрел|ма[йяе]|июн|июл|август|сентябр|октябр|ноябр|декабр)[а-я]*\s*(20\d{2})?/i.exec(low);
+  if(dm){
+    var mi=-1;for(var s2=0;s2<stemList.length;s2++){if(new RegExp("^"+stemList[s2][0]).test(dm[1])){mi=stemList[s2][1];break;}}
+    if(mi>=0){var yy=dm[2]?parseInt(dm[2],10):(mi+1>=mNow?y:y+1);due=monthBounds(yy,mi+1).to;}
+  }else if(/до конца года|к концу года/.test(low)){due=y+"-12-31";}
+  else{var dExact=/(?:к|до)\s+(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})/.exec(low);if(dExact){var dd=parseInt(dExact[1],10),mm=parseInt(dExact[2],10),yy2=parseInt(dExact[3],10);if(yy2<100)yy2+=2000;due=yy2+"-"+pad(mm)+"-"+pad(dd);}}
+  return {ok:true,goal:{name:name.charAt(0).toUpperCase()+name.slice(1),target:round2(target),saved:round2(saved||0),dueDate:due}};
+}
+function parseCategoryCmd(text,low){
+  if(!/категори/.test(low)||!/(добав|созд|нов|заведи)/.test(low))return null;
+  var kind=/доход/.test(low)?"income":"expense";
+  var m=/категори[юяи]\s*(?:расходов|дохода|доходов|расхода)?\s*[«"']?([а-яёa-z][а-яёa-z0-9\s-]{1,40})/i.exec(text);
+  var name=m?m[1].replace(/\s+/g," ").trim().replace(/[.,;!?]+$/,""):"";
+  if(!name)return {ok:false,error:"Напишите название категории, например: «добавь категорию расходов Спортзал»."};
+  var list=kind==="expense"?expNames():incNames();
+  if(list.some(function(c){return c.toLowerCase()===name.toLowerCase();}))return {ok:false,error:"Такая категория уже есть: «"+name+"»."};
+  return {ok:true,kind:kind,name:name};
+}
+function chatPeriod(low){
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth()+1,today=todayISO();
+  if(/сегодня/.test(low))return {from:today,to:today,label:"сегодня"};
+  if(/позавчера/.test(low)){var p2=addDaysISO(today,-2);return {from:p2,to:p2,label:"позавчера"};}
+  if(/вчера/.test(low)){var y1=addDaysISO(today,-1);return {from:y1,to:y1,label:"вчера"};}
+  if(/на этой неделе|за неделю|последние 7|последнюю неделю|за 7 дней/.test(low))return {from:addDaysISO(today,-6),to:today,label:"за последние 7 дней"};
+  if(/прошл[а-я]*\s*месяц|в прошлом месяце/.test(low)){var pm=m-1,py=y;if(pm<1){pm=12;py--;}var mb=monthBounds(py,pm);return {from:mb.from,to:mb.to,label:"за прошлый месяц"};}
+  if(/этот месяц|в этом месяце|за месяц|текущий месяц|в месяце/.test(low)){var mb2=monthBounds(y,m);return {from:mb2.from,to:mb2.to,label:"за этот месяц"};}
+  if(/прошл[а-я]*\s*год/.test(low))return {from:(y-1)+"-01-01",to:(y-1)+"-12-31",label:"за прошлый год"};
+  if(/этот год|в этом году|за год|текущий год/.test(low))return {from:y+"-01-01",to:y+"-12-31",label:"за этот год"};
+  if(/все время|за все время|за всё время/.test(low))return {from:"1900-01-01",to:"2999-12-31",label:"за всё время"};
+  var stems=[["январ",0],["феврал",1],["март",2],["апрел",3],["ма[йяе]",4],["июн",5],["июл",6],["август",7],["сентябр",8],["октябр",9],["ноябр",10],["декабр",11]];
+  for(var i=0;i<stems.length;i++){
+    if(new RegExp("(^|[^а-я])"+stems[i][0]).test(low)){
+      var mon=stems[i][1];var ym=/20\d{2}/.exec(low);var yy=ym?parseInt(ym[0],10):(mon+1<=m?y:y-1);
+      var mb3=monthBounds(yy,mon+1);return {from:mb3.from,to:mb3.to,label:MONTHS[mon]+" "+yy};
+    }
+  }
+  return null;
+}
+function chatCategory(low){
+  var cats=expNames().concat(incNames());var i,k;
+  for(i=0;i<cats.length;i++){var c=cats[i].toLowerCase();if(c.length>=4&&low.indexOf(c)>=0)return cats[i];}
+  for(i=0;i<CAT_RULES.length;i++){for(k=0;k<CAT_RULES[i][0].length;k++){if(low.indexOf(CAT_RULES[i][0][k])>=0&&cats.indexOf(CAT_RULES[i][1])>=0)return CAT_RULES[i][1];}}
+  for(i=0;i<INC_RULES.length;i++){for(k=0;k<INC_RULES[i][0].length;k++){if(low.indexOf(INC_RULES[i][0][k])>=0&&cats.indexOf(INC_RULES[i][1])>=0)return INC_RULES[i][1];}}
+  return null;
+}
+function assistantQuery(text,low){
+  var isQ=/(сколько|како[йяа]|какие|где|куда|что|покажи|список|назови|расскажи|статус|итог|баланс|анализ|топ|самы[йе]|нагрузк|прогноз)/.test(low)||/^(долги|цели|расходы|доходы|баланс)\b/.test(low);
+  if(/^(добав|запиши|создай|оформи|оплати|погаси|внеси|занеси|поставь|зафиксир)/.test(low))isQ=false;
+  if(!isQ)return null;
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth()+1;
+  var defMonth=monthBounds(y,m);
+  if(/всего денег|сколько.*денег|денег на руках|чистый капитал/.test(low)&&!/потрат|расход|доход|зарплат/.test(low)){
+    var cash=totalMoney();var debt=0;state.debts.forEach(function(d){debt+=d.balance;});var net=cash-debt;
+    return {html:'Сейчас всего денег: <b>'+money(cash)+'</b>. Всего долгов: <b>'+money(debt)+'</b>, с учётом долгов: <b>'+money(net)+'</b>.'};
+  }
+  if(/долг/.test(low)&&/нагрузк/.test(low)){
+    var activeD=state.debts.filter(function(d){return d.balance>0.005;});var payD=0;activeD.forEach(function(d){payD+=debtMonthPay(d);});
+    var incD=avgMonthlyIncome();var loadD=incD?payD/incD:0;
+    return {html:'Долговая нагрузка: <b>'+pct(loadD,1)+'</b>. Платежи по долгам — '+money(payD)+' в месяц при среднем доходе '+money(incD)+'.'+chatLinkBtn("debts","Открыть долги →")};
+  }
+  if(/регулярн|подписк/.test(low)){
+    var rec=recurringPayments();
+    if(!rec.list.length)return {html:"Повторяющихся ежемесячных платежей не нашёл."};
+    return {html:'Регулярные платежи: <b>'+money(rec.total)+'</b> в месяц.<br>'+rec.list.slice(0,5).map(function(r){return "• "+(r.comment||r.category)+" — "+money(r.amount)+"/мес";}).join("<br>")};
+  }
+  if(/долг|кредит|ипотек|рассрочк|микрозайм|займ/.test(low)&&/како[йяа]|какие|список|покажи|мои|сколько|все|статус/.test(low)&&!/добав|создай|оформ|взял|опиши/.test(low)){
+    var actD=state.debts.filter(function(d){return d.balance>0.005;});
+    if(!actD.length)return {html:"Долгов нет — платить нечего."};
+    var totD=0,payAll=0;actD.forEach(function(d){totD+=d.balance;payAll+=debtMonthPay(d);});
+    var dl=actD.map(function(d){return "• "+d.name+" — "+money(d.balance)+" (платёж "+money(debtPayAmount(d))+")";}).join("<br>");
+    return {html:'Долгов: '+nf(actD.length)+', общая сумма <b>'+money(totD)+'</b>, платежи <b>'+money(payAll)+'</b> в месяц.<br>'+dl+chatLinkBtn("debts","Открыть долги →")};
+  }
+  if(/цел[иья]|накоплен/.test(low)&&/како[йяа]|какие|список|покажи|мои|сколько|все|прогресс/.test(low)){
+    if(!state.goals.length)return {html:"Целей пока нет."};
+    var savedG=0,targetG=0;state.goals.forEach(function(g){savedG+=g.saved;targetG+=g.target;});
+    var gl=state.goals.slice(0,6).map(function(g){return "• "+g.name+" — "+money(g.saved)+" из "+money(g.target)+" ("+pct(g.target?g.saved/g.target:0,0)+")";}).join("<br>");
+    return {html:'Накоплено по целям: <b>'+money(savedG)+'</b> из '+money(targetG)+'.<br>'+gl+chatLinkBtn("goals","Открыть цели →")};
+  }
+  var per=chatPeriod(low);
+  if(/баланс/.test(low)){
+    var pb=per||{from:defMonth.from,to:defMonth.to,label:"за этот месяц"};
+    var incB=0,expB=0;state.ops.forEach(function(o){if(o.date>=pb.from&&o.date<=pb.to){if(o.type==="Доход")incB+=o.amount;else expB+=o.amount;}});
+    return {html:'Баланс '+esc(pb.label)+': <b>'+money(incB-expB)+'</b> (доходы '+money(incB)+', расходы '+money(expB)+').'+chatLinkBtn("overview","Открыть аналитику →")};
+  }
+  if(/топ|больше всего|куда уход|на что тра|самы[йе].*категор|главные трат/.test(low)){
+    var pt=per||{from:defMonth.from,to:defMonth.to,label:"за этот месяц"};
+    var ce={},te=0;state.ops.forEach(function(o){if(o.type==="Расход"&&o.date>=pt.from&&o.date<=pt.to){ce[o.category]=(ce[o.category]||0)+o.amount;te+=o.amount;}});
+    var keys=Object.keys(ce).sort(function(a,b){return ce[b]-ce[a];}).slice(0,3);
+    if(!keys.length)return {html:"Расходов "+esc(pt.label)+" не нашёл."};
+    return {html:'Больше всего расходов '+esc(pt.label)+' ('+money(te)+'):<br>'+keys.map(function(k,i){return (i+1)+". "+k+" — "+money(ce[k])+" ("+pct(te?ce[k]/te:0,1)+")";}).join("<br>")+chatLinkBtn("overview","Открыть аналитику →")};
+  }
+  if(/трат|расход|потрат|потратил|потратила|доход|заработал|получил|зарплат/.test(low)){
+    var pg=per||{from:defMonth.from,to:defMonth.to,label:"за этот месяц"};
+    var isInc=/доход|заработал|получил|зарплат/.test(low)&&!/потрат|расход/.test(low);
+    var type=isInc?"Доход":"Расход";var cat=chatCategory(low);
+    var sum=0,cnt=0;state.ops.forEach(function(o){if(o.date<pg.from||o.date>pg.to||o.type!==type)return;if(cat&&o.category!==cat)return;sum+=o.amount;cnt++;});
+    var lbl=cat?("«"+cat+"»"):(isInc?"Доходы":"Расходы");
+    if(!cnt)return {html:lbl+" "+esc(pg.label)+" не нашёл. Попробуйте другой период или проверьте категорию."};
+    return {html:lbl+" "+esc(pg.label)+": <b>"+money(sum)+"</b> · "+nf(cnt)+" "+pluralOps(cnt)+"."+(cat?"":" Средний чек: "+money(sum/cnt)+".")+chatLinkBtn("overview","Открыть аналитику →")};
+  }
+  return null;
+}
+function chatHandle(text){
+  text=String(text||"").trim();if(!text)return;
+  chatPush("user",esc(text).replace(/\n/g,"<br>"));
+  var low=text.toLowerCase().replace(/ё/g,"е");
+  if(/^(привет|здравствуй|добрый|хай|прив)\b/.test(low)||/что ты умеешь|что можешь|помощь|какие команды/.test(low)){chatPush("assistant",chatHelpHtml());return;}
+  var pay=parseDebtPayIntent(text,low);
+  if(pay){if(pay.ok)chatConfirmPayment(pay.debt,pay.amount);else chatPush("assistant",esc(pay.error));return;}
+  if(/(цел[ьяи]|накоп)/.test(low)&&/(добав|созда|нов[а-я]*|поставь|хочу|накопить|заведи)/.test(low)&&!/добав.*(расход|доход|трат)/.test(low)){
+    var goal=parseGoalIntent(text,low);
+    if(goal&&goal.ok){chatConfirmGoal(goal.goal);return;}
+    if(goal&&!goal.ok){chatPush("assistant",esc(goal.error));return;}
+  }
+  var catCmd=parseCategoryCmd(text,low);
+  if(catCmd){if(catCmd.ok)chatConfirmCategory(catCmd);else chatPush("assistant",esc(catCmd.error));return;}
+  var qa=assistantQuery(text,low);
+  if(qa){chatPush("assistant",qa.html);return;}
+  var dt=ruleParseDebt(text);
+  if(dt&&dt.ok){chatConfirmDebt(dt.debt);return;}
+  if(dt&&!dt.ok&&/(долг|кредит|ипотек|рассрочк|микрозайм|займ|кредитк|карт)/.test(low)){chatPush("assistant",esc(dt.error));return;}
+  var loc=ruleParse(text);
+  if(loc&&loc.operations&&loc.operations.length){
+    loc.operations.forEach(function(op){
+      op.comment=String(op.comment||"").replace(/^(добавь|запиши|занеси|зафиксируй|поставь|создай)\s+(расход|доход)?\s*/i,"").trim();
+    });
+    chatConfirmOperations(loc.operations);return;
+  }
+  chatServerFallback(text);
+}
+
 /* ================= Onboarding (первый запуск) ================= */
 var ONB=null;
 var ONB_PRESETS={
@@ -3236,7 +3649,7 @@ function importJson(file){
 }
 
 /* ================= View switching & events ================= */
-var VIEWS=["home","ops","overview","debts","goals","settings"];
+var VIEWS=["home","ops","overview","assistant","debts","goals","settings"];
 var currentView="home";
 function switchView(v){
   if(VIEWS.indexOf(v)<0)return;
@@ -3247,6 +3660,7 @@ function switchView(v){
   Array.prototype.forEach.call(document.querySelectorAll(".cap-tabs [data-view]"),function(b){b.classList.toggle("on",b.getAttribute("data-view")===v);});
   if(v==="home")renderHome();
   else if(v==="overview")renderOverview();
+  else if(v==="assistant"){chatInit();renderChat();}
   else if(v==="ops")renderOps();
   else if(v==="debts")renderDebts();
   else if(v==="goals")renderGoals();
@@ -3259,7 +3673,12 @@ function bindEvents(){
   // operational views
   Array.prototype.forEach.call(document.querySelectorAll("[data-view]"),function(b){b.addEventListener("click",function(){switchView(b.getAttribute("data-view"));});});
   $("addTop").addEventListener("click",function(){openOpModal("Расход");});
-  $("aiBtn").addEventListener("click",openAiSheet);
+  $("aiBtn").addEventListener("click",function(){openAssistant();});
+  // assistant chat
+  $("chatSend").addEventListener("click",function(){var t=$("chatInput").value.trim();if(!t)return;$("chatInput").value="";chatAutoGrow();chatHandle(t);});
+  $("chatInput").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatSend").click();}});
+  $("chatInput").addEventListener("input",chatAutoGrow);
+  $("chatClear").addEventListener("click",function(){chatInit(true);$("chatInput").focus();});
 
   // period controls
   Array.prototype.forEach.call(document.querySelectorAll("#pMode button"),function(b){
@@ -3366,7 +3785,10 @@ function bindEvents(){
     var el;
     el=e.target.closest?e.target.closest("[data-close]"):null;if(el){closeSheet();return;}
     el=e.target.closest?e.target.closest("[data-home-act]"):null;
-    if(el){var act=el.getAttribute("data-home-act");if(act==="expense")openOpModal("Расход");else if(act==="income")openOpModal("Доход");else if(act==="ai-debt")openAiSheet("debt");else if(act==="debt")openDebtModal(null);else if(act==="ai")openAiSheet();return;}
+    if(el){var act=el.getAttribute("data-home-act");if(act==="expense")openOpModal("Расход");else if(act==="income")openOpModal("Доход");else if(act==="assistant")openAssistant();else if(act==="ai-debt")openAiSheet("debt");else if(act==="debt")openDebtModal(null);else if(act==="ai")openAiSheet();return;}
+    el=e.target.closest?e.target.closest("[data-chat-sug]"):null;if(el){chatHandle(el.getAttribute("data-chat-sug"));return;}
+    el=e.target.closest?e.target.closest("[data-chat-confirm]"):null;if(el){chatResolvePending(el.getAttribute("data-chat-confirm"),true);return;}
+    el=e.target.closest?e.target.closest("[data-chat-cancel]"):null;if(el){chatResolvePending(el.getAttribute("data-chat-cancel"),false);return;}
     el=e.target.closest?e.target.closest("[data-set-del]"):null;if(el){deleteSettingItem(el.getAttribute("data-set-del"),el.getAttribute("data-v"));return;}
     el=e.target.closest?e.target.closest("[data-ftype]"):null;if(el){FILTERS.type=el.getAttribute("data-ftype");renderFilterPanel();renderOverview();return;}
     el=e.target.closest?e.target.closest("[data-fcat]"):null;if(el){toggleIn(FILTERS.cats,el.getAttribute("data-fcat"));renderFilterPanel();renderOverview();return;}
