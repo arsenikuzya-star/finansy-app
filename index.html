@@ -2322,7 +2322,7 @@ function openOpModal(type,op){
     '<div class="hintline">Enter — сохранить · Esc — закрыть</div>'
   );
   fillOpChips();
-  if(!op&&$("opAiLink"))$("opAiLink").onclick=function(){openAiSheet();};
+  if(!op&&$("opAiLink"))$("opAiLink").onclick=function(){var pref=(opType==="Доход"?"Добавь доход: ":"Добавь расход: ");closeSheet();openAssistant(pref);};
   $("tgExpense").onclick=function(){opType="Расход";opCat=null;syncOpToggle();fillOpChips();};
   $("tgIncome").onclick=function(){opType="Доход";opCat=null;syncOpToggle();fillOpChips();};
   $("mSubmit").onclick=submitOp;
@@ -2670,6 +2670,18 @@ function extractAmount(seg){
   }
   return best;
 }
+function cleanOpComment(ch){
+  var c=String(ch||"").toLowerCase();
+  c=c.replace(/^(добавь|запиши|занеси|зафиксируй|поставь|создай|потратил[а]?|потрачено|купил[а]?|заплатил[а]?|получил[а]?)\s+/i,"");
+  c=c.replace(/^(расход|доход|трата|операция)\s+/i,"");
+  c=c.replace(/\d[\d\s\u00A0]*(?:[.,]\d+)?\s*(?:тыс[а-я]*|млн|миллион[а-я]*|к\b|руб[а-я]*|р\.?|₽)?/gi," ");
+  c=c.replace(/\b(вчера|сегодня|позавчера|завтра|на прошлой неделе|на этой неделе|в прошлом месяце|в этом месяце|вечером|утром|днем|днём)\b/gi," ");
+  c=c.replace(/^(на|за|по|в|с|о|об|про)\s+/i,"");
+  c=c.replace(/[.,;:!?]+$/,"");
+  c=c.replace(/\s+/g," ").trim();
+  if(c.length>80)c=c.slice(0,80);
+  return c;
+}
 function ruleParse(text){
   var raw=String(text||"").trim();
   if(!raw)return {operations:[],error:"Пустой текст"};
@@ -2698,7 +2710,7 @@ function ruleParse(text){
     }
     var validCats=isInc?incNames():expNames();
     if(validCats.indexOf(cat)<0)cat=validCats.indexOf("Прочее")>=0?"Прочее":validCats[0];
-    var comment=ch.replace(/\s+/g," ").trim();if(comment.length>80)comment=comment.slice(0,80);
+    var comment=cleanOpComment(ch);
     ops.push({type:isInc?"Доход":"Расход",amount:round2(amt),category:cat,date:date,comment:comment});
   });
   if(!ops.length)return {operations:[],error:"Не удалось найти сумму. Назовите число, например: «кофе 350» или «такси 450 вчера»."};
@@ -3176,13 +3188,6 @@ function chatLinkBtn(view,text){return ' <button type="button" class="link" data
 function chatNotUnderstood(){
   chatPush("assistant","Не понял запрос. Попробуйте переформулировать или нажмите на подсказку ниже. Например: «Сколько я потратил на продукты в ноябре?», «Добавь расход 4500 на бензин вчера», «Добавь долг — кредитная карта…».");
 }
-function chatServerFallback(text){
-  if(!SERVER){chatNotUnderstood();return;}
-  google.script.run.withSuccessHandler(function(res){
-    if(res&&res.ok&&res.reply)chatPush("assistant",esc(res.reply).replace(/\n/g,"<br>"));
-    else chatNotUnderstood();
-  }).withFailureHandler(function(){chatNotUnderstood();}).aiChat(text,buildAssistantContext());
-}
 function buildAssistantContext(){
   var now=new Date(),ym=now.getFullYear()+"-"+pad(now.getMonth()+1);
   var mInc=0,mExp=0,catExp={};var debt=0,pay=0;
@@ -3191,8 +3196,90 @@ function buildAssistantContext(){
   var top=Object.keys(catExp).sort(function(a,b){return catExp[b]-catExp[a];}).slice(0,5).map(function(k){return k+" "+Math.round(catExp[k]);}).join(", ");
   var dl=state.debts.filter(function(d){return d.balance>0.005;}).map(function(d){return d.name+" (остаток "+Math.round(d.balance)+", платёж "+Math.round(debtPayAmount(d))+")";}).join("; ");
   var gl=state.goals.map(function(g){return g.name+" ("+Math.round(g.saved)+" из "+Math.round(g.target)+")";}).join("; ");
-  var ctx="Данные пользователя (рубли): всего денег (доходы минус расходы за всё время) "+Math.round(totalMoney())+"; за текущий месяц доходы "+Math.round(mInc)+", расходы "+Math.round(mExp)+"; топ категорий расходов за месяц: "+(top||"нет")+"; долги: "+(dl||"нет")+"; всего долгов "+Math.round(debt)+", платежей в месяц "+Math.round(pay)+"; цели: "+(gl||"нет")+"; сегодня "+todayISO()+".";
-  return ctx.slice(0,3500);
+  var ctx="Данные пользователя (рубли): всего денег (доходы минус расходы за всё время) "+Math.round(totalMoney())+"; за текущий месяц доходы "+Math.round(mInc)+", расходы "+Math.round(mExp)+"; топ категорий расходов за месяц: "+(top||"нет")+"; долги: "+(dl||"нет")+"; всего долгов "+Math.round(debt)+", платежей в месяц "+Math.round(pay)+"; цели: "+(gl||"нет")+"; категории расходов: "+expNames().join(", ")+"; категории доходов: "+incNames().join(", ")+"; типы долгов: Ипотека, Кредит, Кредитная карта, Рассрочка, Частный долг, Микрозайм; сегодня "+todayISO()+".";
+  return ctx.slice(0,3800);
+}
+function chatAskServer(text,low){
+  if(!SERVER||!window.google||!google.script||!google.script.run){chatLocalHandle(text,low);return;}
+  google.script.run.withSuccessHandler(function(res){
+    if(res&&res.ok){
+      if(res.action){if(handleAssistantAction(res.action,res.reply))return;chatLocalHandle(text,low);return;}
+      if(res.reply){chatPush("assistant",esc(res.reply).replace(/\n/g,"<br>"));return;}
+    }
+    chatLocalHandle(text,low);
+  }).withFailureHandler(function(){chatLocalHandle(text,low);}).aiAssistant(text,buildAssistantContext());
+}
+function normalizeAiCategory(name,type){
+  var list=type==="Доход"?incNames():expNames();
+  var raw=String(name||"").replace(/^["'«»]+|["'«»]+$/g,"").trim();
+  var fb=list.indexOf("Прочее")>=0?"Прочее":list[0];
+  if(!raw)return fb;
+  var low=raw.toLowerCase(),i,k;
+  for(i=0;i<list.length;i++){if(list[i].toLowerCase()===low)return list[i];}
+  for(i=0;i<list.length;i++){
+    var c=list[i].toLowerCase();
+    if(c.length>=4&&(low.indexOf(c)>=0||c.indexOf(low)>=0))return list[i];
+  }
+  var rules=type==="Доход"?INC_RULES:CAT_RULES;
+  for(i=0;i<rules.length;i++){
+    if(list.indexOf(rules[i][1])<0)continue;
+    for(k=0;k<rules[i][0].length;k++){if(low.indexOf(rules[i][0][k])>=0)return rules[i][1];}
+  }
+  return fb;
+}
+function handleAssistantAction(action,reply){
+  if(!action||typeof action!=="object")return false;
+  var type=String(action.type||"");
+  var note=reply?String(reply).trim():"";
+  if(type==="add_operations"){
+    var src=Array.isArray(action.operations)?action.operations:[],ops=[];
+    for(var i=0;i<src.length&&ops.length<10;i++){
+      var o=src[i]||{};var t=o.type==="Доход"?"Доход":"Расход";var amt=round2(num(o.amount));
+      if(!(amt>0))continue;
+      var cat=normalizeAiCategory(o.category,t);
+      var date=String(o.date||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(date))date=todayISO();
+      var comment=cleanOpComment(o.comment||"").slice(0,200);
+      if(!comment)comment=cleanOpComment(o.category||"");
+      ops.push({type:t,amount:amt,category:cat,date:date,comment:comment});
+    }
+    if(!ops.length)return false;
+    if(note)chatPush("assistant",esc(note).replace(/\n/g,"<br>"));
+    chatConfirmOperations(ops);return true;
+  }
+  if(type==="add_debt"){
+    if(!action.debt||typeof action.debt!=="object")return false;
+    var d=prepareDebtDraft(action.debt);if(!(d.balance>0))return false;
+    if(note)chatPush("assistant",esc(note).replace(/\n/g,"<br>"));
+    chatConfirmDebt(d);return true;
+  }
+  if(type==="add_goal"){
+    var g=action.goal||{};var target=round2(num(g.target));if(!(target>0))return false;
+    var gName=String(g.name||"Цель").replace(/\s+/g," ").trim().slice(0,60)||"Цель";
+    gName=gName.charAt(0).toUpperCase()+gName.slice(1);
+    var due=String(g.dueDate||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(due))due="";
+    if(note)chatPush("assistant",esc(note).replace(/\n/g,"<br>"));
+    chatConfirmGoal({name:gName,target:target,saved:Math.max(0,round2(num(g.saved))),dueDate:due});return true;
+  }
+  if(type==="pay_debt"){
+    var nm=String(action.debtName||"").toLowerCase().replace(/ё/g,"е").trim();
+    var active=state.debts.filter(function(x){return x.balance>0.005;});
+    var d2=active.filter(function(x){return String(x.name||"").toLowerCase().replace(/ё/g,"е")===nm;})[0];
+    if(!d2&&nm)d2=active.filter(function(x){return String(x.name||"").toLowerCase().replace(/ё/g,"е").indexOf(nm)>=0||nm.indexOf(String(x.name||"").toLowerCase().replace(/ё/g,"е"))>=0;})[0];
+    if(!d2)return false;
+    var amt2=round2(num(action.amount));if(!(amt2>0))amt2=debtPayAmount(d2);
+    if(note)chatPush("assistant",esc(note).replace(/\n/g,"<br>"));
+    chatConfirmPayment(d2,amt2);return true;
+  }
+  if(type==="add_category"){
+    var kind=action.kind==="income"?"income":"expense";
+    var catName=String(action.name||"").replace(/\s+/g," ").trim().slice(0,30);
+    if(catName.length<2)return false;
+    var exists=(kind==="expense"?expNames():incNames()).some(function(c){return c.toLowerCase()===catName.toLowerCase();});
+    if(exists){chatPush("assistant","Такая категория уже есть: «"+esc(catName)+"».");return true;}
+    if(note)chatPush("assistant",esc(note).replace(/\n/g,"<br>"));
+    chatConfirmCategory({kind:kind,name:catName});return true;
+  }
+  return false;
 }
 function openAssistant(prefill){
   switchView("assistant");
@@ -3440,6 +3527,10 @@ function chatHandle(text){
   text=String(text||"").trim();if(!text)return;
   chatPush("user",esc(text).replace(/\n/g,"<br>"));
   var low=text.toLowerCase().replace(/ё/g,"е");
+  if(SERVER){chatAskServer(text,low);return;}
+  chatLocalHandle(text,low);
+}
+function chatLocalHandle(text,low){
   if(/^(привет|здравствуй|добрый|хай|прив)\b/.test(low)||/что ты умеешь|что можешь|помощь|какие команды/.test(low)){chatPush("assistant",chatHelpHtml());return;}
   var pay=parseDebtPayIntent(text,low);
   if(pay){if(pay.ok)chatConfirmPayment(pay.debt,pay.amount);else chatPush("assistant",esc(pay.error));return;}
@@ -3457,12 +3548,9 @@ function chatHandle(text){
   if(dt&&!dt.ok&&/(долг|кредит|ипотек|рассрочк|микрозайм|займ|кредитк|карт)/.test(low)){chatPush("assistant",esc(dt.error));return;}
   var loc=ruleParse(text);
   if(loc&&loc.operations&&loc.operations.length){
-    loc.operations.forEach(function(op){
-      op.comment=String(op.comment||"").replace(/^(добавь|запиши|занеси|зафиксируй|поставь|создай)\s+(расход|доход)?\s*/i,"").trim();
-    });
     chatConfirmOperations(loc.operations);return;
   }
-  chatServerFallback(text);
+  chatNotUnderstood();
 }
 
 /* ================= Onboarding (первый запуск) ================= */
@@ -3785,7 +3873,7 @@ function bindEvents(){
     var el;
     el=e.target.closest?e.target.closest("[data-close]"):null;if(el){closeSheet();return;}
     el=e.target.closest?e.target.closest("[data-home-act]"):null;
-    if(el){var act=el.getAttribute("data-home-act");if(act==="expense")openOpModal("Расход");else if(act==="income")openOpModal("Доход");else if(act==="assistant")openAssistant();else if(act==="ai-debt")openAiSheet("debt");else if(act==="debt")openDebtModal(null);else if(act==="ai")openAiSheet();return;}
+    if(el){var act=el.getAttribute("data-home-act");if(act==="expense")openOpModal("Расход");else if(act==="income")openOpModal("Доход");else if(act==="assistant")openAssistant();else if(act==="debt")openDebtModal(null);return;}
     el=e.target.closest?e.target.closest("[data-chat-sug]"):null;if(el){chatHandle(el.getAttribute("data-chat-sug"));return;}
     el=e.target.closest?e.target.closest("[data-chat-confirm]"):null;if(el){chatResolvePending(el.getAttribute("data-chat-confirm"),true);return;}
     el=e.target.closest?e.target.closest("[data-chat-cancel]"):null;if(el){chatResolvePending(el.getAttribute("data-chat-cancel"),false);return;}
