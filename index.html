@@ -358,6 +358,12 @@ body{padding-bottom:118px}
 .hh-chip{background:rgba(255,255,255,.09);border-radius:14px;padding:10px 12px;min-width:0}
 .hh-chip span{display:block;font-size:11px;color:#bdbdc2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hh-chip b{display:block;font-size:15px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hh-debt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.hh-debt.one{grid-template-columns:minmax(0,240px)}
+.hh-debt>div{background:rgba(255,255,255,.09);border-radius:14px;padding:10px 12px;min-width:0}
+.hh-debt span{display:block;font-size:11px;color:#bdbdc2;margin-bottom:3px}
+.hh-debt b{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hh-value.neg-light,.hh-debt b.neg-light{color:#ff8a80}
 .home-today{padding:20px 20px 18px}
 .home-today-v{font-size:36px;font-weight:800;letter-spacing:-.045em;line-height:1.1;margin-top:8px;font-variant-numeric:tabular-nums}
 .home-today-sub{font-size:12.5px;color:var(--sec);margin-top:6px}
@@ -528,7 +534,7 @@ details.more.card{padding:0 20px}
     <div class="quick-big">
       <button class="qbig dark" data-home-act="expense"><span class="qi"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span><span>Добавить расход<span class="qs">Продукты, кафе, транспорт…</span></span></button>
       <button class="qbig" data-home-act="income"><span class="qi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>Добавить доход<span class="qs">Зарплата, фриланс, подарок</span></span></button>
-      <button class="qbig ai" data-home-act="ai"><span class="qi"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></span><span>Сказать голосом<span class="qs">ИИ разберёт фразу сам</span></span></button>
+      <button class="qbig ai" data-home-act="debt"><span class="qi"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg></span><span>Добавить долг<span class="qs">Кредит, ипотека, рассрочка</span></span></button>
     </div>
     <div class="grid2">
       <div class="card">
@@ -536,13 +542,13 @@ details.more.card{padding:0 20px}
         <div id="homeMonth"></div>
       </div>
       <div class="card">
-        <div class="card-head"><div><h3>Последние операции</h3><div class="cap">Последние 3 записи</div></div><button class="link" data-view="ops">Все →</button></div>
-        <div id="homeRecent"></div>
+        <div class="card-head"><div><h3>Долги и цели</h3><div class="cap">Обязательства и накопления</div></div><button class="link" data-view="debts">Долги →</button></div>
+        <div id="homeCapital"></div>
       </div>
     </div>
     <div class="card">
-      <div class="card-head"><div><h3>Деньги и долги</h3><div class="cap">Сколько у вас денег и сколько вы должны</div></div><button class="link" data-view="debts">Долги →</button></div>
-      <div id="homeCapital"></div>
+      <div class="card-head"><div><h3>Последние операции</h3><div class="cap">Последние 3 записи</div></div><button class="link" data-view="ops">Все →</button></div>
+      <div id="homeRecent"></div>
     </div>
   </section>
 
@@ -718,17 +724,13 @@ details.more.card{padding:0 20px}
   <!-- ============ НАСТРОЙКИ ============ -->
   <section id="view-settings" class="view" hidden>
     <div class="page-head">
-      <div><h1>Настройки</h1><div class="sub">Персонализация, бюджет и категории</div></div>
+      <div><h1>Настройки</h1><div class="sub">Персонализация и категории</div></div>
     </div>
     <div class="grid2">
       <div class="card">
-        <h3>Профиль и бюджет</h3>
-        <div class="cap">Используется на главной для расчёта свободных денег и остатка на день</div>
+        <h3>Профиль</h3>
+        <div class="cap">Имя показывается в приветствии на главной</div>
         <div class="field" style="margin-top:14px"><label for="setName">Как к вам обращаться</label><input class="inp" id="setName" type="text" maxlength="30" placeholder="Имя"></div>
-        <div class="row2">
-          <div class="field"><label for="setBudget">Бюджет на месяц, ₽</label><input class="inp" id="setBudget" type="number" min="0" step="1000" placeholder="0 — по доходам месяца"></div>
-          <div class="field"><label for="setSalaryDay">День зарплаты</label><select class="inp" id="setSalaryDay"></select></div>
-        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-dark" id="saveSettingsBtn">Сохранить настройки</button>
           <button class="btn btn-soft" id="setOnboarding">Пройти мастер настройки заново</button>
@@ -1587,23 +1589,18 @@ function renderHome(){
   var dstr=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   $("homeDate").textContent=dstr.charAt(0).toUpperCase()+dstr.slice(1);
   var hd=homeData();
-  var monthSub;
-  if(hd.budget>0)monthSub="Бюджет месяца "+money(hd.budget)+" · израсходовано "+pct(hd.budget?hd.exp/hd.budget:0,0);
-  else if(hd.inc>0)monthSub="Доходы месяца "+money(hd.inc)+" · израсходовано "+pct(hd.inc?hd.exp/hd.inc:0,0);
-  else monthSub="Укажите бюджет месяца в настройках или добавьте доход";
-  if(hd.hasBase&&hd.free<0)monthSub="Перерасход "+money(-hd.free)+" · "+monthSub;
-  var pctW=hd.base>0?Math.min(100,hd.exp/hd.base*100):0;
+  var debt=0,pay=0;state.debts.forEach(function(d){debt+=d.balance;if(d.balance>0.005)pay+=d.payment;});
+  var cash=totalMoney();var net=cash-debt;
   $("homeHero").innerHTML=
-    '<div class="hh-label">Остаток на конец дня</div>'+
-    '<div class="hh-value">'+(hd.hasBase?money(hd.todayLeft):"—")+'</div>'+
-    '<div class="hh-sub">'+(hd.hasBase?("Можно ещё потратить сегодня · лимит "+money(hd.daily)+" ₽ в день · потрачено сегодня "+money(hd.todaySpent)):"Укажите бюджет месяца или добавьте доход — рассчитаем, сколько можно тратить в день")+'</div>'+
-    '<div class="hh-track"><div class="hh-fill'+(hd.hasBase&&hd.exp>hd.base?" over":"")+'" style="width:'+pctW.toFixed(1)+'%"></div></div>'+
-    '<div class="hh-sub" style="margin-top:7px">'+esc(monthSub)+'</div>'+
-    '<div class="hh-chips">'+
-      '<div class="hh-chip"><span>До конца месяца</span><b>'+(hd.hasBase?money(hd.free):"—")+'</b></div>'+
-      '<div class="hh-chip"><span>До зарплаты</span><b>'+(hd.daysToSalary!=null?nf(hd.daysToSalary)+" дн.":"—")+'</b></div>'+
-      '<div class="hh-chip"><span>Баланс месяца</span><b>'+money(hd.bal)+'</b></div>'+
-    '</div>';
+    '<div class="hh-label">Всего денег</div>'+
+    '<div class="hh-value'+(cash<0?" neg-light":"")+'">'+money(cash)+'</div>'+
+    '<div class="hh-sub">Доходы минус расходы за всё время</div>'+
+    (debt>0.005?
+      '<div class="hh-debt">'+
+        '<div><span>Долги</span><b>'+money(debt)+'</b></div>'+
+        '<div><span>С учётом долгов</span><b'+(net<0?' class="neg-light"':'')+'>'+money(net)+'</b></div>'+
+      '</div>'
+      :'<div class="hh-debt one"><div><span>С учётом долгов</span><b>'+money(net)+'</b></div></div>');
   $("homeMonthCap").textContent=MONTHS[now.getMonth()]+" "+now.getFullYear();
   $("homeMonth").innerHTML='<div class="stat-grid" style="margin-top:0;grid-template-columns:repeat(3,minmax(0,1fr))">'+
     '<div class="stat"><div class="s-l">Доходы</div><div class="s-v">'+money(hd.inc)+'</div></div>'+
@@ -1611,27 +1608,20 @@ function renderHome(){
     '<div class="stat"><div class="s-l">Баланс</div><div class="s-v" style="'+(hd.bal<0?'color:var(--red)':'')+'">'+money(hd.bal)+'</div><div class="s-s">откладываете '+pct(hd.rate,0)+'</div></div>'+
     '</div>';
   var recent=state.ops.slice().sort(function(a,b){return a.date<b.date?1:(a.date>b.date?-1:0);}).slice(0,3);
-  if(!recent.length){$("homeRecent").innerHTML=emptyState("Операций пока нет","Нажмите «Добавить расход» или «Сказать голосом» выше.");}
+  if(!recent.length){$("homeRecent").innerHTML=emptyState("Операций пока нет","Нажмите «Добавить расход» или «Добавить доход» выше.");}
   else{
     var rout='<div class="op-list" style="margin:-6px 0">';
     recent.forEach(function(o){var inc=o.type==="Доход";rout+='<div class="op '+(inc?"inc":"exp")+'" data-op="'+esc(o.id)+'"><div class="ic">'+(inc?"+":"−")+'</div><div class="t"><div class="n">'+esc(o.category)+'</div><div class="s">'+fmtDate(o.date)+(o.comment?" · "+esc(o.comment):"")+'</div></div><div class="amt">'+(inc?"+":"−")+' '+money(o.amount)+'</div></div>';});
     $("homeRecent").innerHTML=rout+'</div>';
   }
-  var debt=0,pay=0;state.debts.forEach(function(d){debt+=d.balance;if(d.balance>0.005)pay+=d.payment;});
   var gSaved=0,gTarget=0;state.goals.forEach(function(g){gSaved+=g.saved;gTarget+=g.target;});
-  var cash=totalMoney();
   $("homeCapital").innerHTML=
-    '<div class="home-cap-row" data-goto="overview" style="cursor:pointer"><div class="home-cap-icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10h19"/><circle cx="17" cy="14.5" r="1.2" fill="currentColor" stroke="none"/></svg></div><div class="home-cap-main"><div class="hc-t">Всего денег</div><div class="hc-s">доходы минус расходы за всё время</div></div><div class="home-cap-val" style="'+(cash<0?'color:var(--red)':'')+'">'+money(cash)+'</div></div>'+
     '<div class="home-cap-row" data-goto="debts" style="cursor:pointer"><div class="home-cap-icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg></div><div class="home-cap-main"><div class="hc-t">Долги и кредиты</div><div class="hc-s">'+(debt>0?("платежи "+money(pay)+" в месяц"):"долгов нет")+'</div></div><div class="home-cap-val">'+money(debt)+'</div></div>'+
     '<div class="home-cap-row" data-goto="goals" style="cursor:pointer"><div class="home-cap-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></div><div class="home-cap-main"><div class="hc-t">Цели накоплений</div><div class="hc-s">'+(gTarget?("накоплено "+pct(gSaved/gTarget,0)+" от "+money(gTarget)+" · нужно ещё "+money(Math.max(0,gTarget-gSaved))):"целей пока нет")+'</div></div><div class="home-cap-val">'+money(gSaved)+'</div></div>';
 }
 function renderSettings(){
   if(!state.settings)state.settings=defaultSettings();
   $("setName").value=state.settings.name||"";
-  $("setBudget").value=state.settings.monthBudget||"";
-  var sd=$("setSalaryDay");
-  if(!sd.options.length){var opts='<option value="0">Не указывать</option>';for(var i=1;i<=28;i++)opts+='<option value="'+i+'">'+i+' число</option>';sd.innerHTML=opts;}
-  sd.value=String(state.settings.salaryDay||0);
   $("setStorageNote").textContent=SERVER?"Данные сохраняются в вашей Google Таблице через Apps Script.":"Данные сохраняются локально в этом браузере (localStorage). Делайте резервные копии через «Скачать JSON».";
   var usageCat={};state.ops.forEach(function(o){usageCat[o.category]=(usageCat[o.category]||0)+1;});
   function row(name,tag,kind){
@@ -1642,9 +1632,8 @@ function renderSettings(){
   $("setIncList").innerHTML=incNames().map(function(c){return row(c,"","income");}).join("");
 }
 function saveSettings(){
-  var name=$("setName").value.trim().slice(0,30),budget=Math.max(0,num($("setBudget").value)),sd=Math.round(num($("setSalaryDay").value));
-  if(sd>28)sd=28;
-  state.settings.name=name;state.settings.monthBudget=budget;state.settings.salaryDay=Math.max(0,sd);
+  var name=$("setName").value.trim().slice(0,30);
+  state.settings.name=name;
   save();renderAll();toast("Настройки сохранены");
 }
 function addSettingItem(kind){
@@ -2153,7 +2142,7 @@ var ONB_PRESETS={
 function openOnboarding(){
   var s=state.settings||defaultSettings();
   ONB={
-    step:1,name:s.name||"",budget:num(s.monthBudget)?String(num(s.monthBudget)):"",salaryDay:num(s.salaryDay)||0,
+    step:1,name:s.name||"",
     preset:s.onboarded?"custom":"basic",
     exp:expCats().map(function(c){return {name:c.name,group:c.group,on:true};}),
     inc:incNames().map(function(n){return {name:n,on:true};})
@@ -2163,8 +2152,6 @@ function openOnboarding(){
 function onbCollect(){
   if(!ONB)return;
   var n=$("onbName");if(n)ONB.name=n.value.trim().slice(0,30);
-  var b=$("onbBudget");if(b)ONB.budget=b.value;
-  var s=$("onbSalary");if(s)ONB.salaryDay=Math.round(num(s.value));
 }
 function onbChosen(){
   var p=ONB.preset||"basic";
@@ -2182,16 +2169,9 @@ function renderOnboarding(){
   var dots='<div class="onb-dots">';for(var d=1;d<=total;d++)dots+='<i class="'+(d===st?"on":(d<st?"done":""))+'"></i>';dots+='</div>';
   var body="";
   if(st===1){
-    var opts='<option value="0">Не указывать</option>';
-    for(var i=1;i<=28;i++)opts+='<option value="'+i+'"'+(ONB.salaryDay===i?" selected":"")+'>'+i+' число</option>';
     body='<div class="onb-ill">₽</div>'+
-      '<p class="onb-text">Ответьте на пару вопросов — приложение подстроится под вас. Всё можно изменить позже в разделе «Настройки» в нижнем меню.</p>'+
+      '<p class="onb-text">Добро пожаловать! Всё по делу: на главной — одна главная цифра «Всего денег», доходы, расходы и долги. Всё можно изменить позже в «Настройках».</p>'+
       '<div class="field"><label for="onbName">Как к вам обращаться <span class="hint">(необязательно)</span></label><input class="inp" id="onbName" type="text" maxlength="30" placeholder="Имя" value="'+esc(ONB.name)+'"></div>'+
-      '<div class="row2">'+
-        '<div class="field"><label for="onbBudget">Бюджет на месяц, ₽ <span class="hint">(необязательно)</span></label><input class="inp" id="onbBudget" type="number" min="0" step="1000" placeholder="Например, 120000" value="'+esc(ONB.budget)+'"></div>'+
-        '<div class="field"><label for="onbSalary">День зарплаты</label><select class="inp" id="onbSalary">'+opts+'</select></div>'+
-      '</div>'+
-      '<div class="hintline" style="text-align:left;margin:-4px 0 12px">По бюджету считаем, сколько можно тратить в день, а по дню зарплаты — сколько дней до неё осталось.</div>'+
       '<div class="form-note"><div class="fn-row"><span>Хотите сначала посмотреть на примере?</span><button type="button" class="link" data-onb-demo>Открыть демо-данные</button></div></div>';
   }else if(st===2){
     var presets='<div class="preset-grid">'+["basic","min","all","custom"].map(function(k){
@@ -2216,8 +2196,6 @@ function renderOnboarding(){
     body='<div class="onb-ill">✓</div><p class="onb-text">Готово! Приложение настроено под вас. Изменить эти параметры можно в любой момент в разделе «Настройки».</p>'+
       '<div class="form-note">'+
         '<div class="fn-row"><span>Имя</span><b>'+(ONB.name?esc(ONB.name):"не указано")+'</b></div>'+
-        '<div class="fn-row"><span>Бюджет на месяц</span><b>'+(num(ONB.budget)>0?money(num(ONB.budget)):"по доходам месяца")+'</b></div>'+
-        '<div class="fn-row"><span>День зарплаты</span><b>'+(ONB.salaryDay?ONB.salaryDay+" число":"не указан")+'</b></div>'+
         '<div class="fn-row"><span>Набор категорий</span><b>'+esc(ch2.title)+' · '+ch2.ex.length+' расх. · '+ch2.inc.length+' дох.</b></div>'+
       '</div>'+
       '<div class="form-note"><div class="fn-row"><span>Где менять позже</span><b>Нижнее меню → «Настройки»</b></div></div>';
@@ -2292,7 +2270,7 @@ function onbFinish(openSettings){
   });
   if(!ex.length||!inc.length){toast("Выберите хотя бы одну категорию расходов и доходов");return;}
   var s=state.settings;
-  s.name=ONB.name.slice(0,30);s.monthBudget=Math.max(0,num(ONB.budget));s.salaryDay=Math.max(0,Math.min(28,ONB.salaryDay||0));
+  s.name=ONB.name.slice(0,30);
   s.expenseCats=ex;s.incomeCats=inc;s.onboarded=true;ONB=null;
   FILTERS.cats=FILTERS.cats.filter(function(c){return inc.indexOf(c)>=0||ex.some(function(x){return x.name===c;});});
   save();closeSheet();renderAll();
@@ -2456,7 +2434,7 @@ function bindEvents(){
     var el;
     el=e.target.closest?e.target.closest("[data-close]"):null;if(el){closeSheet();return;}
     el=e.target.closest?e.target.closest("[data-home-act]"):null;
-    if(el){var act=el.getAttribute("data-home-act");if(act==="expense")openOpModal("Расход");else if(act==="income")openOpModal("Доход");else if(act==="ai")openAiSheet();return;}
+    if(el){var act=el.getAttribute("data-home-act");if(act==="expense")openOpModal("Расход");else if(act==="income")openOpModal("Доход");else if(act==="debt")openDebtModal(null);else if(act==="ai")openAiSheet();return;}
     el=e.target.closest?e.target.closest("[data-set-del]"):null;if(el){deleteSettingItem(el.getAttribute("data-set-del"),el.getAttribute("data-v"));return;}
     el=e.target.closest?e.target.closest("[data-ftype]"):null;if(el){FILTERS.type=el.getAttribute("data-ftype");renderFilterPanel();renderOverview();return;}
     el=e.target.closest?e.target.closest("[data-fcat]"):null;if(el){toggleIn(FILTERS.cats,el.getAttribute("data-fcat"));renderFilterPanel();renderOverview();return;}
