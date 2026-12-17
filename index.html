@@ -462,7 +462,7 @@ body{padding-bottom:118px}
 .set-actions .btn{padding:10px 14px}
 .note{font-size:12px;color:var(--sec);margin-top:14px;line-height:1.45}
 .home-hero{margin-bottom:16px}
-.quick-big{display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:12px;margin-bottom:16px}
+.quick-big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
 .qbig{border:none;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;text-align:left;font-weight:700;font-size:16px;background:var(--card);box-shadow:var(--sh);transition:transform .15s var(--ease),box-shadow .2s,background .18s;min-height:74px;min-width:0}
 .qbig:hover{box-shadow:var(--sh-hover)}
 .qbig:active{transform:scale(.97)}
@@ -470,6 +470,11 @@ body{padding-bottom:118px}
 .qbig .qi svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .qbig.dark{background:var(--ink);color:#fff}
 .qbig.dark .qi{background:rgba(255,255,255,.14);color:#fff}
+.qbig.ai-accent{grid-column:1/-1;position:relative;overflow:hidden;background:linear-gradient(135deg,#151516 0%,#35353b 100%);color:#fff;padding-right:70px}
+.qbig.ai-accent::after{content:"";position:absolute;right:-40px;top:-60px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),rgba(255,255,255,0) 68%);pointer-events:none}
+.qbig.ai-accent .qi{background:rgba(255,255,255,.16);color:#fff}
+.qbig.ai-accent .qs{color:#c9c9ce}
+.qbig .qai-badge{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff}
 .qbig .qs{display:block;font-weight:500;font-size:12px;color:var(--sec);margin-top:2px;white-space:normal}
 .qbig.dark .qs{color:#bdbdc2}
 .home-cap-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
@@ -610,7 +615,7 @@ details.more.card{padding:0 20px}
     <div class="quick-big">
       <button class="qbig dark" data-home-act="expense"><span class="qi"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span><span>Добавить расход<span class="qs">Продукты, кафе, транспорт…</span></span></button>
       <button class="qbig" data-home-act="income"><span class="qi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>Добавить доход<span class="qs">Зарплата, фриланс, подарок</span></span></button>
-      <button class="qbig ai" data-home-act="debt"><span class="qi"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg></span><span>Добавить долг<span class="qs">Кредит, ипотека, рассрочка</span></span></button>
+      <button class="qbig ai-accent" data-home-act="ai-debt"><span class="qi"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></span><span>Добавить долг с ИИ<span class="qs">Напишите или надиктуйте — ИИ всё оформит сам</span></span><span class="qai-badge">ИИ</span></button>
     </div>
     <div class="grid2">
       <div class="card">
@@ -1021,6 +1026,7 @@ function debtScheme(d){
   if(t==="Микрозайм")return "bullet";
   return "annuity";
 }
+function debtSchemeForType(t){if(t==="Кредитная карта")return "revolving";if(t==="Микрозайм")return "bullet";return "annuity";}
 function ratePeriodOf(d){var p=d.ratePeriod;if(p==="day"||p==="month"||p==="year")return p;return debtScheme(d)==="bullet"?"day":"year";}
 function monthlyRate(d){var r=num(d.rate);var p=ratePeriodOf(d);if(p==="day")return r/100*30;if(p==="month")return r/100;return r/100/12;}
 function cardMinPayment(d,bal){var b=bal!=null?num(bal):num(d.balance);var mp=num(d.minPct),mf=num(d.minFixed);var byPct=mp>0?b*mp/100:0;var val=Math.max(mf,byPct);return round2(val>0?val:num(d.payment));}
@@ -2647,28 +2653,202 @@ function ruleParse(text){
   if(!ops.length)return {operations:[],error:"Не удалось найти сумму. Назовите число, например: «кофе 350» или «такси 450 вчера»."};
   return {operations:ops,error:""};
 }
-var AI={drafts:[],source:"",rec:null,recording:false,baseText:""};
-function openAiSheet(){
-  AI.drafts=[];AI.source="";AI.rec=null;AI.recording=false;
+function _amountToken(s){
+  s=String(s==null?"":s).replace(/[\u00A0]/g," ").trim().toLowerCase();
+  if(!s)return null;
+  var mult=1;
+  if(/млн|миллион/.test(s))mult=1000000;
+  else if(/тыс|тысяч/.test(s)||/(^|[\s])к($|[\s.,])/.test(s))mult=1000;
+  var m=s.replace(/[^\d.,]/g,"").replace(/\s/g,"").replace(",",".");
+  var v=parseFloat(m);
+  return isFinite(v)?v*mult:null;
+}
+function _valRe(text,re,idx){
+  var m=re.exec(text);if(!m)return null;
+  if(idx==null)idx=1;
+  return _amountToken(m[idx]);
+}
+function ruleParseDebt(text){
+  var raw=String(text||"").trim();
+  if(!raw)return {ok:false,error:"Пустой текст"};
+  var low=raw.toLowerCase().replace(/ё/g,"е");
+  if(/(погасил|погасила|погашен|оплатил|оплатила|внес|внесла|вернул|вернула|выплатил|выплатила|списал|платеж по|платёж по)/.test(low))return null;
+  if(!/(кредит|ипотек|рассрочк|микрозайм|микрозаем|мфо|займ|долг|кредитк|кредитн[а-я]*\s*карт|карт[а-я]*\s*кредит|занял|в долг|оформил)/.test(low))return null;
+  var type="Кредит";
+  if(/ипотек/.test(low))type="Ипотека";
+  else if(/кредитн[а-я]*\s*карт|карт[а-я]*\s*кредит|кредитк|виза|visa|mastercard/.test(low))type="Кредитная карта";
+  else if(/микрозайм|микрозаем|мфо|займ до зарплаты/.test(low))type="Микрозайм";
+  else if(/рассрочк/.test(low))type="Рассрочка";
+  else if(/частн|другу|подруге|знаком|занял|в долг|родственник|коллег/.test(low))type="Частный долг";
+  else if(/кредит|займ|ссуд/.test(low))type="Кредит";
+  else if(/долг/.test(low))type="Частный долг";
+  var scheme=debtSchemeForType(type);
+  var limitRe=/(?:лимит[а-я]*)[^0-9]{0,15}([0-9][0-9\s\u00A0]*(?:[.,]\d+)?)\s*(тыс[а-я]*|млн|миллион[а-я]*|к\b)?/;
+  var balRe=/(?:долг[а-я]*|задолженност[а-я]*|остаток[а-я]*|баланс[а-я]*)[^0-9]{0,15}([0-9][0-9\s\u00A0]*(?:[.,]\d+)?)\s*(тыс[а-я]*|млн|миллион[а-я]*|к\b)?/;
+  var payRe=/(?:плат[её]ж[а-я]*|взнос[а-я]*|вношу|плачу)[^0-9]{0,15}([0-9][0-9\s\u00A0]*(?:[.,]\d+)?)\s*(тыс[а-я]*|млн|миллион[а-я]*|к\b)?/;
+  var rateRe=/(?:под|ставк[а-я]*|процент[а-я]*)[^0-9]{0,12}([0-9]+(?:[.,][0-9]+)?)\s*(?:%|процент[а-я]*)?/;
+  var minPctRe=/(?:минимальн[а-я]*\s*плат[её]ж[а-я]*|минимум)[^0-9]{0,15}([0-9]+(?:[.,][0-9]+)?)\s*%/;
+  var minFixRe=/(?:минимальн[а-я]*\s*плат[её]ж[а-я]*|минимум|не менее)[^0-9]{0,15}([0-9][0-9\s\u00A0]*(?:[.,]\d+)?)\s*(тыс[а-я]*|млн|миллион[а-я]*|к\b)?/;
+  var graceRe=/(?:льготн[а-я]*|беспроцентн[а-я]*)(?:\s+период[а-я]*)?[^0-9]{0,20}(\d+)\s*(дн[а-я]*|мес[а-я]*)/;
+  function partNum(seg,re){
+    var m=re.exec(seg);if(!m)return null;
+    return _amountToken(m[1]+(m[2]?" "+m[2]:""));
+  }
+  var creditLimit=partNum(low,limitRe);
+  var balance=partNum(low,balRe);
+  var payment=null;
+  var payM=payRe.exec(low);
+  if(payM){
+    var payAfter=low.slice(payRe.lastIndex,payRe.lastIndex+14);
+    if(!/^\s*(числ|го\b|-го|%|процентов)/.test(payAfter))payment=_amountToken(payM[1]+(payM[2]?" "+payM[2]:""));
+  }
+  var payDay=null;
+  var dayM=/(\d{1,2})\s*(?:числ[а-я]*|го\b|-го)/.exec(low);
+  if(dayM){var dayVal=parseInt(dayM[1],10);if(dayVal>=1&&dayVal<=28)payDay=dayVal;}
+  var rate=_valRe(low,rateRe);
+  if(rate!=null)rate=Math.max(0,rate);
+  var minPct=_valRe(low,minPctRe);
+  var minFixed=(minPct==null)?partNum(low,minFixRe):null;
+  var graceDays=null;
+  var gm=graceRe.exec(low);
+  if(gm){graceDays=parseInt(gm[1],10)||0;if(/мес/.test(gm[2]))graceDays*=30;}
+  var clean=low.replace(graceRe," ").replace(/(?:минимальн[а-я]*\s*плат[её]ж[а-я]*|минимум|не менее)[^.,;]*/g," ");
+  // период ставки
+  var ratePeriod=null;
+  if(/в\s*день|ежедневн|в\s*сутки|\/\s*день/.test(low))ratePeriod="day";
+  else if(/в\s*месяц|ежемесячн/.test(low))ratePeriod="month";
+  else if(/годов|в\s*год|год\b/.test(low))ratePeriod="year";
+  if(!ratePeriod)ratePeriod=(scheme==="bullet"?"day":"year");
+  // срок
+  var termDays=null,termMonths=null;
+  var mDays=/(\d+)\s*дн[а-я]*/.exec(clean);
+  var mMonths=/(\d+)\s*мес[а-я]*/.exec(clean);
+  var mYears=/(\d+)\s*(?:год[а-я]*|лет)/.exec(clean);
+  if(mDays)termDays=parseInt(mDays[1],10);
+  if(mMonths)termMonths=parseInt(mMonths[1],10);
+  if(mYears)termMonths=(termMonths||0)+parseInt(mYears[1],10)*12;
+  // первое подходящее число как сумма
+  var chosen=null;
+  var amtRe=/([0-9][0-9\s\u00A0]*(?:[.,]\d+)?)\s*(тыс[а-я]*|млн|миллион[а-я]*|к\b)?/g,m;
+  var exclBefore=/(под|ставк|процент|льготн|беспроцентн|период|лимит|долг|задолженн|остат|платеж|платёж|взнос|минимум|менее)\s*$/;
+  var exclAfter=/^\s*(%|процент|год|лет|мес|дн|числ|го\b|-го)/;
+  while((m=amtRe.exec(low))){
+    var before=low.slice(Math.max(0,m.index-14),m.index);
+    var after=low.slice(amtRe.lastIndex,amtRe.lastIndex+10);
+    if(exclBefore.test(before)||exclAfter.test(after))continue;
+    var val=_amountToken(m[1]+(m[2]?" "+m[2]:""));if(val>0){chosen=val;break;}
+  }
+  var principal=chosen||balance||creditLimit||0;
+  if(!principal&&!balance&&!creditLimit)return {ok:false,error:"Не нашёл сумму долга. Назовите сумму, например: «кредит 200 тысяч на 3 года под 15%»."};
+  var draft={name:type,type:type,scheme:scheme,rate:rate!=null?rate:0,ratePeriod:ratePeriod};
+  if(scheme==="revolving"){
+    draft.creditLimit=creditLimit||0;
+    draft.balance=Math.max(0,balance!=null?balance:(principal||creditLimit||0));
+    draft.minPct=minPct!=null?minPct:(minFixed!=null?0:5);
+    draft.minFixed=minFixed!=null?minFixed:0;
+    draft.graceDays=graceDays||0;
+    draft.graceEnd=draft.graceDays?addDaysISO(todayISO(),draft.graceDays):"";
+    draft.nextDate=nextDateFor(payDay||10);
+    draft.principal=draft.balance;
+    draft.term=0;draft.termDays=0;
+    draft.payment=cardMinPayment(draft,draft.balance);
+  }else if(scheme==="bullet"){
+    draft.balance=Math.max(0,principal||balance||0);
+    draft.termDays=termDays||(termMonths?termMonths*30:30);
+    draft.ratePeriod=ratePeriod||"day";
+    draft.nextDate=addDaysISO(todayISO(),draft.termDays);
+    draft.term=Math.max(1,Math.ceil(draft.termDays/30));
+    draft.principal=draft.balance;
+    draft.creditLimit=0;draft.graceDays=0;draft.graceEnd="";draft.minPct=0;draft.minFixed=0;
+    draft.payment=bulletTotal(draft);
+  }else{
+    draft.balance=Math.max(0,principal||balance||0);
+    draft.principal=draft.balance;
+    draft.term=termMonths||(termDays?Math.max(1,Math.ceil(termDays/30)):12);
+    draft.termDays=0;
+    if(payment!=null&&payment>0)draft.payment=round2(payment);
+    else draft.payment=round2(annuity(draft.balance,draft.rate,draft.term));
+    draft.nextDate=nextDateFor(payDay||5);
+    draft.creditLimit=0;draft.graceDays=0;draft.graceEnd="";draft.minPct=0;draft.minFixed=0;
+  }
+  return {ok:true,debt:draft};
+}
+function prepareDebtDraft(raw){
+  var d=raw||{};
+  var type=DEBT_TYPES.indexOf(d.type)>=0?d.type:"Кредит";
+  var scheme=debtSchemeForType(type);
+  var out={name:String(d.name||type).slice(0,60),type:type,scheme:scheme,rate:Math.max(0,num(d.rate))};
+  if(scheme==="revolving"){
+    out.creditLimit=Math.max(0,num(d.creditLimit));
+    out.balance=Math.max(0,num(d.balance!=null?d.balance:d.principal));
+    out.minPct=Math.max(0,num(d.minPct));
+    out.minFixed=Math.max(0,num(d.minFixed));
+    if(!(out.minPct>0)&&!(out.minFixed>0))out.minPct=5;
+    out.graceDays=Math.max(0,Math.round(num(d.graceDays)));
+    out.graceEnd=d.graceEnd?String(d.graceEnd).slice(0,10):(out.graceDays?addDaysISO(todayISO(),out.graceDays):"");
+    out.nextDate=d.nextDate||nextDateFor(10);
+    out.principal=out.balance;out.term=0;out.termDays=0;
+    out.payment=cardMinPayment(out,out.balance);
+    out.ratePeriod="year";
+  }else if(scheme==="bullet"){
+    out.balance=Math.max(0,num(d.balance!=null?d.balance:d.principal));
+    out.ratePeriod=(d.ratePeriod==="day"||d.ratePeriod==="month"||d.ratePeriod==="year")?d.ratePeriod:"day";
+    out.termDays=Math.max(1,Math.round(num(d.termDays)||30));
+    out.nextDate=d.nextDate||addDaysISO(todayISO(),out.termDays);
+    out.principal=out.balance;out.term=Math.max(1,Math.ceil(out.termDays/30));
+    out.creditLimit=0;out.graceDays=0;out.graceEnd="";out.minPct=0;out.minFixed=0;
+    out.payment=bulletTotal(out);
+  }else{
+    out.balance=Math.max(0,num(d.balance!=null?d.balance:d.principal));
+    out.principal=out.balance;
+    out.ratePeriod="year";
+    out.term=Math.max(1,Math.round(num(d.term)||12));
+    out.termDays=0;
+    out.payment=Math.max(0,num(d.payment))||round2(annuity(out.balance,out.rate,out.term));
+    out.nextDate=d.nextDate||nextDateFor(5);
+    out.creditLimit=0;out.graceDays=0;out.graceEnd="";out.minPct=0;out.minFixed=0;
+  }
+  return out;
+}
+var AI={drafts:[],debtDraft:null,mode:"ops",source:"",rec:null,recording:false,baseText:""};
+function openAiSheet(mode){
+  AI.drafts=[];AI.debtDraft=null;AI.source="";AI.rec=null;AI.recording=false;AI.mode=mode==="debt"?"debt":"ops";
+  var isDebt=AI.mode==="debt";
   openSheet(
-    sheetHead("ИИ-помощник",false)+
-    '<div class="field"><label for="aiText">Опишите операцию словами или надиктуйте голосом</label>'+
-    '<div class="ai-wrap"><textarea class="inp" id="aiText" rows="3" placeholder="Например: купил кофе за 350 рублей и заправил машину на 3200 вчера"></textarea>'+
+    sheetHead(isDebt?"Добавить долг с ИИ":"ИИ-помощник",false)+
+    '<div class="field"><label for="aiText">'+(isDebt?"Опишите долг словами или надиктуйте голосом":"Опишите операцию словами или надиктуйте голосом")+'</label>'+
+    '<div class="ai-wrap"><textarea class="inp" id="aiText" rows="3" placeholder="'+(isDebt?"Например: кредит 200 тысяч на 3 года под 15% или кредитная карта: лимит 150 тысяч, долг 62 тысячи, льготный период 55 дней":"Например: купил кофе за 350 рублей и заправил машину на 3200 вчера")+'"></textarea>'+
     '<button type="button" class="mic-btn" id="aiMic" aria-label="Надиктовать голосом" aria-pressed="false" title="Надиктовать голосом"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"/></svg></button></div>'+
     '<div class="hintline" id="aiMicHint" style="text-align:left;margin-top:8px"></div></div>'+
     '<div class="err" id="aiErr"></div>'+
-    '<div class="mfoot"><button class="btn btn-dark" id="aiParseBtn">Разобрать</button></div>'+
+    '<div class="mfoot"><button class="btn btn-dark" id="aiParseBtn">'+(isDebt?"Разобрать долг":"Разобрать")+'</button></div>'+
     '<div class="hintline">Бесплатно: GigaChat для текста и распознавание речи браузера</div>'+
     '<div id="aiResult"></div>'
   );
   setupSpeech_();
   $("aiParseBtn").onclick=aiDoParse;
   $("aiResult").addEventListener("input",function(e){
+    var aid=e.target.getAttribute&&e.target.getAttribute("data-aid");
+    if(aid&&AI.debtDraft){
+      var d=AI.debtDraft;
+      var v=(e.target.type==="number")?num(e.target.value):e.target.value;
+      if(aid==="payment")AI.autoDebtPay=false;
+      if(aid==="balance"){d.balance=v;d.principal=v;}
+      else d[aid]=v;
+      updateAiDebtNote();
+      return;
+    }
     var f=e.target.getAttribute&&e.target.getAttribute("data-ai");if(!f||f==="type")return;
     var i=Number(e.target.getAttribute("data-i"));if(!AI.drafts[i])return;
     AI.drafts[i][f]=(f==="amount")?num(e.target.value):e.target.value;
   });
   $("aiResult").addEventListener("change",function(e){
+    var aid=e.target.getAttribute&&e.target.getAttribute("data-aid");
+    if(aid==="type"&&AI.debtDraft){
+      var old=AI.debtDraft;
+      AI.debtDraft=prepareDebtDraft(Object.assign({},old,{type:e.target.value,scheme:debtSchemeForType(e.target.value)}));
+      renderAiDebtDraft();return;
+    }
     var f=e.target.getAttribute&&e.target.getAttribute("data-ai");if(!f)return;
     var i=Number(e.target.getAttribute("data-i"));if(!AI.drafts[i])return;
     if(f==="type"){
@@ -2717,27 +2897,121 @@ function setupSpeech_(){
     }catch(err){AI.recording=false;mic.classList.remove("rec");hint.textContent="Не удалось запустить микрофон: "+err.message;}
   };
 }
+function aiResetBtn(){
+  var b=$("aiParseBtn");if(!b)return;b.disabled=false;b.textContent=AI.mode==="debt"?"Разобрать долг":"Разобрать";
+}
 function finishAi(ops,reply,source){
-  $("aiParseBtn").disabled=false;$("aiParseBtn").textContent="Разобрать";
+  aiResetBtn();
   if(reply&&!ops.length){$("aiErr").textContent=reply;return;}
-  AI.drafts=ops||[];AI.source=source||"";
+  AI.drafts=ops||[];AI.debtDraft=null;AI.source=source||"";
   $("aiErr").textContent="";
   renderAiDrafts();
   if(reply){var blocks=$("aiResult").querySelectorAll(".ai-src");if(blocks.length)blocks[0].insertAdjacentHTML("afterend",'<div class="form-note" style="margin-bottom:10px">'+esc(reply)+'</div>');}
   try{$("aiResult").scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
 }
+function finishAiDebt(draft,reply,source){
+  aiResetBtn();
+  AI.drafts=[];AI.debtDraft=prepareDebtDraft(draft);AI.source=source||"";AI.autoDebtPay=true;
+  $("aiErr").textContent="";
+  renderAiDebtDraft();
+  if(reply){var blocks=$("aiResult").querySelectorAll(".ai-src");if(blocks.length)blocks[0].insertAdjacentHTML("afterend",'<div class="form-note" style="margin-bottom:10px">'+esc(reply)+'</div>');}
+  try{$("aiResult").scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
+}
+function aiDebtNoteHtml(d){
+  var sch=debtSchemeForType(d.type);
+  if(sch==="revolving"){
+    var pay=cardMinPayment(d,d.balance);
+    return '<div class="fn-row"><span>Минимальный платёж</span><b>'+money(pay)+'</b></div>'+
+      '<div class="fn-row"><span>Льготный период</span><b>'+(d.graceDays?nf(d.graceDays)+' дн.'+(d.graceEnd?' до '+fmtDate(d.graceEnd):''):'не указан')+'</b></div>';
+  }
+  if(sch==="bullet"){
+    var days=Math.max(1,Math.round(num(d.termDays)||30));
+    var obj={balance:num(d.balance),rate:num(d.rate),ratePeriod:d.ratePeriod,termDays:days,nextDate:d.nextDate};
+    return '<div class="fn-row"><span>Проценты за срок</span><b>'+money(bulletInterest(obj))+'</b></div>'+
+      '<div class="fn-row"><span>К возврату</span><b>'+money(bulletTotal(obj))+'</b></div>';
+  }
+  var bal=num(d.balance),rate=num(d.rate),n=Math.max(1,Math.round(num(d.term)||12));
+  var auto=round2(annuity(bal,rate,n));
+  return '<div class="fn-row"><span>Платёж по аннуитету</span><b>'+money(auto)+'</b></div>'+
+    '<div class="fn-row"><span>Всего к возврату</span><b>'+money(auto*n)+'</b></div>'+
+    '<div class="fn-row"><span>Переплата</span><b>'+money(Math.max(0,auto*n-bal))+'</b></div>';
+}
+function updateAiDebtNote(){
+  var d=AI.debtDraft;if(!d)return;
+  var el=$("aiDebtNote");if(el)el.innerHTML=aiDebtNoteHtml(d);
+  var sch=debtSchemeForType(d.type);
+  var p=$("aiDebtPay");if(p&&sch!=="revolving"){
+    if(sch==="annuity"&&AI.autoDebtPay!==false)p.value=round2(annuity(num(d.balance),num(d.rate),Math.max(1,Math.round(num(d.term)||12))));
+  }
+}
+function renderAiDebtDraft(){
+  var res=$("aiResult");if(!res||!AI.debtDraft)return;
+  var d=AI.debtDraft;var sch=debtSchemeForType(d.type);
+  var typeOpts=DEBT_TYPES.map(function(t){return '<option'+(d.type===t?" selected":"")+'>'+esc(t)+'</option>';}).join("");
+  var html='<div class="ai-res-head">Проверьте, что я понял</div><div class="ai-src">'+(AI.source?("Источник разбора: "+esc(AI.source)+". "):"")+'Можно поправить поля, затем нажмите «Добавить долг».</div>'+
+    '<div class="ai-draft">'+
+      '<div class="field"><label>Название</label><input class="inp sm" type="text" maxlength="60" data-aid="name" value="'+esc(d.name)+'"></div>'+
+      '<div class="row2"><div class="field"><label>Тип долга</label><select class="inp sm" data-aid="type" aria-label="Тип долга">'+typeOpts+'</select></div>';
+  if(sch==="revolving"){
+    html+='<div class="field"><label>Текущий долг, ₽</label><input class="inp sm" type="number" min="0" step="100" data-aid="balance" value="'+d.balance+'"></div></div>'+
+      '<div class="row2"><div class="field"><label>Кредитный лимит, ₽</label><input class="inp sm" type="number" min="0" step="100" data-aid="creditLimit" value="'+(d.creditLimit||"")+'"></div>'+
+      '<div class="field"><label>Ставка, % годовых</label><input class="inp sm" type="number" min="0" step="0.1" data-aid="rate" value="'+(d.rate||"")+'"></div></div>'+
+      '<div class="row2"><div class="field"><label>Минимальный платёж, %</label><input class="inp sm" type="number" min="0" step="0.5" data-aid="minPct" value="'+(d.minPct||"")+'"></div>'+
+      '<div class="field"><label>Но не меньше, ₽</label><input class="inp sm" type="number" min="0" step="50" data-aid="minFixed" value="'+(d.minFixed||"")+'"></div></div>'+
+      '<div class="row2"><div class="field"><label>Льготный период, дней</label><input class="inp sm" type="number" min="0" step="1" data-aid="graceDays" value="'+(d.graceDays||"")+'"></div>'+
+      '<div class="field"><label>Дата следующего платежа</label><input class="inp sm" type="date" data-aid="nextDate" value="'+esc(d.nextDate||"")+'"></div></div>';
+  }else if(sch==="bullet"){
+    html+='<div class="field"><label>Сумма долга, ₽</label><input class="inp sm" type="number" min="0" step="100" data-aid="balance" value="'+d.balance+'"></div></div>'+
+      '<div class="row2"><div class="field"><label>Срок, дней</label><input class="inp sm" type="number" min="1" step="1" data-aid="termDays" value="'+(d.termDays||30)+'"></div>'+
+      '<div class="field"><label>Дата погашения</label><input class="inp sm" type="date" data-aid="nextDate" value="'+esc(d.nextDate||"")+'"></div></div>'+
+      '<div class="row2"><div class="field"><label>Ставка</label><input class="inp sm" type="number" min="0" step="0.1" data-aid="rate" value="'+(d.rate||"")+'"></div>'+
+      '<div class="field"><label>Период ставки</label><select class="inp sm" data-aid="ratePeriod">'+["day","month","year"].map(function(p){return '<option value="'+p+'"'+(d.ratePeriod===p?" selected":"")+'>'+(p==="day"?"в день":(p==="month"?"в месяц":"в год"))+'</option>';}).join("")+'</select></div></div>';
+  }else{
+    html+='<div class="field"><label>Сумма долга, ₽</label><input class="inp sm" type="number" min="0" step="100" data-aid="balance" value="'+d.balance+'"></div></div>'+
+      '<div class="row2"><div class="field"><label>Ставка, % годовых</label><input class="inp sm" type="number" min="0" step="0.1" data-aid="rate" value="'+(d.rate||"")+'"></div>'+
+      '<div class="field"><label>Срок, месяцев</label><input class="inp sm" type="number" min="1" step="1" data-aid="term" value="'+d.term+'"></div></div>'+
+      '<div class="row2"><div class="field"><label>Платёж в месяц, ₽</label><input class="inp sm" type="number" min="0" step="50" data-aid="payment" value="'+(round2(d.payment)||"")+'"></div>'+
+      '<div class="field"><label>Дата следующего платежа</label><input class="inp sm" type="date" data-aid="nextDate" value="'+esc(d.nextDate||"")+'"></div></div>';
+  }
+  html+='</div>';
+  html+='<div class="form-note" id="aiDebtNote">'+aiDebtNoteHtml(d)+'</div>'+
+    '<button class="btn btn-dark btn-full" id="aiDebtAdd">Добавить долг</button>'+
+    '<div class="hintline">Ничего не сохраняется, пока вы не нажмёте «Добавить долг»</div>';
+  res.innerHTML=html;
+  $("aiDebtAdd").onclick=function(){
+    var dd=AI.debtDraft;if(!dd)return;
+    var name=String(dd.name||"").trim(),type=dd.type,bal=num(dd.balance);
+    if(!name){$("aiErr").textContent="Введите название долга.";return;}
+    if(!(bal>0)){$("aiErr").textContent="Введите сумму долга больше нуля.";return;}
+    var item=prepareDebtDraft(Object.assign({},dd,{balance:bal,principal:bal}));
+    item.id=uid();item.name=name;item.type=type;item.payments=[];
+    if(debtSchemeForType(type)==="annuity"&&!(num(item.payment)>0)){item.payment=round2(annuity(bal,item.rate,item.term));}
+    state.debts.push(item);save();closeSheet();renderAll();
+    toast("Долг добавлен: "+name+(debtSchemeForType(type)==="bullet"?" · к возврату "+money(item.payment):(debtSchemeForType(type)==="revolving"?" · платёж "+money(item.payment):" · платёж "+money(item.payment)+" в месяц")));
+  };
+}
 function aiDoParse(){
   var text=$("aiText").value.trim();
-  if(!text){$("aiErr").textContent="Опишите операцию словами или надиктуйте голосом.";return;}
+  if(!text){$("aiErr").textContent=AI.mode==="debt"?"Опишите долг словами или надиктуйте голосом.":"Опишите операцию словами или надиктуйте голосом.";return;}
   $("aiParseBtn").disabled=true;$("aiParseBtn").textContent="Разбираю…";$("aiErr").textContent="";
   function fallbackLocal(note){
+    if(AI.mode==="debt"){
+      var dd=ruleParseDebt(text);
+      if(dd&&dd.ok){finishAiDebt(dd.debt,"",note||"простые правила");return;}
+      finishAi([],dd&&dd.error?dd.error:"Не удалось распознать долг. Напишите сумму и тип, например: «кредит 200 тысяч на 3 года под 15%».","");
+      return;
+    }
+    var dt=ruleParseDebt(text);
+    if(dt&&dt.ok){finishAiDebt(dt.debt,"",note||"простые правила");return;}
     var loc=ruleParse(text);
     if(loc.operations.length)finishAi(loc.operations,"",note||"простые правила");
     else finishAi([],note?note+" "+loc.error:loc.error,"");
   }
   if(SERVER){
     google.script.run.withSuccessHandler(function(res){
-      if(res&&res.ok&&res.operations&&res.operations.length){finishAi(res.operations,res.reply||"","GigaChat");return;}
+      if(res&&res.ok&&res.debt){finishAiDebt(res.debt,res.reply||"","GigaChat");return;}
+      if(res&&res.ok&&res.operations&&res.operations.length&&AI.mode!=="debt"){finishAi(res.operations,res.reply||"","GigaChat");return;}
+      if(res&&res.ok&&AI.mode==="debt"){fallbackLocal("");return;}
       if(res&&res.ok){finishAi([],res.reply||"ИИ не смог разобрать фразу — уточните сумму и категорию.","");return;}
       var note=res&&res.error==="AI_NOT_CONFIGURED"?"ИИ ещё не настроен: добавьте ключи GigaChat в свойства Apps Script. Пока разобрано простыми правилами.":"";
       fallbackLocal(note);
@@ -3092,7 +3366,7 @@ function bindEvents(){
     var el;
     el=e.target.closest?e.target.closest("[data-close]"):null;if(el){closeSheet();return;}
     el=e.target.closest?e.target.closest("[data-home-act]"):null;
-    if(el){var act=el.getAttribute("data-home-act");if(act==="expense")openOpModal("Расход");else if(act==="income")openOpModal("Доход");else if(act==="debt")openDebtModal(null);else if(act==="ai")openAiSheet();return;}
+    if(el){var act=el.getAttribute("data-home-act");if(act==="expense")openOpModal("Расход");else if(act==="income")openOpModal("Доход");else if(act==="ai-debt")openAiSheet("debt");else if(act==="debt")openDebtModal(null);else if(act==="ai")openAiSheet();return;}
     el=e.target.closest?e.target.closest("[data-set-del]"):null;if(el){deleteSettingItem(el.getAttribute("data-set-del"),el.getAttribute("data-v"));return;}
     el=e.target.closest?e.target.closest("[data-ftype]"):null;if(el){FILTERS.type=el.getAttribute("data-ftype");renderFilterPanel();renderOverview();return;}
     el=e.target.closest?e.target.closest("[data-fcat]"):null;if(el){toggleIn(FILTERS.cats,el.getAttribute("data-fcat"));renderFilterPanel();renderOverview();return;}
