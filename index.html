@@ -190,6 +190,67 @@ table.sched th:nth-child(1),table.sched th:nth-child(2),table.sched td:nth-child
 .mini-summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .ms-pill{background:var(--card);border-radius:99px;padding:7px 12px;font-size:12.5px;color:var(--sec);box-shadow:0 1px 2px rgba(0,0,0,.04);font-weight:500}
 .ms-pill b{color:var(--ink);font-weight:700}
+/* analytics extras */
+.sel-sm{padding:8px 30px 8px 10px;font-size:12.5px;border-radius:10px;background-position:right 9px center}
+.chart-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.seg-sm{padding:3px}
+.seg-sm button{padding:5px 9px;font-size:11.5px;border-radius:8px}
+.insights-card{padding:18px 20px}
+.ins-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ins-card-head h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.015em}
+.ins-card-head .cap{font-size:12.5px;color:var(--sec)}
+.ins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.ins-item{display:flex;flex-direction:column;gap:3px;text-align:left;border:none;background:var(--soft);border-radius:14px;padding:12px 13px;min-width:0;transition:background .16s,transform .12s var(--ease)}
+button.ins-item{cursor:pointer}
+button.ins-item:hover{background:var(--fill)}
+button.ins-item:active{transform:scale(.98)}
+.ins-l{font-size:11.5px;color:var(--sec);font-weight:500}
+.ins-v{font-size:15px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-s{font-size:12px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-item .delta{align-self:flex-start;margin-top:2px}
+.recurring{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.rec-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:13px;font-weight:600;margin-bottom:6px}
+.rec-head b{font-variant-numeric:tabular-nums}
+.rec-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;font-size:13px;cursor:pointer;border-radius:8px}
+.rec-row:hover{background:var(--soft)}
+.rec-row .rn{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-row .rn small{color:var(--sec);font-weight:400;margin-left:6px}
+.rec-row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar-row.clickable{padding:7px 9px;margin:0 -9px;border-radius:12px;cursor:pointer;transition:background .15s}
+.bar-row.clickable:hover{background:var(--soft)}
+.bar-cmp{font-size:11.5px;color:var(--ter);margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cat-more{margin-top:14px;display:inline-block}
+/* calendar */
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-dow{font-size:11px;font-weight:700;color:var(--sec);text-align:center;padding:2px 0 4px;text-transform:uppercase;letter-spacing:.3px}
+.cal-day{min-height:62px;border-radius:12px;background:var(--soft);padding:6px 6px 5px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;border:none;text-align:left;font-family:inherit}
+.cal-day.empty{background:transparent;pointer-events:none}
+.cal-day .cd-n{font-size:11.5px;font-weight:600;color:var(--sec);line-height:1}
+.cal-day .cd-a{font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-day.clickable{cursor:pointer;transition:transform .12s var(--ease)}
+.cal-day.clickable:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.cal-day.lv1{background:#ececf0;color:var(--ink)}
+.cal-day.lv2{background:#d7d7dc;color:var(--ink)}
+.cal-day.lv3{background:#b2b2b8;color:#fff}
+.cal-day.lv4{background:#79797f;color:#fff}
+.cal-day.lv5{background:#1d1d1f;color:#fff}
+.cal-day.lv3 .cd-n,.cal-day.lv4 .cd-n,.cal-day.lv5 .cd-n{color:rgba(255,255,255,.8)}
+.cal-legend{display:flex;align-items:center;gap:5px;justify-content:flex-end;font-size:11px;color:var(--ter);margin-top:10px}
+.cal-lv{width:14px;height:14px;border-radius:4px;display:inline-block}
+.cal-lv.lv1{background:#ececf0}.cal-lv.lv2{background:#d7d7dc}.cal-lv.lv3{background:#b2b2b8}.cal-lv.lv4{background:#79797f}.cal-lv.lv5{background:#1d1d1f}
+/* drill-down sheet */
+.drill-back{margin-bottom:10px}
+.drill-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.drill-stats>div{background:var(--soft);border-radius:13px;padding:10px 11px;min-width:0}
+.drill-stats span{display:block;font-size:11px;color:var(--sec)}
+.drill-stats b{display:block;font-size:15px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drill-sec{font-size:12px;font-weight:700;color:var(--sec);text-transform:uppercase;letter-spacing:.3px;margin:14px 0 8px}
+.drill-ops{margin:4px -6px 0;max-height:320px;overflow:auto}
+.drill-ops .op{padding:8px 6px}
+.drill-empty{font-size:13px;color:var(--sec);padding:6px 0}
+.drill-trend{margin:6px 0 12px}
+.drill-trend svg{display:block;width:100%;height:auto}
+.drill-act{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
 /* debt cards */
 .debt-list{display:flex;flex-direction:column;gap:14px}
 .debt-card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh);padding:20px;transition:box-shadow .25s var(--ease)}
@@ -487,6 +548,15 @@ details.more.card{padding:0 20px}
   .dc-bal{font-size:24px}
   .load-note{text-align:left}
   .load-v{font-size:26px}
+  .insights-card{padding:15px 14px;border-radius:19px}
+  .ins-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .ins-item{padding:10px 10px;border-radius:12px}
+  .ins-v{font-size:14px}
+  .cal-day{min-height:52px;padding:5px 4px 4px;border-radius:10px}
+  .cal-day .cd-a{font-size:9.5px}
+  .cal-grid{gap:4px}
+  .drill-stats{grid-template-columns:1fr 1fr}
+  .drill-stats>div:last-child{grid-column:1/-1}
   .toolbar .input{min-width:140px;flex:1 1 100%}
   .toolbar .select{flex:1 1 40%}
   .op .del{display:grid;place-items:center}
@@ -580,11 +650,28 @@ details.more.card{padding:0 20px}
           <input type="date" id="cTo" aria-label="Дата по">
           <button class="ghost" id="cApply" style="padding:8px 11px">Применить</button>
         </div>
+        <select class="select sel-sm" id="pQuick" aria-label="Быстрый выбор периода">
+          <option value="">Быстрый период</option>
+          <option value="this-month">Этот месяц</option>
+          <option value="prev-month">Прошлый месяц</option>
+          <option value="last30">Последние 30 дней</option>
+          <option value="this-year">Этот год</option>
+          <option value="prev-year">Прошлый год</option>
+        </select>
+        <select class="select sel-sm" id="cmpMode" aria-label="Сравнение с другим периодом">
+          <option value="prev">Сравнить с прошлым периодом</option>
+          <option value="year">Сравнить с прошлым годом</option>
+          <option value="off">Не сравнивать</option>
+        </select>
         <button class="ghost filter-btn" id="filterBtn" aria-expanded="false">Фильтры <span class="badge" id="filterBadge" hidden>0</span></button>
       </div>
     </div>
 
     <div class="filter-panel" id="filterPanel" hidden>
+      <div class="fp-row">
+        <span class="fp-label">Поиск</span>
+        <input class="input" id="fSearch" type="search" placeholder="По комментарию или категории…" aria-label="Поиск по операциям в аналитике" style="flex:1;min-width:180px">
+      </div>
       <div class="fp-row">
         <span class="fp-label">Тип</span>
         <div id="fType" style="display:flex;gap:6px;flex-wrap:wrap"></div>
@@ -605,18 +692,31 @@ details.more.card{padding:0 20px}
     <div class="cap-tabs" id="anTabs">
       <button data-an="main" class="on">Главное</button>
       <button data-an="cats">Категории</button>
+      <button data-an="calendar">Календарь</button>
       <button data-an="more">Подробно</button>
     </div>
 
     <div id="an-main">
+    <div class="card insights-card" id="insights" style="margin-bottom:16px"></div>
     <div class="grid2">
       <div class="card">
-        <div class="card-head"><div><h3>Динамика доходов и расходов</h3><div class="cap" id="flowCap"></div></div></div>
-        <div class="chart-box" id="chartFlow"></div>
-        <div class="legend">
-          <span><i class="dot" style="background:#1d1d1f"></i>Доходы</span>
-          <span><i class="dot" style="background:#c7c7cc"></i>Расходы</span>
+        <div class="card-head"><div><h3>Динамика</h3><div class="cap" id="flowCap"></div></div></div>
+        <div class="chart-ctl">
+          <div class="seg seg-sm" id="flowMetric" role="tablist" aria-label="Показатель графика">
+            <button data-fm="both" class="on">Доходы и расходы</button>
+            <button data-fm="inc">Доходы</button>
+            <button data-fm="exp">Расходы</button>
+            <button data-fm="bal">Баланс</button>
+          </div>
+          <select class="select sel-sm" id="flowGran" aria-label="Группировка по времени">
+            <option value="auto">Авто</option>
+            <option value="day">По дням</option>
+            <option value="week">По неделям</option>
+            <option value="month">По месяцам</option>
+          </select>
         </div>
+        <div class="chart-box" id="chartFlow"></div>
+        <div class="legend" id="flowLegend"></div>
       </div>
       <div class="card">
         <div class="card-head"><div><h3>Накопления</h3><div class="cap" id="cumCap"></div></div></div>
@@ -626,13 +726,16 @@ details.more.card{padding:0 20px}
     </div>
 
     <div id="an-cats" hidden>
-    <div class="grid2">
+    <div class="grid2" style="grid-template-columns:1fr">
       <div class="card">
-        <div class="card-head"><div><h3>Группы расходов</h3><div class="cap" id="groupsCap"></div></div></div>
-        <div class="chart-box" id="chartGroups"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><div><h3>Расходы по категориям</h3><div class="cap" id="expCatCap"></div></div></div>
+        <div class="card-head">
+          <div><h3>Расходы по категориям</h3><div class="cap" id="expCatCap"></div></div>
+          <select class="select sel-sm" id="catSort" aria-label="Сортировка категорий">
+            <option value="sum">По сумме</option>
+            <option value="growth">По росту</option>
+            <option value="name">По названию</option>
+          </select>
+        </div>
         <div class="chart-box" id="chartExpCat"></div>
       </div>
     </div>
@@ -641,6 +744,20 @@ details.more.card{padding:0 20px}
       <div class="card-head"><div><h3>Источники доходов</h3><div class="cap" id="incCatCap"></div></div></div>
       <div class="chart-box" id="chartIncCat"></div>
     </div>
+    </div>
+
+    <div id="an-calendar" hidden>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head">
+          <div><h3 id="calTitle">Календарь расходов</h3><div class="cap" id="calSummary"></div></div>
+          <div class="period-nav">
+            <button class="pnav" id="calPrev" aria-label="Предыдущий месяц">‹</button>
+            <button class="pnav" id="calNext" aria-label="Следующий месяц">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend"><span>меньше</span><i class="cal-lv lv1"></i><i class="cal-lv lv2"></i><i class="cal-lv lv3"></i><i class="cal-lv lv4"></i><i class="cal-lv lv5"></i><span>больше</span></div>
+      </div>
     </div>
 
     <div id="an-more" hidden>
@@ -756,11 +873,10 @@ details.more.card{padding:0 20px}
       <div class="grid2" style="margin:4px 0 0">
       <div class="card" style="box-shadow:none;padding:0">
         <h3>Категории расходов</h3>
-        <div class="cap">Группа влияет на диаграмму «Группы расходов» в аналитике</div>
+        <div class="cap">Категории расходов для операций и аналитики</div>
         <div class="set-list" id="setExpList" style="margin-top:12px"></div>
         <div class="addline">
           <input class="inp sm" id="newExpName" maxlength="30" placeholder="Новая категория" aria-label="Название новой категории расходов">
-          <select class="inp sm" id="newExpGroup" aria-label="Группа"><option>Обязательные</option><option>Желаемые</option><option>Прочее</option></select>
           <button class="btn btn-dark" id="addExpCat">Добавить</button>
         </div>
       </div>
@@ -802,10 +918,6 @@ var LS=(function(){try{localStorage.setItem("__t","1");localStorage.removeItem("
 var EXPENSE=["Жильё и ипотека","Коммунальные услуги","Продукты","Здоровье и аптека","Транспорт","Страхование","Кафе и доставка","Одежда и обувь","Развлечения","Подписки и связь","Авто","Красота и уход","Образование","Подарки","Путешествия","Дети","Налоги и штрафы","Погашение кредитов","Прочее"];
 var INCOME=["Зарплата","Фриланс и подработка","Проценты и дивиденды","Доход от аренды","Подарки","Прочее"];
 var DEBT_TYPES=["Ипотека","Кредит","Кредитная карта","Рассрочка","Частный долг"];
-var GROUP={};
-["Жильё и ипотека","Коммунальные услуги","Продукты","Здоровье и аптека","Транспорт","Страхование","Налоги и штрафы","Погашение кредитов"].forEach(function(c){GROUP[c]="Обязательные";});
-["Кафе и доставка","Одежда и обувь","Развлечения","Подписки и связь","Авто","Красота и уход","Образование","Подарки","Путешествия","Дети"].forEach(function(c){GROUP[c]="Желаемые";});
-GROUP["Прочее"]="Прочее";
 var MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 var MONTHS_GEN=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 var state={version:2,ops:[],debts:[],goals:[]};
@@ -928,7 +1040,7 @@ function normalizeState(s){
 function defaultSettings(){
   return {
     name:"",monthBudget:0,salaryDay:0,
-    expenseCats:EXPENSE.map(function(c){return {name:c,group:GROUP[c]||"Прочее"};}),
+    expenseCats:EXPENSE.map(function(c){return {name:c};}),
     incomeCats:INCOME.slice()
   };
 }
@@ -936,7 +1048,7 @@ function normalizeSettings(raw){
   var d=defaultSettings();
   if(!raw||typeof raw!=="object")return d;
   var out={name:String(raw.name||"").slice(0,30),monthBudget:Math.max(0,num(raw.monthBudget)),salaryDay:Math.max(0,Math.min(28,Math.round(num(raw.salaryDay)))),onboarded:raw.onboarded===true};
-  out.expenseCats=(Array.isArray(raw.expenseCats)&&raw.expenseCats.length)?raw.expenseCats.filter(function(x){return x&&x.name;}).map(function(x){return {name:String(x.name),group:["Обязательные","Желаемые","Прочее"].indexOf(x.group)>=0?x.group:"Прочее"};}):d.expenseCats;
+  out.expenseCats=(Array.isArray(raw.expenseCats)&&raw.expenseCats.length)?raw.expenseCats.filter(function(x){return x&&x.name;}).map(function(x){return {name:String(x.name)};}):d.expenseCats;
   out.incomeCats=(Array.isArray(raw.incomeCats)&&raw.incomeCats.length)?raw.incomeCats.map(String).filter(Boolean):d.incomeCats;
   if(!out.expenseCats.length)out.expenseCats=d.expenseCats;
   if(!out.incomeCats.length)out.incomeCats=d.incomeCats;
@@ -945,11 +1057,6 @@ function normalizeSettings(raw){
 function expCats(){return state.settings.expenseCats;}
 function expNames(){return state.settings.expenseCats.map(function(c){return c.name;});}
 function incNames(){return state.settings.incomeCats;}
-function groupFor(cat){
-  var arr=state.settings.expenseCats;
-  for(var i=0;i<arr.length;i++)if(arr[i].name===cat)return arr[i].group;
-  return "Прочее";
-}
 
 /* ================= Persistence ================= */
 function save(){
@@ -975,8 +1082,13 @@ function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");c
 
 /* ================= Filters & period state ================= */
 var PER={mode:"year",year:new Date().getFullYear(),month:new Date().getMonth()+1,quarter:Math.floor(new Date().getMonth()/3)+1,from:"",to:""};
-var FILTERS={type:"all",cats:[]};
+var FILTERS={type:"all",cats:[],q:""};
 var OPF={search:"",type:"all",cat:"",sort:"date-desc"};
+var CMP={mode:"prev"};
+var FLOW={metric:"both",gran:"auto"};
+var CATS={sort:"sum",showAll:false};
+var CAL={year:new Date().getFullYear(),month:new Date().getMonth()+1};
+var FLOW_BUCKETS=[];
 function periodBounds(){
   if(PER.mode==="month"){var last=new Date(PER.year,PER.month,0).getDate();return {from:PER.year+"-"+pad(PER.month)+"-01",to:PER.year+"-"+pad(PER.month)+"-"+pad(last)};}
   if(PER.mode==="quarter"){var sm=(PER.quarter-1)*3+1,em=sm+2,el=new Date(PER.year,em,0).getDate();return {from:PER.year+"-"+pad(sm)+"-01",to:PER.year+"-"+pad(em)+"-"+pad(el)};}
@@ -991,6 +1103,16 @@ function prevBounds(){
   if(PER.mode==="custom"&&PER.from&&PER.to){var span=daysBetween(PER.from,PER.to);var nTo=addDaysISO(PER.from,-1);var nFrom=addDaysISO(nTo,-span);return {from:nFrom,to:nTo};}
   return null;
 }
+function shiftYearISO(iso,k){var p=String(iso||"").split("-");return (Number(p[0])+k)+"-"+p[1]+"-"+p[2];}
+function compareBounds(){
+  if(CMP.mode==="off"||PER.mode==="all")return null;
+  if(CMP.mode==="year"){
+    var b=periodBounds();
+    return b?{from:shiftYearISO(b.from,-1),to:shiftYearISO(b.to,-1)}:null;
+  }
+  return prevBounds();
+}
+function compareLabel(){return CMP.mode==="year"?"к прошлому году":"к прошлому периоду";}
 function setPeriodLabel(){
   var l="";
   if(PER.mode==="month")l=MONTHS[PER.month-1]+" "+PER.year;
@@ -1016,10 +1138,11 @@ function filterActive(o,b){
   if(b){if(b.from&&o.date<b.from)return false;if(b.to&&o.date>b.to)return false;}
   if(FILTERS.type!=="all"&&o.type!==FILTERS.type)return false;
   if(FILTERS.cats.length&&FILTERS.cats.indexOf(o.category)<0)return false;
+  if(FILTERS.q){var q=FILTERS.q.toLowerCase();if((o.category+" "+(o.comment||"")).toLowerCase().indexOf(q)<0)return false;}
   return true;
 }
 function getOps(b){return state.ops.filter(function(o){return filterActive(o,b);});}
-function activeFilterCount(){return (FILTERS.type!=="all"?1:0)+FILTERS.cats.length;}
+function activeFilterCount(){return (FILTERS.type!=="all"?1:0)+FILTERS.cats.length+(FILTERS.q?1:0);}
 /* ================= Overview analytics ================= */
 function periodTitle(){
   if(PER.mode==="month")return MONTHS[PER.month-1]+" "+PER.year;
@@ -1070,6 +1193,33 @@ function monthBuckets(startYM,endYM){
   else if(PER.mode==="year"&&startYM.slice(0,4)===endYM.slice(0,4))label="по месяцам · "+startYM.slice(0,4);
   return {list:list,label:label};
 }
+function monthBounds(y,m){var last=new Date(y,m,0).getDate();return {from:y+"-"+pad(m)+"-01",to:y+"-"+pad(m)+"-"+pad(last)};}
+function buildBuckets(b,gran){
+  var list=[];
+  if(!b||!b.from||!b.to)return {list:list,label:"",gran:"month"};
+  var span=daysBetween(b.from,b.to)+1;
+  var g=gran||"auto";
+  if(g==="auto")g=span<=31?"day":(span<=120?"week":"month");
+  if(span<=1)g="day";
+  if(g==="day"){
+    for(var i=0;i<span&&i<400;i++){var iso=addDaysISO(b.from,i);var dd=parseISO(iso);list.push({label:pad(dd.getDate()),title:fmtDate(iso),from:iso,to:iso});}
+    return {list:list,gran:"day",label:"по дням · "+periodTitle()};
+  }
+  if(g==="week"){
+    var cur=b.from,guard=0;
+    while(cur<=b.to&&guard<80){
+      var end=addDaysISO(cur,6);if(end>b.to)end=b.to;
+      var d1=parseISO(cur);
+      list.push({label:pad(d1.getDate())+"."+pad(d1.getMonth()+1),title:fmtDate(cur)+" – "+fmtDate(end),from:cur,to:end});
+      cur=addDaysISO(end,1);guard++;
+    }
+    return {list:list,gran:"week",label:"по неделям · "+periodTitle()};
+  }
+  var mb=monthBuckets(b.from.slice(0,7),b.to.slice(0,7));
+  mb.list.forEach(function(bt){if(bt.from<b.from)bt.from=b.from;if(bt.to>b.to)bt.to=b.to;});
+  mb.gran="month";
+  return mb;
+}
 function deltaChip(cur,prev,goodWhenUp,unit){
   if(prev==null)return "";
   if(Math.abs(prev)<0.005){if(Math.abs(cur)<0.005)return '<span class="delta flat">0%</span>';return '<span class="delta '+(goodWhenUp?"up":"down")+'">новое</span>';}
@@ -1088,40 +1238,67 @@ function renderOverview(){
   var inc=0,exp=0,days={},catExp={},catInc={};
   ops.forEach(function(o){days[o.date]=1;if(o.type==="Доход"){inc+=o.amount;catInc[o.category]=(catInc[o.category]||0)+o.amount;}else{exp+=o.amount;catExp[o.category]=(catExp[o.category]||0)+o.amount;}});
   var bal=inc-exp,nDays=Object.keys(days).length,rate=inc?bal/inc:0;
-  var pb=prevBounds();var pOps=pb?getOps(pb):[],pInc=0,pExp=0;
-  pOps.forEach(function(o){if(o.type==="Доход")pInc+=o.amount;else pExp+=o.amount;});
-  var hasPrev=!!pb&&(pInc>0||pExp>0);var pBal=pInc-pExp;
+  var cb=compareBounds();
+  var cOps=cb?getOps(cb):[],cInc=0,cExp=0,cCatExp={},cCatInc={};
+  cOps.forEach(function(o){if(o.type==="Доход"){cInc+=o.amount;cCatInc[o.category]=(cCatInc[o.category]||0)+o.amount;}else{cExp+=o.amount;cCatExp[o.category]=(cCatExp[o.category]||0)+o.amount;}});
+  var cmpOn=CMP.mode!=="off"&&!!cb;
+  var hasPrev=cmpOn&&(cOps.length>0);
+  var pBal=cInc-cExp;var cmpLbl=compareLabel();
   $("ovSub").textContent=ops.length?periodTitle()+" · "+nf(ops.length)+" операций"+((activeFilterCount())?" · фильтр активен":""):periodTitle()+" · операций нет";
 
   var kpi="";
   kpi+='<div class="kpi hero"><div class="k-l">Баланс за период</div><div class="k-v">'+money(bal)+'</div><div class="k-s">'+
-    (hasPrev?deltaChip(bal,pBal,true,"abs")+'<span>к прошлому периоду ('+prevTitle()+')</span>':'<span>доходы минус расходы</span>')+'</div></div>';
-  kpi+='<div class="kpi"><div class="k-l">Доходы</div><div class="k-v">'+money(inc)+'</div><div class="k-s">'+(hasPrev?deltaChip(inc,pInc,true)+'<span>'+prevTitle()+'</span>':'<span>за период</span>')+'</div></div>';
-  kpi+='<div class="kpi"><div class="k-l">Расходы</div><div class="k-v">'+money(exp)+'</div><div class="k-s">'+(hasPrev?deltaChip(exp,pExp,false)+'<span>'+prevTitle()+'</span>':'<span>за период</span>')+'</div></div>';
+    (hasPrev?deltaChip(bal,pBal,true,"abs")+'<span>'+cmpLbl+'</span>':'<span>доходы минус расходы</span>')+'</div></div>';
+  kpi+='<div class="kpi"><div class="k-l">Доходы</div><div class="k-v">'+money(inc)+'</div><div class="k-s">'+(hasPrev?deltaChip(inc,cInc,true)+'<span>'+cmpLbl+'</span>':'<span>за период</span>')+'</div></div>';
+  kpi+='<div class="kpi"><div class="k-l">Расходы</div><div class="k-v">'+money(exp)+'</div><div class="k-s">'+(hasPrev?deltaChip(exp,cExp,false)+'<span>'+cmpLbl+'</span>':'<span>за период</span>')+'</div></div>';
   kpi+='<div class="kpi"><div class="k-l">Откладываете</div><div class="k-v" style="'+(rate<0?'color:var(--red)':'')+'">'+pct(rate,1)+'</div><div class="k-s"><span>'+ (inc?("от дохода "+money(inc)):"нет доходов") +'</span></div></div>';
   $("kpiGrid").innerHTML=kpi;
 
-  var bk=bucketList();
+  var cm=$("cmpMode");if(cm)cm.value=CMP.mode;
+  var bk=buildBuckets(b,FLOW.gran);
+  FLOW_BUCKETS=bk.list;
   var flowData=bk.list.map(function(bt){
-    var from=bt.from,to=bt.to;var i2=0,e2=0;
-    state.ops.forEach(function(o){if(o.date<from||o.date>to)return;if(!filterActive(o,null))return;if(o.type==="Доход")i2+=o.amount;else e2+=o.amount;});
+    var i2=0,e2=0;
+    state.ops.forEach(function(o){if(o.date<bt.from||o.date>bt.to)return;if(!filterActive(o,null))return;if(o.type==="Доход")i2+=o.amount;else e2+=o.amount;});
     return {label:bt.label,title:bt.title,inc:i2,exp:e2,net:i2-e2};
   });
-  $("flowCap").textContent=bk.label;
-  renderFlow(flowData);
+  var flowPrev=null;
+  if(hasPrev){
+    var pbk=buildBuckets(cb,FLOW.gran);
+    flowPrev=FLOW_BUCKETS.map(function(bt,i){
+      var pbt=pbk.list[i];if(!pbt)return null;
+      var i3=0,e3=0;
+      state.ops.forEach(function(o){if(o.date<pbt.from||o.date>pbt.to)return;if(!filterActive(o,null))return;if(o.type==="Доход")i3+=o.amount;else e3+=o.amount;});
+      return {inc:i3,exp:e3,net:i3-e3};
+    });
+  }
+  $("flowCap").textContent=bk.label+(hasPrev?" · пунктир — "+(CMP.mode==="year"?"прошлый год":"прошлый период"):"");
+  Array.prototype.forEach.call(document.querySelectorAll("#flowMetric button"),function(x){x.classList.toggle("on",x.getAttribute("data-fm")===FLOW.metric);});
+  var fgran=$("flowGran");if(fgran)fgran.value=FLOW.gran;
+  renderFlow(flowData,flowPrev,FLOW.metric);
+  var leg=$("flowLegend");
+  if(leg){
+    var lh="";
+    if(FLOW.metric==="both"||FLOW.metric==="inc")lh+='<span><i class="dot" style="background:#1d1d1f"></i>Доходы</span>';
+    if(FLOW.metric==="both"||FLOW.metric==="exp")lh+='<span><i class="dot" style="background:#c7c7cc"></i>Расходы</span>';
+    if(FLOW.metric==="bal")lh+='<span><i class="dot" style="background:#1d1d1f"></i>Баланс</span>';
+    if(hasPrev)lh+='<span><i class="dot" style="background:transparent;border-top:2px dashed #8e8e93;border-radius:0;height:0;width:16px"></i>Прошлый период</span>';
+    leg.innerHTML=lh;
+  }
   $("cumCap").textContent="Накопленный баланс · "+bk.label;
   renderCum(flowData);
 
-  $("expCatCap").textContent="Сумма и доля от всех расходов · "+money(exp);
-  hBars($("chartExpCat"),catExp,exp,"Нет расходов за выбранный период",10);
-  $("incCatCap").textContent="Сумма и доля от всех доходов · "+money(inc);
-  hBars($("chartIncCat"),catInc,inc,"Нет доходов за выбранный период",8);
-  var groupsCap=$("groupsCap");if(groupsCap)groupsCap.textContent="Обязательные, желаемые и прочие";
-  renderGroups(catExp,exp);
+  var sortSel=$("catSort");if(sortSel)sortSel.value=CATS.sort;
+  $("expCatCap").textContent="Сумма и доля от всех расходов · "+money(exp)+(hasPrev?" · сравнение "+cmpLbl:"");
+  hBars($("chartExpCat"),catExp,exp,"Нет расходов за выбранный период",10,{drillType:"expense",bounds:b,cmp:hasPrev?cCatExp:null,cmpLbl:cmpLbl,goodWhenUp:false,sort:CATS.sort,showAll:CATS.showAll,toggleAll:true});
+  $("incCatCap").textContent="Сумма и доля от всех доходов · "+money(inc)+(hasPrev?" · сравнение "+cmpLbl:"");
+  hBars($("chartIncCat"),catInc,inc,"Нет доходов за выбранный период",8,{drillType:"income",bounds:b,cmp:hasPrev?cCatInc:null,cmpLbl:cmpLbl,goodWhenUp:true,sort:CATS.sort});
+  renderInsights(ops,inc,exp,catExp,cCatExp,hasPrev,b,cmpOn&&hasPrev);
   renderStats(ops,inc,exp,bal,rate,nDays);
   renderTop(ops);
   renderCapitalSummary();
   renderActivePills();
+  renderCalendar();
 }
 
 function smoothPath(pts){
@@ -1135,33 +1312,93 @@ function smoothPath(pts){
   }
   return d;
 }
-function renderFlow(data){
-  var el=$("chartFlow");
-  var n=data.length;var any=data.some(function(d){return d.inc>0||d.exp>0;});
+function renderFlow(data,prev,metric){
+  var el=$("chartFlow");metric=metric||"both";
+  var n=data.length;
+  var any=data.some(function(d){
+    if(metric==="inc")return d.inc>0;
+    if(metric==="exp")return d.exp>0;
+    if(metric==="bal")return Math.abs(d.net)>0.01;
+    return d.inc>0||d.exp>0;
+  });
   var W=1000,H=300,padL=58,padR=18,padT=20,padB=36;
-  if(!any){el.innerHTML=emptyState("Нет данных для графика","Добавьте операции за этот период или измените фильтры.");return;}
-  var sumI=0,sumE=0;data.forEach(function(d){sumI+=d.inc;sumE+=d.exp;});
-  var maxv=0;data.forEach(function(d){maxv=Math.max(maxv,d.inc,d.exp);});maxv=maxv*1.18||1;
-  var avgI=sumI/n,avgE=sumE/n;
-  var iw=(W-padL-padR)/n;var bw=Math.max(2,Math.min(30,iw*0.34));var gap=Math.max(1,Math.min(4,iw*0.06));
-  var y=function(v){return padT+(H-padT-padB)*(1-v/maxv);};
+  if(!n||!any){el.innerHTML=emptyState("Нет данных для графика","Добавьте операции за этот период или измените фильтры.");return;}
   var base=H-padB;
-  var s="<svg viewBox='0 0 "+W+" "+H+"' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Динамика доходов и расходов'>";
-  for(var g=0;g<=4;g++){var gy=padT+(H-padT-padB)*(g/4);s+="<line x1='"+padL+"' y1='"+gy+"' x2='"+(W-padR)+"' y2='"+gy+"' stroke='rgba(0,0,0,.07)' stroke-width='1'/>";
-    s+="<text x='"+(padL-8)+"' y='"+(gy+4)+"' text-anchor='end' font-size='11' fill='#86868b'>"+moneyShort(maxv*(1-g/4))+"</text>";}
-  if(avgI>maxv*0.08){var yi0=y(avgI);s+="<line x1='"+padL+"' y1='"+yi0+"' x2='"+(W-padR)+"' y2='"+yi0+"' stroke='#1d1d1f' stroke-width='1.4' stroke-dasharray='5 5' opacity='.55'/><text x='"+(W-padR)+"' y='"+(yi0-6)+"' text-anchor='end' font-size='10.5' fill='#1d1d1f' opacity='.75'>ср. доход "+moneyShort(avgI)+"</text>";}
-  if(avgE>maxv*0.08){var ye0=y(avgE);s+="<line x1='"+padL+"' y1='"+ye0+"' x2='"+(W-padR)+"' y2='"+ye0+"' stroke='#8e8e93' stroke-width='1.4' stroke-dasharray='5 5' opacity='.7'/><text x='"+(W-padR)+"' y='"+(ye0+15)+"' text-anchor='end' font-size='10.5' fill='#6e6e73'>ср. расход "+moneyShort(avgE)+"</text>";}
+  var iw=(W-padL-padR)/n;
+  var bw=Math.max(2,Math.min(30,iw*(metric==="both"?0.34:0.5)));
+  var gap=Math.max(1,Math.min(4,iw*0.06));
+  var s="<svg viewBox='0 0 "+W+" "+H+"' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Динамика'>";
+  var g,gy,gv,k,x0;
+  if(metric==="bal"){
+    var vals=data.map(function(d){return d.net;});
+    if(prev)prev.forEach(function(p){if(p)vals.push(p.net);});
+    var bmax=Math.max.apply(null,vals.concat([0])),bmin=Math.min.apply(null,vals.concat([0]));
+    if(bmax===bmin){bmax+=1;bmin-=1;}
+    var bsp=bmax-bmin;bmax+=bsp*0.15;bmin-=bsp*0.15;
+    var yb=function(v){return padT+(H-padT-padB)*(1-(v-bmin)/(bmax-bmin));};
+    for(g=0;g<=4;g++){gv=bmin+(bmax-bmin)*(g/4);gy=yb(gv);s+="<line x1='"+padL+"' y1='"+gy+"' x2='"+(W-padR)+"' y2='"+gy+"' stroke='rgba(0,0,0,.07)' stroke-width='1'/><text x='"+(padL-8)+"' y='"+(gy+4)+"' text-anchor='end' font-size='11' fill='#86868b'>"+moneyShort(gv)+"</text>";}
+    var y0=yb(0);s+="<line x1='"+padL+"' y1='"+y0+"' x2='"+(W-padR)+"' y2='"+y0+"' stroke='rgba(0,0,0,.28)' stroke-dasharray='4 4' stroke-width='1'/>";
+    data.forEach(function(d,i){
+      x0=padL+iw*i+iw/2;var x1=x0-bw/2;
+      if(Math.abs(d.net)>0.005){
+        var yv=yb(d.net);var top=Math.min(yv,y0),hgt=Math.max(1,Math.abs(y0-yv));
+        s+="<rect x='"+x1+"' y='"+top+"' width='"+bw+"' height='"+hgt+"' rx='"+Math.min(5,bw/2)+"' fill='"+(d.net>=0?"#1d1d1f":"#a12622")+"' opacity='"+(d.net>=0?".9":".65")+"'/>";
+      }
+    });
+    if(prev){
+      var ptsB=[];prev.forEach(function(p,i){if(p)ptsB.push([padL+iw*i+iw/2,yb(p.net)]);});
+      if(ptsB.length>1)s+="<path d='M"+ptsB.map(function(p){return p[0]+","+p[1];}).join(" L")+"' fill='none' stroke='#8e8e93' stroke-width='2' stroke-dasharray='6 5' opacity='.85'/>";
+      ptsB.forEach(function(p){s+="<circle cx='"+p[0]+"' cy='"+p[1]+"' r='3' fill='#fff' stroke='#8e8e93' stroke-width='1.7'/>";});
+    }
+  }else{
+    var keys=metric==="both"?["inc","exp"]:[metric];
+    var maxv=0;
+    data.forEach(function(d){keys.forEach(function(kk){maxv=Math.max(maxv,d[kk]);});});
+    if(prev)prev.forEach(function(p){if(p)keys.forEach(function(kk){maxv=Math.max(maxv,p[kk]||0);});});
+    maxv=maxv*1.18||1;
+    var y=function(v){return padT+(H-padT-padB)*(1-v/maxv);};
+    for(g=0;g<=4;g++){gy=padT+(H-padT-padB)*(g/4);s+="<line x1='"+padL+"' y1='"+gy+"' x2='"+(W-padR)+"' y2='"+gy+"' stroke='rgba(0,0,0,.07)' stroke-width='1'/><text x='"+(padL-8)+"' y='"+(gy+4)+"' text-anchor='end' font-size='11' fill='#86868b'>"+moneyShort(maxv*(1-g/4))+"</text>";}
+    keys.forEach(function(kk){
+      var sum=0;data.forEach(function(d){sum+=d[kk]||0;});
+      var avg=sum/n;
+      if(avg>maxv*0.08){
+        var ya=y(avg);var col=kk==="inc"?"#1d1d1f":"#8e8e93";
+        s+="<line x1='"+padL+"' y1='"+ya+"' x2='"+(W-padR)+"' y2='"+ya+"' stroke='"+col+"' stroke-width='1.3' stroke-dasharray='5 5' opacity='"+(kk==="inc"?".5":".7")+"'/><text x='"+(W-padR)+"' y='"+(ya+(kk==="exp"?15:-6))+"' text-anchor='end' font-size='10.5' fill='"+col+"' opacity='.8'>ср. "+(kk==="inc"?"доход":"расход")+" "+moneyShort(avg)+"</text>";
+      }
+    });
+    data.forEach(function(d,i){
+      x0=padL+iw*i+iw/2;
+      if(metric==="both"){
+        var xI=x0-bw-gap/2,xE=x0+gap/2;
+        if(d.inc>0){var yi=y(d.inc);s+="<rect x='"+xI+"' y='"+yi+"' width='"+bw+"' height='"+Math.max(1,base-yi)+"' rx='"+Math.min(5,bw/2)+"' fill='#1d1d1f'/>";}
+        if(d.exp>0){var ye=y(d.exp);s+="<rect x='"+xE+"' y='"+ye+"' width='"+bw+"' height='"+Math.max(1,base-ye)+"' rx='"+Math.min(5,bw/2)+"' fill='#c7c7cc'/>";}
+        if(n<=8){
+          if(d.inc>0)s+="<text x='"+(xI+bw/2)+"' y='"+(y(d.inc)-6)+"' text-anchor='middle' font-size='11' font-weight='700' fill='#1d1d1f'>"+moneyShort(d.inc)+"</text>";
+          if(d.exp>0)s+="<text x='"+(xE+bw/2)+"' y='"+(y(d.exp)-6)+"' text-anchor='middle' font-size='11' fill='#6e6e73'>"+moneyShort(d.exp)+"</text>";
+        }
+      }else{
+        var val=d[metric]||0;
+        if(val>0){
+          var yy=y(val);var x1=x0-bw/2;
+          s+="<rect x='"+x1+"' y='"+yy+"' width='"+bw+"' height='"+Math.max(1,base-yy)+"' rx='"+Math.min(5,bw/2)+"' fill='"+(metric==="inc"?"#1d1d1f":"#c7c7cc")+"'/>";
+          if(n<=8)s+="<text x='"+x0+"' y='"+(yy-6)+"' text-anchor='middle' font-size='11' font-weight='700' fill='"+(metric==="inc"?"#1d1d1f":"#6e6e73")+"'>"+moneyShort(val)+"</text>";
+        }
+      }
+    });
+    if(prev){
+      keys.forEach(function(kk){
+        var pts=[];prev.forEach(function(p,i){if(p&&p[kk]!=null)pts.push([padL+iw*i+iw/2,y(p[kk]||0)]);});
+        if(pts.length>1)s+="<path d='M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L")+"' fill='none' stroke='"+(kk==="inc"?"#1d1d1f":"#8e8e93")+"' stroke-width='1.8' stroke-dasharray='6 5' opacity='"+(kk==="inc"?".45":".75")+"'/>";
+        pts.forEach(function(p){s+="<circle cx='"+p[0]+"' cy='"+p[1]+"' r='2.6' fill='#fff' stroke='"+(kk==="inc"?"#1d1d1f":"#8e8e93")+"' stroke-width='1.5'/>";});
+      });
+    }
+  }
   var every=Math.ceil(n/12);
   data.forEach(function(d,i){
-    var x0=padL+iw*i+iw/2;
-    var xI=x0-bw-gap/2,xE=x0+gap/2;
-    if(d.inc>0){var yi=y(d.inc);s+="<rect x='"+xI+"' y='"+yi+"' width='"+bw+"' height='"+Math.max(1,base-yi)+"' rx='"+Math.min(5,bw/2)+"' fill='#1d1d1f'><title>"+esc(d.title)+": доходы "+money(d.inc)+"</title></rect>";}
-    if(d.exp>0){var ye=y(d.exp);s+="<rect x='"+xE+"' y='"+ye+"' width='"+bw+"' height='"+Math.max(1,base-ye)+"' rx='"+Math.min(5,bw/2)+"' fill='#c7c7cc'><title>"+esc(d.title)+": расходы "+money(d.exp)+"</title></rect>";}
-    if(n<=8){
-      if(d.inc>0)s+="<text x='"+(xI+bw/2)+"' y='"+(y(d.inc)-6)+"' text-anchor='middle' font-size='11' font-weight='700' fill='#1d1d1f'>"+moneyShort(d.inc)+"</text>";
-      if(d.exp>0)s+="<text x='"+(xE+bw/2)+"' y='"+(y(d.exp)-6)+"' text-anchor='middle' font-size='11' fill='#6e6e73'>"+moneyShort(d.exp)+"</text>";
-    }
-    if(i%every===0||i===n-1){s+="<text x='"+x0+"' y='"+(H-10)+"' text-anchor='middle' font-size='11' fill='#86868b'>"+esc(d.label)+"</text>";}
+    var cx=padL+iw*i+iw/2;
+    if(i%every===0||i===n-1)s+="<text x='"+cx+"' y='"+(H-10)+"' text-anchor='middle' font-size='11' fill='#86868b'>"+esc(d.label)+"</text>";
+    var tip=d.title+": доходы "+money(d.inc)+", расходы "+money(d.exp)+", баланс "+money(d.net);
+    s+="<rect x='"+(padL+iw*i)+"' y='"+padT+"' width='"+iw+"' height='"+(H-padT-padB)+"' fill='none' pointer-events='all' data-drill-bucket='"+i+"' style='cursor:pointer'><title>"+esc(tip)+"</title></rect>";
   });
   s+="</svg>";
   el.innerHTML=s;
@@ -1194,8 +1431,11 @@ function renderCum(data){
   var everyMark=n<=12?1:Math.ceil(n/8);
   cum.forEach(function(v,i){
     if(i===n-1||i%everyMark===0){
-      s+="<circle cx='"+x(i)+"' cy='"+y(v)+"' r='"+(i===n-1?5:3)+"' fill='"+(i===n-1?"#1d1d1f":"#fff")+"' stroke='#1d1d1f' stroke-width='2'><title>"+esc(data[i].title)+": "+money(v)+"</title></circle>";
+      s+="<circle cx='"+x(i)+"' cy='"+y(v)+"' r='"+(i===n-1?5:3)+"' fill='"+(i===n-1?"#1d1d1f":"#fff")+"' stroke='#1d1d1f' stroke-width='2' pointer-events='none'/>";
     }
+  });
+  cum.forEach(function(v,i){
+    s+="<circle cx='"+x(i)+"' cy='"+y(v)+"' r='10' fill='none' pointer-events='all' data-drill-bucket='"+i+"' style='cursor:pointer'><title>"+esc(data[i].title)+": "+money(v)+"</title></circle>";
   });
   var lx=x(n-1),ly=y(cum[n-1]);
   var ltxt=money(cum[n-1]);
@@ -1210,30 +1450,216 @@ function renderCum(data){
   el.innerHTML=s;
 }
 
-function renderGroups(catExp,total){
-  var el=$("chartGroups");
-  var gs={Обязательные:0,Желаемые:0,Прочее:0};
-  Object.keys(catExp).forEach(function(k){var g=groupFor(k);gs[g]=(gs[g]||0)+catExp[k];});
-  var entries=[{g:"Обязательные",v:gs["Обязательные"],c:"#1d1d1f"},{g:"Желаемые",v:gs["Желаемые"],c:"#8e8e93"},{g:"Прочее",v:gs["Прочее"],c:"#d1d1d6"}];
-  var sum=entries.reduce(function(a,e){return a+e.v;},0);
-  if(!sum){el.innerHTML=emptyState("Нет расходов","За выбранный период расходов нет.");return;}
-  var acc=0,parts=[];
-  entries.forEach(function(e){if(e.v<=0)return;var a=acc/sum*360,b=(acc+e.v)/sum*360;parts.push(e.c+" "+a.toFixed(2)+"deg "+b.toFixed(2)+"deg");acc+=e.v;});
-  var html='<div class="donut-wrap"><div style="position:relative;flex:none"><div class="donut" style="background:conic-gradient('+parts.join(",")+')"></div><div class="donut-center"><b>'+moneyShort(sum).replace("\u00A0"," ")+'</b><span>расходы</span></div></div>';
-  html+='<div class="donut-legend">';
-  entries.forEach(function(e){html+='<div class="dl-row"><i class="dot" style="background:'+e.c+'"></i><span class="dl-n">'+e.g+'</span><b>'+money(e.v)+' · '+pct(sum?e.v/sum:0,1)+'</b></div>';});
-  html+='</div></div>';
-  el.innerHTML=html;
-}
-function hBars(el,map,total,emptyText,maxRows){
-  var rows=Object.keys(map).map(function(k){return {k:k,v:map[k]};}).filter(function(r){return r.v>0;}).sort(function(a,b){return b.v-a.v;});
+function hBars(el,map,total,emptyText,maxRows,opts){
+  opts=opts||{};
+  var cmp=opts.cmp||null;
+  var rows=Object.keys(map).map(function(k){return {k:k,v:map[k]};}).filter(function(r){return r.v>0;});
   if(!rows.length){el.innerHTML=emptyState(emptyText,"Измените период или фильтры.");return;}
-  var mx=rows[0].v||1;var out='<div class="bars">';
-  rows.slice(0,maxRows||10).forEach(function(r,i){out+='<div class="bar-row"><div class="bl"><span class="bn"><i class="brank">'+(i+1)+'</i>'+esc(r.k)+'</span><span class="bv"><b>'+money(r.v)+'</b><span class="share">'+pct(total?r.v/total:0,1)+'</span></span></div><div class="track"><div class="fill'+(i===0?"":(i<3?" mid":" light"))+'" style="width:'+Math.max(2,r.v/mx*100).toFixed(1)+'%"></div></div></div>';});
-  if(rows.length>(maxRows||10)){var rest=rows.slice(maxRows||10).reduce(function(a,r){return a+r.v;},0);out+='<div class="bar-row"><div class="bl"><span class="bn"><i class="brank">…</i>Остальные категории ('+nf(rows.length-(maxRows||10))+')</span><span class="bv"><b>'+money(rest)+'</b><span class="share">'+pct(total?rest/total:0,1)+'</span></span></div><div class="track"><div class="fill light" style="width:'+Math.max(2,rest/mx*100).toFixed(1)+'%"></div></div></div>';}
-  out+='</div>';el.innerHTML=out;
+  function grow(r){
+    if(!cmp)return {ch:null,html:""};
+    var pv=num(cmp[r.k]||0);r.pv=pv;
+    if(pv<=0)return {ch:null,html:'<span class="delta flat">новое</span>'};
+    var diff=r.v-pv;var ch=diff/Math.abs(pv);
+    var good=(ch>=0)===(opts.goodWhenUp!==false);
+    var cls=Math.abs(ch)<0.0005?"flat":(good?"up":"down");
+    var arrow=ch>0.0005?"↑":(ch<-0.0005?"↓":"→");
+    return {ch:ch,html:'<span class="delta '+cls+'">'+arrow+' '+(ch>=0?"+":"−")+nf(Math.abs(ch)*100,1)+'% · '+(diff>=0?"+":"−")+money(Math.abs(diff))+'</span>'};
+  }
+  rows.forEach(grow);
+  var sort=opts.sort||"sum";
+  if(sort==="name")rows.sort(function(a,b){return a.k.localeCompare(b.k,"ru");});
+  else if(sort==="growth")rows.sort(function(a,b){return (b.ch==null?-1e9:b.ch)-(a.ch==null?-1e9:a.ch);});
+  else rows.sort(function(a,b){return b.v-a.v;});
+  var maxVal=rows.reduce(function(m,r){return Math.max(m,r.v);},0)||1;
+  var baseMax=maxRows||10;
+  var list=opts.showAll?rows:rows.slice(0,baseMax);
+  var out='<div class="bars">';
+  list.forEach(function(r,i){
+    var drill=opts.drillType?' data-drill-cat="'+opts.drillType+'" data-cat="'+esc(r.k)+'" data-from="'+(opts.bounds?opts.bounds.from:"")+'" data-to="'+(opts.bounds?opts.bounds.to:"")+'"':"";
+    var g=grow(r);
+    out+='<div class="bar-row'+(drill?" clickable":"")+'"'+drill+'><div class="bl"><span class="bn"><i class="brank">'+(i+1)+'</i>'+esc(r.k)+'</span><span class="bv"><b>'+money(r.v)+'</b><span class="share">'+pct(total?r.v/total:0,1)+'</span></span></div><div class="track"><div class="fill'+(i===0?"":(i<3?" mid":" light"))+'" style="width:'+Math.max(2,r.v/maxVal*100).toFixed(1)+'%"></div></div>'+
+      (cmp?'<div class="bar-cmp">'+g.html+(opts.cmpLbl?'<span>'+esc(opts.cmpLbl)+'</span>':"")+'</div>':"")+
+      '</div>';
+  });
+  if(!opts.showAll&&rows.length>baseMax){
+    var rest=rows.slice(baseMax).reduce(function(a,r){return a+r.v;},0);
+    out+='<div class="bar-row"><div class="bl"><span class="bn"><i class="brank">…</i>Остальные категории ('+nf(rows.length-baseMax)+')</span><span class="bv"><b>'+money(rest)+'</b><span class="share">'+pct(total?rest/total:0,1)+'</span></span></div><div class="track"><div class="fill light" style="width:'+Math.max(2,rest/maxVal*100).toFixed(1)+'%"></div></div></div>';
+  }
+  out+='</div>';
+  if(opts.toggleAll&&rows.length>baseMax){out+='<button type="button" class="link cat-more" data-cat-toggle>'+(opts.showAll?'Свернуть':'Показать все ('+rows.length+')')+'</button>';}
+  el.innerHTML=out;
 }
 
+function applyQuick(v){
+  var now=new Date();var y=now.getFullYear(),m=now.getMonth()+1;
+  if(v==="this-month"){PER.mode="month";PER.year=y;PER.month=m;}
+  else if(v==="prev-month"){PER.mode="month";PER.year=y;PER.month=m-1;if(PER.month<1){PER.month=12;PER.year--;}}
+  else if(v==="last30"){PER.mode="custom";PER.from=addDaysISO(todayISO(),-29);PER.to=todayISO();}
+  else if(v==="this-year"){PER.mode="year";PER.year=y;}
+  else if(v==="prev-year"){PER.mode="year";PER.year=y-1;}
+  else return;
+  Array.prototype.forEach.call(document.querySelectorAll("#pMode button"),function(x){x.classList.toggle("on",x.getAttribute("data-pm")===PER.mode);});
+  renderOverview();
+}
+function recurringPayments(){
+  var now=new Date();
+  var startYM=addMonthsISO(now.getFullYear()+"-"+pad(now.getMonth()+1)+"-01",-5).slice(0,7);
+  var map={};
+  state.ops.forEach(function(o){
+    if(o.type!=="Расход")return;
+    if(o.date.slice(0,7)<startYM)return;
+    var amt=Math.round(o.amount);if(!(amt>0))return;
+    var key=o.category+"|"+amt;
+    if(!map[key])map[key]={category:o.category,comment:"",amount:o.amount,months:{},count:0,last:""};
+    var r=map[key];r.months[o.date.slice(0,7)]=1;r.count++;
+    if(o.date>=r.last){r.last=o.date;if(o.comment)r.comment=o.comment;}
+  });
+  var list=Object.keys(map).map(function(k){return map[k];}).filter(function(r){return Object.keys(r.months).length>=3;});
+  list.sort(function(a,b){return b.amount-a.amount;});
+  var total=0;list.forEach(function(r){total+=r.amount;});
+  return {list:list,total:total};
+}
+function renderInsights(ops,inc,exp,catExp,cCatExp,hasPrev,b,cmpOn){
+  var el=$("insights");if(!el)return;
+  if(!ops.length){el.style.display="none";el.innerHTML="";return;}
+  el.style.display="";
+  var expOps=ops.filter(function(o){return o.type==="Расход";});
+  var topName="",topVal=0;Object.keys(catExp).forEach(function(k){if(catExp[k]>topVal){topVal=catExp[k];topName=k;}});
+  var items=[];
+  if(topName)items.push('<button type="button" class="ins-item" data-drill-cat="Расход" data-cat="'+esc(topName)+'" data-from="'+(b?b.from:"")+'" data-to="'+(b?b.to:"")+'"><span class="ins-l">Больше всего потрачено</span><b class="ins-v">'+esc(topName)+'</b><span class="ins-s">'+money(topVal)+' · '+pct(exp?topVal/exp:0,1)+' расходов</span></button>');
+  if(cmpOn&&hasPrev&&exp>0){
+    var gName="",gVal=0,gDiff=0;
+    Object.keys(catExp).forEach(function(k){var pv=num(cCatExp[k]||0);if(pv>0){var diff=catExp[k]-pv;var ch=diff/pv;if(ch>gVal){gVal=ch;gName=k;gDiff=diff;}}});
+    if(gName&&gVal>0.001)items.push('<button type="button" class="ins-item" data-drill-cat="Расход" data-cat="'+esc(gName)+'" data-from="'+(b?b.from:"")+'" data-to="'+(b?b.to:"")+'"><span class="ins-l">Больше всего выросла</span><b class="ins-v">'+esc(gName)+'</b><span class="ins-s">+'+pct(gVal,1)+' · +'+money(gDiff)+' '+compareLabel()+'</span></button>');
+  }
+  var avgCheck=expOps.length?expOps.reduce(function(s,o){return s+o.amount;},0)/expOps.length:0;
+  items.push('<div class="ins-item"><span class="ins-l">Средний чек расхода</span><b class="ins-v">'+money(avgCheck)+'</b><span class="ins-s">'+nf(expOps.length)+' операций</span></div>');
+  var daySum={},maxDay="",maxDayV=0;expOps.forEach(function(o){daySum[o.date]=(daySum[o.date]||0)+o.amount;});
+  Object.keys(daySum).forEach(function(d){if(daySum[d]>maxDayV){maxDayV=daySum[d];maxDay=d;}});
+  if(maxDay)items.push('<button type="button" class="ins-item" data-drill-day="'+maxDay+'"><span class="ins-l">Самый дорогой день</span><b class="ins-v">'+fmtDate(maxDay)+'</b><span class="ins-s">'+money(maxDayV)+'</span></button>');
+  var html='<div class="ins-card-head"><h3>Коротко о главном</h3><span class="cap">'+periodTitle()+'</span></div><div class="ins-grid">'+items.join("")+'</div>';
+  var rec=recurringPayments();
+  if(rec.list.length){
+    var mb=monthBounds(new Date().getFullYear(),new Date().getMonth()+1);
+    html+='<div class="recurring"><div class="rec-head"><span>Регулярные платежи</span><b>'+money(rec.total)+' в месяц</b></div>';
+    rec.list.slice(0,4).forEach(function(r){
+      var nm=r.comment||r.category;
+      html+='<div class="rec-row" data-drill-cat="Расход" data-cat="'+esc(r.category)+'" data-from="'+mb.from+'" data-to="'+mb.to+'"><span class="rn">'+esc(nm)+(r.comment&&r.comment!==r.category?'<small>'+esc(r.category)+'</small>':'')+'</span><b>'+money(r.amount)+' / мес</b></div>';
+    });
+    if(rec.list.length>4)html+='<div class="hintline" style="text-align:left">и ещё '+nf(rec.list.length-4)+' регулярных платежей</div>';
+    html+='</div>';
+  }
+  el.innerHTML=html;
+}
+function renderCalendar(){
+  var grid=$("calGrid");if(!grid)return;
+  var y=CAL.year,m=CAL.month;
+  var isInc=FILTERS.type==="Доход";
+  var modeType=isInc?"Доход":"Расход";
+  $("calTitle").textContent=(isInc?"Календарь доходов":"Календарь расходов")+" · "+MONTHS[m-1]+" "+y;
+  var daySum={},total=0,count=0;
+  state.ops.forEach(function(o){
+    if(o.date.slice(0,7)!==y+"-"+pad(m))return;
+    if(o.type!==modeType)return;
+    if(!filterActive(o,null))return;
+    daySum[o.date]=(daySum[o.date]||0)+o.amount;total+=o.amount;count++;
+  });
+  var max=0;Object.keys(daySum).forEach(function(k){if(daySum[k]>max)max=daySum[k];});
+  var first=new Date(y,m-1,1);var offset=(first.getDay()+6)%7;var last=new Date(y,m,0).getDate();
+  var html="";
+  ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(function(d){html+='<div class="cal-dow">'+d+'</div>';});
+  for(var i=0;i<offset;i++)html+='<div class="cal-day empty"></div>';
+  for(var day=1;day<=last;day++){
+    var iso=y+"-"+pad(m)+"-"+pad(day);var v=daySum[iso]||0;
+    var lv=v>0?Math.max(1,Math.min(5,Math.ceil(v/max*5))):0;
+    if(v>0)html+='<button type="button" class="cal-day clickable lv'+lv+'" data-cal-day="'+iso+'" title="'+fmtDateLong(iso)+': '+money(v)+'"><span class="cd-n">'+day+'</span><span class="cd-a">'+moneyShort(v).replace("\u00A0"," ")+'</span></button>';
+    else html+='<div class="cal-day"><span class="cd-n">'+day+'</span></div>';
+  }
+  grid.innerHTML=html;
+  $("calSummary").textContent=count?("Итого "+money(total)+" · "+nf(count)+" операций"+(FILTERS.q||FILTERS.cats.length?" · с учётом фильтров":"")):"Нет операций за этот месяц";
+}
+function miniTrendSvg(series){
+  if(!series.length)return "";
+  var maxv=0;series.forEach(function(s){maxv=Math.max(maxv,s.v);});
+  if(!(maxv>0))return '<div class="drill-empty">Нет операций за период.</div>';
+  var W=600,H=140,padT=8,padB=22,padL=4,padR=4;
+  var n=series.length,iw=(W-padL-padR)/n,bw=Math.max(2,Math.min(28,iw*0.6));
+  var base=H-padB;
+  var s="<svg viewBox='0 0 "+W+" "+H+"' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Динамика'>";
+  series.forEach(function(d,i){
+    var hgt=maxv?d.v/maxv*(base-padT):0;
+    var x=padL+iw*i+(iw-bw)/2;var y=base-hgt;
+    if(d.v>0)s+="<rect x='"+x+"' y='"+y+"' width='"+bw+"' height='"+Math.max(1,hgt)+"' rx='"+Math.min(4,bw/2)+"' fill='#1d1d1f'><title>"+esc(d.title||d.label)+": "+money(d.v)+"</title></rect>";
+  });
+  var every=Math.ceil(n/8);
+  series.forEach(function(d,i){if(i%every===0||i===n-1)s+="<text x='"+(padL+iw*i+iw/2)+"' y='"+(H-6)+"' text-anchor='middle' font-size='10' fill='#86868b'>"+esc(d.label)+"</text>";});
+  s+="</svg>";
+  return s;
+}
+var DRILL_BACK=null;
+function opMiniRow(o){var inc=o.type==="Доход";return '<div class="op '+(inc?"inc":"exp")+'" data-op="'+esc(o.id)+'"><div class="ic">'+(inc?"+":"−")+'</div><div class="t"><div class="n">'+esc(o.category)+'</div><div class="s">'+fmtDate(o.date)+(o.comment?" · "+esc(o.comment):"")+'</div></div><div class="amt">'+(inc?"+":"−")+' '+money(o.amount)+'</div></div>';}
+function openBucketSheet(from,to,title){
+  DRILL_BACK=null;
+  var b={from:from,to:to};var ops=getOps(b);
+  var inc=0,exp=0,catExp={};
+  ops.forEach(function(o){if(o.type==="Доход")inc+=o.amount;else{exp+=o.amount;catExp[o.category]=(catExp[o.category]||0)+o.amount;}});
+  var html=sheetHead(esc(title||"Детали"),true)+
+    '<div class="drill-stats"><div><span>Доходы</span><b>'+money(inc)+'</b></div><div><span>Расходы</span><b>'+money(exp)+'</b></div><div><span>Баланс</span><b style="'+(inc-exp<0?'color:var(--red)':'')+'">'+money(inc-exp)+'</b></div></div>';
+  if(exp>0){
+    var rows=Object.keys(catExp).sort(function(a,b2){return catExp[b2]-catExp[a];});
+    var mx=catExp[rows[0]]||1;
+    html+='<div class="drill-sec">Расходы по категориям</div><div class="bars">';
+    rows.slice(0,8).forEach(function(k){
+      html+='<div class="bar-row clickable" data-drill-cat="Расход" data-cat="'+esc(k)+'" data-from="'+from+'" data-to="'+to+'" data-back-from="'+from+'" data-back-to="'+to+'" data-back-title="'+esc(title||"")+'"><div class="bl"><span class="bn">'+esc(k)+'</span><span class="bv"><b>'+money(catExp[k])+'</b><span class="share">'+pct(exp?catExp[k]/exp:0,1)+'</span></span></div><div class="track"><div class="fill" style="width:'+Math.max(2,catExp[k]/mx*100).toFixed(1)+'%"></div></div></div>';
+    });
+    if(rows.length>8)html+='<div class="hintline" style="text-align:left">Ещё категорий: '+nf(rows.length-8)+'</div>';
+    html+='</div>';
+  }
+  html+='<div class="drill-sec">Операции · '+nf(ops.length)+'</div>';
+  if(!ops.length)html+='<div class="drill-empty">Операций нет.</div>';
+  else{
+    var sorted=ops.slice().sort(function(a,b2){return a.date<b2.date?1:(a.date>b2.date?-1:0);});
+    html+='<div class="drill-ops">'+sorted.slice(0,100).map(opMiniRow).join("")+'</div>';
+    if(sorted.length>100)html+='<div class="hintline" style="text-align:left">Показаны первые 100 из '+nf(sorted.length)+'.</div>';
+  }
+  openSheet(html);
+  $("sheet").classList.add("onb");
+}
+function openCategorySheet(cat,type,from,to,backFn){
+  DRILL_BACK=backFn||null;
+  var b={from:from,to:to};var all=getOps(b);
+  var kind=type==="Доход"?"Доход":"Расход";
+  var totalKind=0;all.forEach(function(o){if(o.type===kind)totalKind+=o.amount;});
+  var catOps=all.filter(function(o){return o.type===kind&&o.category===cat;});
+  var sum=0;catOps.forEach(function(o){sum+=o.amount;});
+  var count=catOps.length;var avg=count?sum/count:0;var share=totalKind?sum/totalKind:0;
+  var maxOp=catOps.slice().sort(function(a,b2){return b2.amount-a.amount;})[0];
+  var html=sheetHead(esc(cat),true);
+  if(DRILL_BACK)html+='<button type="button" class="link drill-back" data-drill-back>← Назад</button>';
+  html+='<div class="drill-stats"><div><span>'+(kind==="Доход"?"Сумма дохода":"Сумма расхода")+'</span><b>'+money(sum)+'</b></div><div><span>Доля</span><b>'+pct(share,1)+'</b></div><div><span>Операций</span><b>'+nf(count)+'</b></div></div>';
+  html+='<div class="drill-stats" style="margin-top:-4px"><div><span>Средний чек</span><b>'+money(avg)+'</b></div><div><span>Крупнейшая</span><b>'+money(maxOp?maxOp.amount:0)+'</b></div><div><span>Период</span><b style="font-size:12px">'+fmtDate(from)+' – '+fmtDate(to)+'</b></div></div>';
+  var bk=buildBuckets(b,"auto");
+  var series=bk.list.map(function(bt){var s=0;catOps.forEach(function(o){if(o.date>=bt.from&&o.date<=bt.to)s+=o.amount;});return {label:bt.label,title:bt.title,v:s};});
+  html+='<div class="drill-sec">Динамика · '+esc(bk.label)+'</div><div class="drill-trend">'+miniTrendSvg(series)+'</div>';
+  html+='<div class="drill-sec">Операции · '+nf(count)+'</div>';
+  if(!count)html+='<div class="drill-empty">Операций нет.</div>';
+  else{
+    var sorted=catOps.slice().sort(function(a,b2){return a.date<b2.date?1:(a.date>b2.date?-1:0);});
+    html+='<div class="drill-ops">'+sorted.slice(0,100).map(opMiniRow).join("")+'</div>';
+    if(sorted.length>100)html+='<div class="hintline" style="text-align:left">Показаны первые 100 из '+nf(sorted.length)+'.</div>';
+  }
+  html+='<div class="drill-act"><button type="button" class="btn btn-dark btn-full" id="drillToOps">Показать в операциях</button></div>';
+  openSheet(html);
+  $("sheet").classList.add("onb");
+  var btn=$("drillToOps");if(btn)btn.onclick=function(){
+    OPF.type=kind;OPF.cat=cat;OPF.search="";OPF.sort="date-desc";
+    if($("opsType"))$("opsType").value=kind;
+    if($("opsCat"))$("opsCat").value=cat;
+    if($("opsSearch"))$("opsSearch").value="";
+    if($("opsSort"))$("opsSort").value="date-desc";
+    closeSheet();switchView("ops");toast("Отфильтровано: "+cat);
+  };
+}
 function renderStats(ops,inc,exp,bal,rate,nDays){
   var expOps=ops.filter(function(o){return o.type==="Расход";});
   var incOps=ops.filter(function(o){return o.type==="Доход";});
@@ -1302,10 +1728,12 @@ function renderFilterPanel(){
   incNames().forEach(function(c){if(cats.indexOf(c)<0)cats.push(c);});
   state.ops.forEach(function(o){if(cats.indexOf(o.category)<0)cats.push(o.category);});
   $("fCats").innerHTML=cats.map(function(c){return '<button class="chip sm'+(FILTERS.cats.indexOf(c)>=0?" on":"")+'" data-fcat="'+esc(c)+'">'+esc(c)+'</button>';}).join("");
+  var fs=$("fSearch");if(fs)fs.value=FILTERS.q||"";
 }
 function renderActivePills(){
   var el=$("activeFilters");var html="";
   if(FILTERS.type!=="all")html+='<span class="pill">Тип: '+FILTERS.type+' <button data-rm="type" aria-label="Убрать фильтр">×</button></span>';
+  if(FILTERS.q)html+='<span class="pill">Поиск: '+esc(FILTERS.q)+' <button data-rm="q" aria-label="Убрать поиск">×</button></span>';
   FILTERS.cats.forEach(function(c){html+='<span class="pill">'+esc(c)+' <button data-rm="cat" data-v="'+esc(c)+'" aria-label="Убрать категорию">×</button></span>';});
   if(html)html+='<button class="link" data-rm="all">Сбросить всё</button>';
   el.innerHTML=html;
@@ -1641,7 +2069,7 @@ function renderSettings(){
     var used=usageCat[name]||0;
     return '<div class="set-item"><span class="si-name">'+esc(name)+'</span>'+(tag?'<span class="tag">'+esc(tag)+'</span>':"")+(used?'<span class="tag">'+nf(used)+'</span>':"")+'<button type="button" class="ai-remove" data-set-del="'+kind+'" data-v="'+esc(name)+'" aria-label="Удалить '+esc(name)+'"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>';
   }
-  $("setExpList").innerHTML=expCats().map(function(c){return row(c.name,c.group,"expense");}).join("");
+  $("setExpList").innerHTML=expCats().map(function(c){return row(c.name,"","expense");}).join("");
   $("setIncList").innerHTML=incNames().map(function(c){return row(c,"","income");}).join("");
 }
 function saveSettings(){
@@ -1655,7 +2083,7 @@ function addSettingItem(kind){
   if(!name){toast("Введите название");return;}
   var all=expNames().concat(incNames()).map(function(x){return x.toLowerCase();});
   if(all.indexOf(name.toLowerCase())>=0){toast("Такая категория уже есть");return;}
-  if(kind==="expense")state.settings.expenseCats.push({name:name,group:$("newExpGroup").value||"Прочее"});
+  if(kind==="expense")state.settings.expenseCats.push({name:name});
   else state.settings.incomeCats.push(name);
   $(inpId).value="";save();renderAll();toast("Добавлено: "+name);
 }
@@ -2157,7 +2585,7 @@ function openOnboarding(){
   ONB={
     step:1,name:s.name||"",
     preset:s.onboarded?"custom":"basic",
-    exp:expCats().map(function(c){return {name:c.name,group:c.group,on:true};}),
+    exp:expCats().map(function(c){return {name:c.name,on:true};}),
     inc:incNames().map(function(n){return {name:n,on:true};})
   };
   renderOnboarding();
@@ -2169,10 +2597,10 @@ function onbCollect(){
 function onbChosen(){
   var p=ONB.preset||"basic";
   if(p==="custom"){
-    return {title:"Свои настройки",ex:ONB.exp.filter(function(c){return c.on;}).map(function(c){return {name:c.name,group:c.group};}),inc:ONB.inc.filter(function(c){return c.on;}).map(function(c){return c.name;})};
+    return {title:"Свои настройки",ex:ONB.exp.filter(function(c){return c.on;}).map(function(c){return {name:c.name};}),inc:ONB.inc.filter(function(c){return c.on;}).map(function(c){return c.name;})};
   }
   var pr=ONB_PRESETS[p]||ONB_PRESETS.basic;
-  return {title:pr.title,ex:pr.exp.map(function(n){return {name:n,group:GROUP[n]||"Прочее"};}),inc:pr.inc.slice()};
+  return {title:pr.title,ex:pr.exp.map(function(n){return {name:n};}),inc:pr.inc.slice()};
 }
 function renderOnboarding(){
   if(!ONB)return;
@@ -2198,7 +2626,6 @@ function renderOnboarding(){
         '<div class="field"><label>Категории доходов <span class="hint">(выбрано: <b id="onbIncCount">0</b>)</span></label><div class="chips" id="onbIncChips"></div></div>'+
         '<div class="addline" style="margin-top:0">'+
           '<input class="inp sm" id="onbNewCat" maxlength="30" placeholder="Своя категория расходов" aria-label="Своя категория расходов">'+
-          '<select class="inp sm" id="onbNewGroup" aria-label="Группа"><option>Обязательные</option><option>Желаемые</option><option>Прочее</option></select>'+
           '<button type="button" class="btn btn-soft" id="onbAddCat" style="padding:9px 12px">Добавить</button>'+
         '</div>';
     }else{
@@ -2254,7 +2681,7 @@ function renderOnboarding(){
         if(!val){toast("Введите название категории");return;}
         var exists=ONB.exp.concat(ONB.inc).some(function(c){return c.name.toLowerCase()===val.toLowerCase();});
         if(exists){toast("Такая категория уже есть");return;}
-        ONB.exp.push({name:val,group:$("onbNewGroup").value||"Прочее",on:true});
+        ONB.exp.push({name:val,on:true});
         renderOnboarding();
       };
       $("onbNewCat").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("onbAddCat").click();}});
@@ -2278,7 +2705,7 @@ function onbFinish(openSettings){
   var ex=ch.ex.slice(),inc=ch.inc.slice();
   // сохраняем всё, что уже используется в операциях, чтобы ничего не сломать
   state.ops.forEach(function(o){
-    if(o.type==="Расход"&&!ex.some(function(c){return c.name===o.category;}))ex.push({name:o.category,group:GROUP[o.category]||"Прочее"});
+    if(o.type==="Расход"&&!ex.some(function(c){return c.name===o.category;}))ex.push({name:o.category});
     if(o.type==="Доход"&&inc.indexOf(o.category)<0)inc.push(o.category);
   });
   if(!ex.length||!inc.length){toast("Выберите хотя бы одну категорию расходов и доходов");return;}
@@ -2365,6 +2792,8 @@ function bindEvents(){
   });
   $("pPrev").addEventListener("click",function(){shiftPeriod(-1);});
   $("pNext").addEventListener("click",function(){shiftPeriod(1);});
+  $("pQuick").addEventListener("change",function(){var v=this.value;this.value="";if(v)applyQuick(v);});
+  $("cmpMode").addEventListener("change",function(){CMP.mode=this.value;renderOverview();});
   $("cApply").addEventListener("click",function(){
     var f=$("cFrom").value,t=$("cTo").value;
     if(!f||!t){toast("Выберите обе даты");return;}
@@ -2374,15 +2803,25 @@ function bindEvents(){
   $("filterBtn").addEventListener("click",function(){
     var p=$("filterPanel");p.hidden=!p.hidden;renderActivePills();
   });
-  $("fReset").addEventListener("click",function(){FILTERS.type="all";FILTERS.cats=[];renderFilterPanel();renderOverview();});
+  $("fReset").addEventListener("click",function(){FILTERS.type="all";FILTERS.cats=[];FILTERS.q="";renderFilterPanel();renderOverview();});
+  $("fSearch").addEventListener("input",function(){FILTERS.q=this.value.trim();renderOverview();});
   // analytics sub-tabs
   Array.prototype.forEach.call(document.querySelectorAll("#anTabs button"),function(b){
     b.addEventListener("click",function(){
       var t=b.getAttribute("data-an");
       Array.prototype.forEach.call(document.querySelectorAll("#anTabs button"),function(x){x.classList.toggle("on",x===b);});
-      ["main","cats","more"].forEach(function(k){var el=$("an-"+k);if(el)el.hidden=(k!==t);});
+      ["main","cats","calendar","more"].forEach(function(k){var el=$("an-"+k);if(el)el.hidden=(k!==t);});
+      if(t==="calendar")renderCalendar();
     });
   });
+  // chart controls
+  Array.prototype.forEach.call(document.querySelectorAll("#flowMetric button"),function(b){
+    b.addEventListener("click",function(){FLOW.metric=b.getAttribute("data-fm");renderOverview();});
+  });
+  $("flowGran").addEventListener("change",function(){FLOW.gran=this.value;renderOverview();});
+  $("catSort").addEventListener("change",function(){CATS.sort=this.value;renderOverview();});
+  $("calPrev").addEventListener("click",function(){CAL.month--;if(CAL.month<1){CAL.month=12;CAL.year--;}renderCalendar();});
+  $("calNext").addEventListener("click",function(){CAL.month++;if(CAL.month>12){CAL.month=1;CAL.year++;}renderCalendar();});
 
   // operations filters
   $("opsSearch").addEventListener("input",function(){OPF.search=this.value.trim();renderOps();});
@@ -2452,7 +2891,21 @@ function bindEvents(){
     el=e.target.closest?e.target.closest("[data-ftype]"):null;if(el){FILTERS.type=el.getAttribute("data-ftype");renderFilterPanel();renderOverview();return;}
     el=e.target.closest?e.target.closest("[data-fcat]"):null;if(el){toggleIn(FILTERS.cats,el.getAttribute("data-fcat"));renderFilterPanel();renderOverview();return;}
     el=e.target.closest?e.target.closest("[data-rm]"):null;
-    if(el){var k=el.getAttribute("data-rm");if(k==="all"){FILTERS.type="all";FILTERS.cats=[];}else if(k==="type"){FILTERS.type="all";}else if(k==="cat"){toggleIn(FILTERS.cats,el.getAttribute("data-v"));}renderFilterPanel();renderOverview();return;}
+    if(el){var k=el.getAttribute("data-rm");if(k==="all"){FILTERS.type="all";FILTERS.cats=[];FILTERS.q="";}else if(k==="type"){FILTERS.type="all";}else if(k==="q"){FILTERS.q="";}else if(k==="cat"){toggleIn(FILTERS.cats,el.getAttribute("data-v"));}renderFilterPanel();renderOverview();return;}
+    el=e.target.closest?e.target.closest("[data-cat-toggle]"):null;if(el){CATS.showAll=!CATS.showAll;renderOverview();return;}
+    el=e.target.closest?e.target.closest("[data-drill-cat]"):null;
+    if(el){
+      var dt=el.getAttribute("data-drill-cat");var dtype=(dt==="income"||dt==="Доход")?"Доход":"Расход";
+      var dcat=el.getAttribute("data-cat");var dfrom=el.getAttribute("data-from");var dto=el.getAttribute("data-to");
+      var bf=null;var bfrom=el.getAttribute("data-back-from");
+      if(bfrom){var bto=el.getAttribute("data-back-to"),btitle=el.getAttribute("data-back-title");bf=(function(f2,t2,ti2){return function(){openBucketSheet(f2,t2,ti2);};})(bfrom,bto,btitle);}
+      openCategorySheet(dcat,dtype,dfrom,dto,bf);return;
+    }
+    el=e.target.closest?e.target.closest("[data-cal-day]"):null;if(el){var cd=el.getAttribute("data-cal-day");openBucketSheet(cd,cd,fmtDateLong(cd));return;}
+    el=e.target.closest?e.target.closest("[data-drill-day]"):null;if(el){var dd2=el.getAttribute("data-drill-day");openBucketSheet(dd2,dd2,fmtDateLong(dd2));return;}
+    el=e.target.closest?e.target.closest("[data-drill-bucket]"):null;
+    if(el){var bidx=Number(el.getAttribute("data-drill-bucket"));var bt=FLOW_BUCKETS[bidx];if(bt)openBucketSheet(bt.from,bt.to,bt.title);return;}
+    el=e.target.closest?e.target.closest("[data-drill-back]"):null;if(el){if(DRILL_BACK)DRILL_BACK();return;}
     el=e.target.closest?e.target.closest("[data-goto]"):null;if(el){switchView(el.getAttribute("data-goto"));return;}
     el=e.target.closest?e.target.closest("[data-open-op]"):null;if(el){openOpModal(el.getAttribute("data-open-op"));return;}
     el=e.target.closest?e.target.closest("[data-del-op]"):null;if(el){deleteOp(el.getAttribute("data-del-op"));return;}
