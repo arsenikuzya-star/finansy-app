@@ -149,6 +149,8 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 .load-meter{height:10px;border-radius:99px;background:var(--fill);margin-top:16px;overflow:hidden}
 .load-meter i{display:block;height:100%;border-radius:99px;background:var(--ink)}
 .load-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--ter);margin-top:6px}
+.grace-note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--sec);margin-top:12px;line-height:1.45}
+.d-group[hidden]{display:none}
 details.more.debt-more{margin-top:14px;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:0;background:transparent;margin-bottom:0}
 details.more.debt-more>summary{padding:12px 0 4px;font-size:13.5px}
 details.more.debt-more .more-body{padding-bottom:2px}
@@ -548,6 +550,8 @@ details.more.card{padding:0 20px}
   .dc-bal{font-size:24px}
   .load-note{text-align:left}
   .load-v{font-size:26px}
+  .grace-note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--sec);margin-top:12px;line-height:1.45}
+  .d-group[hidden]{display:none}
   .insights-card{padding:15px 14px;border-radius:19px}
   .ins-grid{grid-template-columns:1fr 1fr;gap:8px}
   .ins-item{padding:10px 10px;border-radius:12px}
@@ -917,7 +921,7 @@ var SERVER=(typeof google!=="undefined"&&google.script&&google.script.run)?true:
 var LS=(function(){try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return localStorage;}catch(e){var m={};return{getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]}};}})();
 var EXPENSE=["Жильё и ипотека","Коммунальные услуги","Продукты","Здоровье и аптека","Транспорт","Страхование","Кафе и доставка","Одежда и обувь","Развлечения","Подписки и связь","Авто","Красота и уход","Образование","Подарки","Путешествия","Дети","Налоги и штрафы","Погашение кредитов","Прочее"];
 var INCOME=["Зарплата","Фриланс и подработка","Проценты и дивиденды","Доход от аренды","Подарки","Прочее"];
-var DEBT_TYPES=["Ипотека","Кредит","Кредитная карта","Рассрочка","Частный долг"];
+var DEBT_TYPES=["Ипотека","Кредит","Кредитная карта","Рассрочка","Частный долг","Микрозайм"];
 var MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 var MONTHS_GEN=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 var state={version:2,ops:[],debts:[],goals:[]};
@@ -995,7 +999,7 @@ function makeDemo(){
   ops.sort(function(a,b){return a.date<b.date?-1:1;});
   var debts=[
     {id:"dd1",name:"Автокредит",type:"Кредит",principal:900000,balance:480000,rate:14,term:60,payment:18500,nextDate:nextDateFor(5),payments:[{id:"dp1",date:addMonthsISO(nextDateFor(5),-1),amount:18500,interest:5600,principal:12900,balanceAfter:480000}]},
-    {id:"dd2",name:"Кредитная карта",type:"Кредитная карта",principal:150000,balance:62000,rate:24,term:24,payment:8000,nextDate:nextDateFor(15),payments:[]},
+    {id:"dd2",name:"Кредитная карта",type:"Кредитная карта",principal:150000,balance:62000,rate:24,term:24,payment:8000,nextDate:nextDateFor(15),creditLimit:150000,graceDays:55,graceEnd:addDaysISO(todayISO(),30),minPct:5,minFixed:8000,payments:[]},
     {id:"dd3",name:"Потребительский кредит",type:"Кредит",principal:300000,balance:95000,rate:17.5,term:36,payment:9000,nextDate:nextDateFor(20),payments:[]},
     {id:"dd4",name:"Долг другу",type:"Частный долг",principal:50000,balance:10000,rate:0,term:10,payment:5000,nextDate:nextDateFor(25),payments:[]},
     {id:"dd5",name:"Рассрочка на технику",type:"Рассрочка",principal:80000,balance:36000,rate:0,term:12,payment:4000,nextDate:nextDateFor(10),payments:[]}
@@ -1010,6 +1014,20 @@ function makeDemo(){
 }
 
 function annuity(S,ratePct,n){S=num(S);n=Math.max(1,Math.round(num(n))||1);var r=num(ratePct)/100/12;if(!(S>0))return 0;if(!(r>0))return S/n;return S*r/(1-Math.pow(1+r,-n));}
+function debtScheme(d){
+  if(d&&(d.scheme==="revolving"||d.scheme==="bullet"||d.scheme==="annuity"))return d.scheme;
+  var t=d&&d.type;
+  if(t==="Кредитная карта")return "revolving";
+  if(t==="Микрозайм")return "bullet";
+  return "annuity";
+}
+function ratePeriodOf(d){var p=d.ratePeriod;if(p==="day"||p==="month"||p==="year")return p;return debtScheme(d)==="bullet"?"day":"year";}
+function monthlyRate(d){var r=num(d.rate);var p=ratePeriodOf(d);if(p==="day")return r/100*30;if(p==="month")return r/100;return r/100/12;}
+function cardMinPayment(d,bal){var b=bal!=null?num(bal):num(d.balance);var mp=num(d.minPct),mf=num(d.minFixed);var byPct=mp>0?b*mp/100:0;var val=Math.max(mf,byPct);return round2(val>0?val:num(d.payment));}
+function bulletDays(d){var td=Math.round(num(d.termDays));if(td>0)return td;var end=d.nextDate||todayISO();return Math.max(1,Math.abs(daysBetween(todayISO(),end))||30);}
+function bulletInterest(d){var bal=num(d.balance),days=bulletDays(d),r=num(d.rate);var p=ratePeriodOf(d);if(p==="day")return round2(bal*r/100*days);if(p==="month")return round2(bal*r/100*(days/30));return round2(bal*r/100*days/365);}
+function bulletTotal(d){return round2(num(d.balance)+bulletInterest(d));}
+function rateDisplay(d,rate){var r=rate!=null?num(rate):num(d.rate);var p=ratePeriodOf(d);return nf(r,r<1?2:1)+"% "+(p==="day"?"в день":(p==="month"?"в месяц":"годовых"));}
 
 function normalizeState(s){
   s=s||{};
@@ -1028,8 +1046,27 @@ function normalizeState(s){
     if(!pay)pay=annuity(bal,rate,term);
     var next=d.nextDate||d.next||nextDateFor(parseInt(d.paymentDay||d.day||5,10));
     if(String(next).indexOf("T")>=0)next=String(next).slice(0,10);
+    var scheme=(d.scheme==="revolving"||d.scheme==="bullet"||d.scheme==="annuity")?d.scheme:(type==="Кредитная карта"?"revolving":(type==="Микрозайм"?"bullet":"annuity"));
+    var ratePeriod=(d.ratePeriod==="day"||d.ratePeriod==="month"||d.ratePeriod==="year")?d.ratePeriod:(scheme==="bullet"?"day":"year");
+    if(scheme==="annuity")ratePeriod="year";
+    var termDays=Math.max(0,Math.round(num(d.termDays)));
+    if(scheme==="bullet"&&!termDays)termDays=Math.max(1,Math.abs(daysBetween(todayISO(),next))||30);
+    var creditLimit=Math.max(0,num(d.creditLimit!=null?d.creditLimit:(type==="Кредитная карта"?pr:0)));
+    var graceDays=Math.max(0,Math.round(num(d.graceDays)));
+    var graceEnd=d.graceEnd?String(d.graceEnd):"";if(graceEnd.indexOf("T")>=0)graceEnd=graceEnd.slice(0,10);
+    var minPct=Math.max(0,num(d.minPct));
+    var minFixed=Math.max(0,num(d.minFixed));
+    var balN=Math.max(0,bal);
+    if(scheme==="revolving"){
+      if(!(minPct>0)&&!(minFixed>0))minFixed=Math.max(0,pay);
+      pay=cardMinPayment({balance:balN,minPct:minPct,minFixed:minFixed,payment:pay});
+    }
+    if(scheme==="bullet"){
+      pay=bulletTotal({balance:balN,rate:rate,ratePeriod:ratePeriod,termDays:termDays,nextDate:next});
+      if(!term||!isFinite(term))term=Math.max(1,Math.ceil(termDays/30));
+    }
     var pays=Array.isArray(d.payments)?d.payments.map(function(p){return {id:p.id||uid(),date:p.date||todayISO(),amount:num(p.amount),interest:num(p.interest),principal:num(p.principal),balanceAfter:num(p.balanceAfter)};}):[];
-    return {id:d.id||uid(),name:String(d.name||"Долг"),type:type,principal:pr,balance:Math.max(0,bal),rate:rate,term:term,payment:Math.max(0,pay),nextDate:next,payments:pays};
+    return {id:d.id||uid(),name:String(d.name||"Долг"),type:type,scheme:scheme,principal:pr,balance:balN,rate:rate,ratePeriod:ratePeriod,term:term,termDays:termDays,payment:Math.max(0,pay),nextDate:next,creditLimit:creditLimit,graceDays:graceDays,graceEnd:graceEnd,minPct:minPct,minFixed:minFixed,payments:pays};
   });
   s.goals=s.goals.filter(function(g){return g&&g.name;}).map(function(g){var due=g.dueDate||g.due||"";if(String(due).indexOf("T")>=0)due=String(due).slice(0,10);return {id:g.id||uid(),name:String(g.name),target:Math.max(0,num(g.target)),saved:Math.max(0,num(g.saved)),dueDate:due?String(due):""};});
   s.settings=normalizeSettings(s.settings);
@@ -1783,36 +1820,73 @@ function renderOps(){
 
 /* ================= Debts ================= */
 function debtNextParts(d,payOverride){
-  var pay=payOverride!=null?num(payOverride):num(d.payment);
-  var interest=round2(d.balance*num(d.rate)/100/12);
-  var principal=Math.max(0,Math.min(d.balance,round2(pay-interest)));
-  var newBalance=Math.max(0,round2(d.balance-principal));
-  return {payment:pay,interest:interest,principal:principal,newBalance:newBalance};
+  var scheme=debtScheme(d);
+  var pay=payOverride!=null?num(payOverride):(scheme==="revolving"?cardMinPayment(d):num(d.payment));
+  if(scheme==="bullet"){
+    var bi=bulletInterest(d);
+    var pr=Math.max(0,Math.min(num(d.balance),round2(pay-bi)));
+    return {payment:round2(pay),interest:bi,principal:pr,newBalance:Math.max(0,round2(num(d.balance)-pr))};
+  }
+  var interest=round2(num(d.balance)*monthlyRate(d));
+  if(interest<0)interest=0;
+  var principal=Math.max(0,Math.min(num(d.balance),round2(pay-interest)));
+  var newBalance=Math.max(0,round2(num(d.balance)-principal));
+  return {payment:round2(pay),interest:interest,principal:principal,newBalance:newBalance};
 }
 function debtForecast(d){
-  var bal=num(d.balance),pay=num(d.payment),r=num(d.rate)/100/12,totalInt=0,n=0;
-  if(bal<=0.005)return {months:0,totalInterest:0,payoffDate:d.nextDate||todayISO(),closed:true,impossible:false};
-  if(!(pay>0))return {months:null,totalInterest:null,payoffDate:"",closed:false,impossible:true};
-  while(bal>0.005&&n<600){
-    var int=bal*r;
-    if(pay<=int+0.005)return {months:null,totalInterest:null,payoffDate:"",closed:false,impossible:true};
-    var pr=Math.min(bal,pay-int);bal-=pr;totalInt+=int;n++;
+  var bal=num(d.balance),scheme=debtScheme(d);
+  if(bal<=0.005)return {months:0,totalInterest:0,totalPaid:0,payoffDate:d.nextDate||todayISO(),closed:true,impossible:false};
+  if(scheme==="bullet"){
+    var int=bulletInterest(d),due=round2(bal+int);
+    return {months:1,totalInterest:int,totalPaid:due,payoffDate:d.nextDate||addDaysISO(todayISO(),bulletDays(d)),closed:false,impossible:false,bullet:true};
   }
-  return {months:n,totalInterest:totalInt,payoffDate:addMonthsISO(d.nextDate||todayISO(),n-1),closed:false,impossible:false};
+  var rows=debtSchedule(d);
+  if(!rows.length||rows[rows.length-1].balanceAfter>0.005)return {months:null,totalInterest:null,totalPaid:null,payoffDate:"",closed:false,impossible:true};
+  var ti=0,tp=0;rows.forEach(function(r){ti+=r.interest;tp+=r.payment;});
+  return {months:rows.length,totalInterest:ti,totalPaid:tp,payoffDate:rows[rows.length-1].date,closed:false,impossible:false};
 }
 function debtSchedule(d){
-  var bal=num(d.balance),pay=num(d.payment),r=num(d.rate)/100/12;
-  var rows=[];if(bal<=0.005||!(pay>0))return rows;
+  var scheme=debtScheme(d);
+  var bal=round2(num(d.balance));
+  var rows=[];if(bal<=0.005)return rows;
+  if(scheme==="bullet"){
+    var bi=bulletInterest(d);
+    rows.push({n:1,date:d.nextDate||todayISO(),payment:round2(bal+bi),interest:bi,principal:bal,balanceAfter:0});
+    return rows;
+  }
+  var r=monthlyRate(d);if(!(r>=0))r=0;
   var guard=0;
   while(bal>0.005&&guard<600){
     var int=round2(bal*r);
-    if(pay<=int+0.005)break;
+    var pay=scheme==="revolving"?cardMinPayment(d,bal):num(d.payment);
+    if(!(pay>0)||pay<=int+0.005)break;
     var pr=Math.min(bal,round2(pay-int));
     bal=round2(bal-pr);
     rows.push({n:guard+1,date:addMonthsISO(d.nextDate||todayISO(),guard),payment:round2(pr+int),interest:int,principal:pr,balanceAfter:bal});
     guard++;
   }
   return rows;
+}
+function debtPayAmount(d){
+  var s=debtScheme(d);
+  if(s==="revolving")return cardMinPayment(d);
+  if(s==="bullet")return bulletTotal(d);
+  return num(d.payment);
+}
+function debtMonthPay(d){
+  var s=debtScheme(d);
+  if(s==="revolving")return cardMinPayment(d);
+  if(s==="bullet"){
+    var due=bulletTotal(d);var days=Math.max(1,daysBetween(todayISO(),d.nextDate||todayISO()));
+    return round2(due/Math.max(1,Math.ceil(days/30)));
+  }
+  return num(d.payment);
+}
+function graceStatus(d){
+  if(!d.graceEnd)return null;
+  var days=daysBetween(todayISO(),d.graceEnd);
+  if(days>=0)return {active:true,days:days,end:d.graceEnd};
+  return {active:false,days:days,end:d.graceEnd};
 }
 function renderDebtForecast(active){
   var el=$("debtForecastChart");if(!el)return;
@@ -1857,7 +1931,7 @@ function renderDebts(){
   var total=0,pay=0,totalInt=0,hasImpossible=false,maxPayoff="";
   state.debts.forEach(function(d){total+=d.balance;});
   active.forEach(function(d){
-    pay+=d.payment;var f=debtForecast(d);
+    pay+=debtMonthPay(d);var f=debtForecast(d);
     if(f.impossible)hasImpossible=true;
     else{totalInt+=f.totalInterest||0;if(f.payoffDate&&f.payoffDate>maxPayoff)maxPayoff=f.payoffDate;}
   });
@@ -1866,7 +1940,7 @@ function renderDebts(){
   $("debtKpis").innerHTML=
     '<div class="kpi hero"><div class="k-l">Общий остаток долга</div><div class="k-v">'+money(total)+'</div><div class="k-s"><span>в работе: '+nf(active.length)+'</span><span>'+(hasImpossible?'есть проблемный платёж':'переплата по процентам '+money(totalInt))+'</span></div></div>'+
     '<div class="kpi"><div class="k-l">Платёж в месяц</div><div class="k-v">'+money(pay)+'</div><div class="k-s"><span>'+(load?'это '+pct(load,1)+' от среднего дохода':'нет данных о доходе')+'</span></div></div>'+
-    '<div class="kpi"><div class="k-l">Ближайший платёж</div><div class="k-v">'+(nearest?money(nearest.payment):"—")+'</div><div class="k-s"><span>'+(nearest?esc(nearest.name)+" · "+fmtDate(nearest.nextDate):"платежей нет")+'</span></div></div>'+
+    '<div class="kpi"><div class="k-l">Ближайший платёж</div><div class="k-v">'+(nearest?money(debtPayAmount(nearest)):"—")+'</div><div class="k-s"><span>'+(nearest?esc(nearest.name)+" · "+fmtDate(nearest.nextDate):"платежей нет")+'</span></div></div>'+
     '<div class="kpi"><div class="k-l">Долг будет закрыт</div><div class="k-v">'+((!hasImpossible&&maxPayoff)?fmtDate(maxPayoff):"—")+'</div><div class="k-s"><span>'+(hasImpossible?"платёж меньше процентов":"при текущих платежах")+'</span></div></div>';
 
   var loadEl=$("debtLoad");
@@ -1901,7 +1975,7 @@ function renderDebts(){
     var u='<div class="op-list" style="margin:-4px 0">';
     up.slice(0,5).forEach(function(d){
       var dd=parseISO(d.nextDate);var days=daysBetween(todayISO(),d.nextDate);
-      u+='<div class="op" data-pay-debt="'+esc(d.id)+'" style="cursor:pointer"><div class="ic" style="flex-direction:column;line-height:1.05;font-size:11px"><b style="font-size:15px">'+dd.getDate()+'</b>'+MONTHS[dd.getMonth()].slice(0,3).toLowerCase()+'</div><div class="t"><div class="n">'+esc(d.name)+'</div><div class="s">'+(days<0?"просрочен":(days===0?"сегодня":("через "+days+" "+(days%10===1&&days%100!==11?"день":((days%10>=2&&days%10<=4&&(days%100<10||days%100>=20))?"дня":"дней")))))+'</div></div><div class="amt">'+money(d.payment)+'</div></div>';
+      u+='<div class="op" data-pay-debt="'+esc(d.id)+'" style="cursor:pointer"><div class="ic" style="flex-direction:column;line-height:1.05;font-size:11px"><b style="font-size:15px">'+dd.getDate()+'</b>'+MONTHS[dd.getMonth()].slice(0,3).toLowerCase()+'</div><div class="t"><div class="n">'+esc(d.name)+'</div><div class="s">'+(days<0?"просрочен":(days===0?"сегодня":("через "+days+" "+(days%10===1&&days%100!==11?"день":((days%10>=2&&days%10<=4&&(days%100<10||days%100>=20))?"дня":"дней")))))+'</div></div><div class="amt">'+money(debtPayAmount(d))+'</div></div>';
     });
     u+='</div>';$("debtUpcoming").innerHTML=u;
   }
@@ -1910,15 +1984,48 @@ function renderDebts(){
   if(!state.debts.length){box.innerHTML='<div class="card">'+emptyState("Долгов пока нет","Нажмите «Долг», укажите сумму, ставку и срок — приложение само построит график платежей.")+'</div>';return;}
   var html="";
   state.debts.forEach(function(d){
-    var f=debtForecast(d);var paid=Math.max(0,d.principal-d.balance);var prog=d.principal?Math.min(100,paid/d.principal*100):0;
+    var scheme=debtScheme(d);
+    var f=debtForecast(d);
     var closed=d.balance<=0.005;
-    var meta='<span class="tag">'+esc(d.type)+'</span>'+(d.rate>0?'<span class="tag">'+nf(d.rate,1)+'% годовых</span>':'<span class="tag">без процентов</span>')+'<span class="tag">срок '+nf(d.term)+' мес.</span>'+(closed?'<span class="tag dark">Погашен</span>':'');
-    var info='<div><div class="il">Платёж в месяц</div><div class="iv">'+money(d.payment)+'</div></div>'+
-      '<div><div class="il">Ставка</div><div class="iv">'+nf(d.rate,1)+'%</div></div>'+
-      '<div><div class="il">Осталось платежей</div><div class="iv">'+(closed?"0":(f.months!=null?nf(f.months)+" мес.":"—"))+'</div></div>'+
-      '<div><div class="il">Следующий платёж</div><div class="iv">'+(closed?"—":fmtDate(d.nextDate))+'</div></div>'+
-      '<div><div class="il">Осталось процентов</div><div class="iv">'+(f.impossible?"—":money(f.totalInterest||0))+'</div></div>'+
-      '<div><div class="il">Дата погашения</div><div class="iv">'+(f.impossible?"—":(closed?"Погашен":fmtDate(f.payoffDate)))+'</div></div>';
+    var meta="",main="",prog="",info="",graceNote="";
+    if(scheme==="revolving"){
+      var gs=graceStatus(d);var minPay=cardMinPayment(d);var lim=num(d.creditLimit);
+      meta='<span class="tag">Кредитная карта</span>'+(d.rate>0?'<span class="tag">'+esc(rateDisplay(d))+'</span>':'<span class="tag">без процентов</span>')+(lim>0?'<span class="tag">лимит '+money(lim)+'</span>':"")+(gs?(gs.active?'<span class="tag">льгота ещё '+nf(gs.days)+' дн.</span>':'<span class="tag">льгота истекла</span>'):"")+(closed?'<span class="tag dark">Погашен</span>':'');
+      if(gs&&gs.active&&!closed)graceNote='<div class="grace-note">Льготный период до '+fmtDate(gs.end)+' · осталось '+nf(gs.days)+' дн. Если погасить весь долг до этой даты, проценты не начисляются.</div>';
+      main='<div class="dc-bal">'+money(d.balance)+(lim>0?' <small>из лимита '+money(lim)+'</small>':"")+'</div>';
+      if(lim>0){
+        var used=Math.min(100,d.balance/lim*100);
+        prog='<div class="dc-prog"><div class="pl"><span>Использовано лимита '+pct(used/100,0)+'</span><span>Доступно '+money(Math.max(0,lim-d.balance))+'</span></div><div class="track"><div class="fill" style="width:'+used.toFixed(1)+'%"></div></div></div>';
+      }
+      info='<div><div class="il">Минимальный платёж</div><div class="iv">'+money(minPay)+'</div></div>'+
+        '<div><div class="il">Ставка</div><div class="iv">'+esc(rateDisplay(d))+'</div></div>'+
+        '<div><div class="il">Льготный период</div><div class="iv">'+(gs?(gs.active?"ещё "+nf(gs.days)+" дн.":"истёк"):(d.graceDays?nf(d.graceDays)+" дн.":"не указан"))+'</div></div>'+
+        '<div><div class="il">Следующий платёж</div><div class="iv">'+(closed?"—":fmtDate(d.nextDate))+'</div></div>'+
+        '<div><div class="il">Осталось процентов</div><div class="iv">'+(f.impossible?"—":money(f.totalInterest||0))+'</div></div>'+
+        '<div><div class="il">Погашение при мин. платежах</div><div class="iv">'+(f.impossible?"—":(closed?"Погашен":fmtDate(f.payoffDate)))+'</div></div>';
+    }else if(scheme==="bullet"){
+      var bdays=bulletDays(d),bint=bulletInterest(d),bdue=bulletTotal(d);
+      var overdue=!closed&&d.nextDate&&d.nextDate<todayISO();
+      meta='<span class="tag">Микрозайм</span>'+(d.rate>0?'<span class="tag">'+esc(rateDisplay(d))+'</span>':'<span class="tag">без процентов</span>')+'<span class="tag">'+nf(bdays)+' дн.</span>'+(overdue?'<span class="tag" style="color:var(--red)">Просрочен</span>':'')+(closed?'<span class="tag dark">Погашен</span>':'');
+      main='<div class="dc-bal">'+money(bdue)+' <small>к возврату · долг '+money(d.balance)+'</small></div>';
+      info='<div><div class="il">К возврату</div><div class="iv">'+money(bdue)+'</div></div>'+
+        '<div><div class="il">Проценты за срок</div><div class="iv">'+money(bint)+'</div></div>'+
+        '<div><div class="il">Ставка</div><div class="iv">'+esc(rateDisplay(d))+'</div></div>'+
+        '<div><div class="il">Срок</div><div class="iv">'+nf(bdays)+' дн.</div></div>'+
+        '<div><div class="il">Дата погашения</div><div class="iv">'+(closed?"Погашен":fmtDate(d.nextDate))+'</div></div>'+
+        '<div><div class="il">Просрочка</div><div class="iv">'+(closed?"—":(overdue?nf(Math.abs(daysBetween(todayISO(),d.nextDate)))+" дн.":"нет"))+'</div></div>';
+    }else{
+      var paid=Math.max(0,d.principal-d.balance);var prg=d.principal?Math.min(100,paid/d.principal*100):0;
+      meta='<span class="tag">'+esc(d.type)+'</span>'+(d.rate>0?'<span class="tag">'+esc(rateDisplay(d))+'</span>':'<span class="tag">без процентов</span>')+'<span class="tag">срок '+nf(d.term)+' мес.</span>'+(closed?'<span class="tag dark">Погашен</span>':'');
+      main='<div class="dc-bal">'+money(d.balance)+' <small>из '+money(d.principal)+'</small></div>';
+      prog='<div class="dc-prog"><div class="pl"><span>Выплачено '+pct(prg/100,0)+'</span><span>'+money(paid)+'</span></div><div class="track"><div class="fill" style="width:'+prg.toFixed(1)+'%"></div></div></div>';
+      info='<div><div class="il">Платёж в месяц</div><div class="iv">'+money(d.payment)+'</div></div>'+
+        '<div><div class="il">Ставка</div><div class="iv">'+esc(rateDisplay(d))+'</div></div>'+
+        '<div><div class="il">Осталось платежей</div><div class="iv">'+(closed?"0":(f.months!=null?nf(f.months)+" мес.":"—"))+'</div></div>'+
+        '<div><div class="il">Следующий платёж</div><div class="iv">'+(closed?"—":fmtDate(d.nextDate))+'</div></div>'+
+        '<div><div class="il">Осталось процентов</div><div class="iv">'+(f.impossible?"—":money(f.totalInterest||0))+'</div></div>'+
+        '<div><div class="il">Дата погашения</div><div class="iv">'+(f.impossible?"—":(closed?"Погашен":fmtDate(f.payoffDate)))+'</div></div>';
+    }
     var hist="";
     if(d.payments&&d.payments.length){
       var last=d.payments.slice(-4).reverse();
@@ -1934,13 +2041,12 @@ function renderDebts(){
           '</tbody></table>'+(sch.length>rows.length?'<div class="hintline" style="text-align:left">Показаны первые '+rows.length+' из '+nf(sch.length)+' платежей.</div>':"")+'</div></details>';
       }
     }
+    var action=closed?'<span class="tag dark">Долг погашен</span>':'<button class="btn btn-dark" data-pay-debt="'+esc(d.id)+'">'+(scheme==="bullet"?"Погасить":"Оплатить платёж")+'</button>';
     html+='<div class="debt-card" data-debt-card="'+esc(d.id)+'">'+
       '<div class="dc-top"><div><div class="dc-name">'+esc(d.name)+'</div><div class="dc-meta">'+meta+'</div></div>'+
       '<div class="dc-actions"><button class="icon-btn" data-edit-debt="'+esc(d.id)+'" aria-label="Редактировать долг"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>'+
       '<button class="icon-btn danger" data-del-debt="'+esc(d.id)+'" aria-label="Удалить долг"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></div>'+
-      '<div class="dc-main"><div class="dc-bal">'+money(d.balance)+' <small>из '+money(d.principal)+'</small></div>'+
-      (closed?'<span class="tag dark">Долг погашен</span>':'<button class="btn btn-dark" data-pay-debt="'+esc(d.id)+'">Оплатить платёж</button>')+'</div>'+
-      '<div class="dc-prog"><div class="pl"><span>Выплачено '+pct(prog/100,0)+'</span><span>'+money(paid)+'</span></div><div class="track"><div class="fill" style="width:'+prog.toFixed(1)+'%"></div></div></div>'+
+      '<div class="dc-main">'+main+action+'</div>'+prog+graceNote+
       '<div class="dc-info">'+info+'</div>'+hist+sched+'</div>';
   });
   box.innerHTML=html;
@@ -2209,56 +2315,151 @@ function deleteOp(id){
 /* ---------- Debt modal ---------- */
 function openDebtModal(d){
   var editing=!!d;
-  var types=DEBT_TYPES.map(function(t){return '<option'+(d&&d.type===t?" selected":"")+'>'+t+'</option>';}).join("");
+  var initType=d?d.type:"Кредит";
+  var initScheme=d?debtScheme(d):"annuity";
+  var defNext=d?d.nextDate:nextDateFor(new Date().getDate());
+  var types=DEBT_TYPES.map(function(t){return '<option'+(t===initType?" selected":"")+'>'+t+'</option>';}).join("");
+  function schemeForType(t){return t==="Кредитная карта"?"revolving":(t==="Микрозайм"?"bullet":"annuity");}
+  var cardLimit=d&&d.creditLimit?d.creditLimit:"";
   openSheet(
     sheetHead(editing?"Редактировать долг":"Новый долг",editing)+
-    '<div class="field"><label for="dName">Название</label><input class="inp" id="dName" type="text" maxlength="60" placeholder="Например, Ипотека или Автокредит" value="'+(d?esc(d.name):"")+'"></div>'+
-    '<div class="row2"><div class="field"><label for="dType">Тип</label><select class="inp" id="dType">'+types+'</select></div><div class="field"><label for="dRate">Ставка, % годовых</label><input class="inp" id="dRate" type="number" min="0" step="0.1" placeholder="14" value="'+(d?d.rate:"")+'"></div></div>'+
-    '<div class="row2"><div class="field"><label for="dPrincipal">Сумма долга</label><input class="inp" id="dPrincipal" type="number" min="0" step="100" placeholder="500000" value="'+(d?d.principal:"")+'"></div><div class="field"><label for="dBalance">Текущий остаток</label><input class="inp" id="dBalance" type="number" min="0" step="100" placeholder="если ещё не платили — как сумма" value="'+(d?d.balance:"")+'"></div></div>'+
-    '<div class="row2"><div class="field"><label for="dTerm">Срок, месяцев</label><input class="inp" id="dTerm" type="number" min="1" step="1" placeholder="60" value="'+(d?d.term:"")+'"></div><div class="field"><label for="dPayment">Платёж в месяц</label><input class="inp" id="dPayment" type="number" min="0" step="50" placeholder="рассчитается" value="'+(d?d.payment:"")+'"></div></div>'+
-    '<div class="field"><label for="dNext">Дата следующего платежа</label><input class="inp" id="dNext" type="date" value="'+(d?d.nextDate:nextDateFor(new Date().getDate()))+'"></div>'+
+    '<div class="field"><label for="dName">Название</label><input class="inp" id="dName" type="text" maxlength="60" placeholder="Например, Кредитная карта, Ипотека или Микрозайм" value="'+(d?esc(d.name):"")+'"></div>'+
+    '<div class="field"><label for="dType">Тип долга</label><select class="inp" id="dType">'+types+'</select></div>'+
+    '<div id="dAnnuity" class="d-group"'+(!editing||initScheme==="annuity"?"":" hidden")+'>'+
+      '<div class="row2"><div class="field"><label for="dPrincipal">Сумма долга</label><input class="inp" id="dPrincipal" type="number" min="0" step="100" placeholder="500000" value="'+(d?d.principal:"")+'"></div><div class="field"><label for="dBalance">Текущий остаток</label><input class="inp" id="dBalance" type="number" min="0" step="100" placeholder="если ещё не платили — как сумма" value="'+(d?d.balance:"")+'"></div></div>'+
+      '<div class="row2"><div class="field"><label for="dRate">Ставка, % годовых</label><input class="inp" id="dRate" type="number" min="0" step="0.1" placeholder="14" value="'+(d?d.rate:"")+'"></div><div class="field"><label for="dTerm">Срок, месяцев</label><input class="inp" id="dTerm" type="number" min="1" step="1" placeholder="60" value="'+(d?d.term:"")+'"></div></div>'+
+      '<div class="row2"><div class="field"><label for="dPayment">Платёж в месяц</label><input class="inp" id="dPayment" type="number" min="0" step="50" placeholder="рассчитается" value="'+(d?d.payment:"")+'"></div><div class="field"><label for="dNext">Дата следующего платежа</label><input class="inp" id="dNext" type="date" value="'+defNext+'"></div></div>'+
+    '</div>'+
+    '<div id="dCard" class="d-group"'+(!editing||initScheme==="revolving"?"":" hidden")+'>'+
+      '<div class="row2"><div class="field"><label for="dCardLimit">Кредитный лимит <span class="hint">(необязательно)</span></label><input class="inp" id="dCardLimit" type="number" min="0" step="100" placeholder="150000" value="'+esc(cardLimit)+'"></div><div class="field"><label for="dCardBalance">Текущий долг</label><input class="inp" id="dCardBalance" type="number" min="0" step="100" placeholder="0" value="'+(d?d.balance:"")+'"></div></div>'+
+      '<div class="row2"><div class="field"><label for="dCardRate">Ставка, % годовых</label><input class="inp" id="dCardRate" type="number" min="0" step="0.1" placeholder="24" value="'+(d?d.rate:"")+'"></div><div class="field"><label for="dCardNext">Дата следующего платежа</label><input class="inp" id="dCardNext" type="date" value="'+defNext+'"></div></div>'+
+      '<div class="row2"><div class="field"><label for="dCardGraceDays">Льготный период, дней</label><input class="inp" id="dCardGraceDays" type="number" min="0" step="1" placeholder="например, 55" value="'+(d&&d.graceDays?d.graceDays:"")+'"></div><div class="field"><label for="dCardGraceEnd">Беспроцентный до</label><input class="inp" id="dCardGraceEnd" type="date" value="'+(d&&d.graceEnd?d.graceEnd:"")+'"></div></div>'+
+      '<div class="row2"><div class="field"><label for="dCardMinPct">Минимальный платёж, % от долга</label><input class="inp" id="dCardMinPct" type="number" min="0" step="0.5" placeholder="например, 5" value="'+(d?d.minPct:"")+'"></div><div class="field"><label for="dCardMinFixed">Но не меньше, ₽</label><input class="inp" id="dCardMinFixed" type="number" min="0" step="50" placeholder="например, 500" value="'+(d?d.minFixed:"")+'"></div></div>'+
+      '<div class="hintline" style="text-align:left;margin:-4px 0 8px">Если % = 0, платёж будет фиксированным — сумма «не меньше». Льготный период: укажите дни или дату — при полном погашении долга до этой даты проценты не начисляются.</div>'+
+    '</div>'+
+    '<div id="dBullet" class="d-group"'+(!editing||initScheme==="bullet"?"":" hidden")+'>'+
+      '<div class="row2"><div class="field"><label for="dBulletBalance">Сумма долга (остаток)</label><input class="inp" id="dBulletBalance" type="number" min="0" step="100" placeholder="15000" value="'+(d&&initScheme==="bullet"?d.balance:"")+'"></div><div class="field"><label for="dBulletTermDays">Срок, дней</label><input class="inp" id="dBulletTermDays" type="number" min="1" step="1" placeholder="30" value="'+(d&&d.termDays?d.termDays:"")+'"></div></div>'+
+      '<div class="row2"><div class="field"><label for="dBulletRate">Ставка</label><input class="inp" id="dBulletRate" type="number" min="0" step="0.1" placeholder="0.8" value="'+(d&&initScheme==="bullet"?d.rate:"")+'"></div><div class="field"><label for="dBulletRatePeriod">Период ставки</label><select class="inp" id="dBulletRatePeriod">'+
+        ["day","month","year"].map(function(p){return '<option value="'+p+'"'+((d&&initScheme==="bullet"?d.ratePeriod:"day")===p?" selected":"")+'>'+(p==="day"?"в день":(p==="month"?"в месяц":"в год"))+'</option>';}).join("")+
+      '</select></div></div>'+
+      '<div class="field"><label for="dBulletNext">Дата погашения</label><input class="inp" id="dBulletNext" type="date" value="'+(d&&initScheme==="bullet"?d.nextDate:addDaysISO(todayISO(),30))+'"></div>'+
+    '</div>'+
     '<div class="form-note" id="dNote"></div>'+
     '<div class="err" id="dErr"></div>'+
     '<div class="mfoot">'+(editing?'<button class="btn btn-soft" id="dDelete" style="color:var(--red)">Удалить</button>':"")+'<button class="btn btn-dark" id="dSubmit">'+(editing?"Сохранить":"Добавить долг")+'</button></div>'+
-    '<div class="hintline">Платёж считается по аннуитету от остатка и срока, его можно изменить вручную</div>'
+    '<div class="hintline" id="dHint"></div>'
   );
+  var curScheme=initScheme;
   var autoPay=!editing;
   function calc(){
-    var S=num($("dPrincipal").value),bal=num($("dBalance").value),rate=num($("dRate").value),n=Math.round(num($("dTerm").value));
-    if(!(bal>0)&&S>0&&!$("dBalance").value)bal=S;
-    if(autoPay&&bal>0&&n>0){$("dPayment").value=round2(annuity(bal,rate,n));}
-    var pay=num($("dPayment").value);var f={months:null,totalInterest:null,payoffDate:""};
-    if(bal>0&&pay>0){f=debtForecast({balance:bal,payment:pay,rate:rate,nextDate:$("dNext").value});}
     var note="";
-    if(pay>0&&bal>0){
-      var total=f.months!=null?pay*f.months:null;
-      note='<div class="fn-row"><span>Платёж по аннуитету</span><b>'+money(annuity(bal,rate,Math.max(1,n||1)))+'</b></div>'+
-        (f.months!=null?'<div class="fn-row"><span>Осталось платежей</span><b>'+nf(f.months)+' мес. до '+fmtDate(f.payoffDate)+'</b></div><div class="fn-row"><span>Всего к возврату</span><b>'+money(total)+'</b></div><div class="fn-row"><span>Переплата</span><b>'+money(Math.max(0,total-bal))+'</b></div>':'<div class="fn-row"><span style="color:var(--red)">Платёж меньше процентов — долг не уменьшится</span><b></b></div>');
-    }else{note='<div class="fn-row"><span>Укажите сумму, остаток, ставку, срок и платёж</span><b></b></div>';}
+    if(curScheme==="annuity"){
+      var S=num($("dPrincipal").value),bal=num($("dBalance").value),rate=num($("dRate").value),n=Math.round(num($("dTerm").value));
+      if(!(bal>0)&&S>0&&!$("dBalance").value)bal=S;
+      if(autoPay&&bal>0&&n>0){$("dPayment").value=round2(annuity(bal,rate,n));}
+      var pay=num($("dPayment").value);
+      var objA={balance:bal,payment:pay,rate:rate,ratePeriod:"year",scheme:"annuity",nextDate:$("dNext").value};
+      var f=bal>0&&pay>0?debtForecast(objA):{months:null,totalInterest:null,payoffDate:"",totalPaid:null};
+      if(pay>0&&bal>0){
+        var total=f.months!=null?(f.totalPaid!=null?f.totalPaid:pay*f.months):null;
+        note='<div class="fn-row"><span>Платёж по аннуитету</span><b>'+money(annuity(bal,rate,Math.max(1,n||1)))+'</b></div>'+
+          (f.months!=null?'<div class="fn-row"><span>Осталось платежей</span><b>'+nf(f.months)+' мес. до '+fmtDate(f.payoffDate)+'</b></div><div class="fn-row"><span>Всего к возврату</span><b>'+money(total)+'</b></div><div class="fn-row"><span>Переплата</span><b>'+money(Math.max(0,total-bal))+'</b></div>':'<div class="fn-row"><span style="color:var(--red)">Платёж меньше процентов — долг не уменьшится</span><b></b></div>');
+      }else note='<div class="fn-row"><span>Укажите сумму, остаток, ставку, срок и платёж</span><b></b></div>';
+    }else if(curScheme==="revolving"){
+      var bal=num($("dCardBalance").value),rate=num($("dCardRate").value),minPct=num($("dCardMinPct").value),minFixed=num($("dCardMinFixed").value),next=$("dCardNext").value;
+      var objR={balance:bal,rate:rate,ratePeriod:"year",minPct:minPct,minFixed:minFixed,payment:minFixed,scheme:"revolving",nextDate:next};
+      var pay=bal>0?cardMinPayment(objR,bal):0;
+      var f=bal>0&&pay>0?debtForecast(objR):{months:null,totalInterest:null,payoffDate:"",totalPaid:null,impossible:false};
+      var gs=$("dCardGraceEnd").value?graceStatus({graceEnd:$("dCardGraceEnd").value}):null;
+      if(bal>0){
+        note='<div class="fn-row"><span>Минимальный платёж</span><b>'+money(pay)+'</b></div>'+
+          (minPct>0?'<div class="fn-row"><span>Это '+pct(minPct/100,1)+' от долга'+(minFixed>0?", но не меньше "+money(minFixed):"")+'</span><b></b></div>':'')+
+          '<div class="fn-row"><span>Льготный период</span><b>'+(gs?(gs.active?("до "+fmtDate(gs.end)+" · ещё "+nf(gs.days)+" дн."):"истёк"):($("dCardGraceDays").value?nf(num($("dCardGraceDays").value))+" дн.":"не указан"))+'</b></div>'+
+          (f.months!=null?'<div class="fn-row"><span>Погашение при минимальных платежах</span><b>'+nf(f.months)+' мес. до '+fmtDate(f.payoffDate)+'</b></div><div class="fn-row"><span>Переплата по процентам</span><b>'+money(f.totalInterest||0)+'</b></div>':'<div class="fn-row"><span style="color:var(--red)">Платёж не покрывает проценты — долг не уменьшится</span><b></b></div>');
+      }else note='<div class="fn-row"><span>Укажите текущий долг, ставку и минимальный платёж</span><b></b></div>';
+    }else{
+      var bal=num($("dBulletBalance").value),rate=num($("dBulletRate").value),termDays=Math.max(1,Math.round(num($("dBulletTermDays").value)||0)),rp=$("dBulletRatePeriod").value,next=$("dBulletNext").value;
+      if(bal>0){
+        var objB={balance:bal,rate:rate,ratePeriod:rp,termDays:Math.max(1,termDays||bulletDays({nextDate:next})),nextDate:next,scheme:"bullet"};
+        var int=bulletInterest(objB);var due=bulletTotal(objB);
+        note='<div class="fn-row"><span>Проценты за срок ('+nf(bulletDays(objB))+' дн.)</span><b>'+money(int)+'</b></div><div class="fn-row"><span>К возврату в дату погашения</span><b>'+money(due)+'</b></div>';
+        if(next){var dleft=daysBetween(todayISO(),next);note+=dleft<0?'<div class="fn-row"><span style="color:var(--red)">Срок уже прошёл — долг просрочен</span><b></b></div>':'<div class="fn-row"><span>Дней до погашения</span><b>'+nf(dleft)+'</b></div>';}
+      }else note='<div class="fn-row"><span>Укажите сумму долга, ставку и срок</span><b></b></div>';
+    }
     $("dNote").innerHTML=note;
   }
-  ["dPrincipal","dRate","dTerm","dNext","dBalance"].forEach(function(id){$(id).addEventListener("input",calc);});
+  function applyScheme(prefill){
+    var t=$("dType").value;var sch=schemeForType(t);curScheme=sch;
+    $("dAnnuity").hidden=sch!=="annuity";
+    $("dCard").hidden=sch!=="revolving";
+    $("dBullet").hidden=sch!=="bullet";
+    $("dHint").textContent=sch==="revolving"?"Минимальный платёж считается как процент от долга, но не меньше указанной суммы. Льготный период не даёт процентам начисляться, если погасить весь долг до указанной даты.": (sch==="bullet"?"Микрозайм: проценты считаются за срок, а в дату погашения вносится вся сумма долга вместе с процентами.":"Платёж считается по аннуитету от остатка и срока, его можно изменить вручную.");
+    if(prefill){
+      if(sch==="revolving"&&!$("dCardBalance").value){
+        var v=$("dPrincipal").value||$("dBalance").value||$("dBulletBalance").value;$("dCardBalance").value=v;
+      }
+      if(sch==="bullet"&&!$("dBulletBalance").value){
+        var v2=$("dBalance").value||$("dPrincipal").value||$("dCardBalance").value;$("dBulletBalance").value=v2;
+      }
+      if(sch==="annuity"&&!$("dPrincipal").value){
+        var v3=$("dCardBalance").value||$("dBulletBalance").value;$("dPrincipal").value=v3;
+      }
+    }
+    calc();
+  }
+  ["dPrincipal","dRate","dTerm","dNext","dBalance"].forEach(function(id){var el=$(id);if(el)el.addEventListener("input",calc);});
   $("dPayment").addEventListener("input",function(){autoPay=false;calc();});
+  ["dCardLimit","dCardBalance","dCardRate","dCardNext","dCardMinPct","dCardMinFixed","dCardGraceEnd","dBulletBalance","dBulletRate","dBulletTermDays","dBulletNext"].forEach(function(id){var el=$(id);if(el)el.addEventListener("input",calc);});
+  $("dBulletRatePeriod").addEventListener("change",calc);
+  $("dCardGraceDays").addEventListener("input",function(){if(!$("dCardGraceEnd").value&&num(this.value)>0)$("dCardGraceEnd").value=addDaysISO(todayISO(),Math.round(num(this.value)));calc();});
+  $("dType").addEventListener("change",function(){applyScheme(true);});
   $("dSubmit").onclick=function(){
-    var name=$("dName").value.trim();var principal=num($("dPrincipal").value);var rate=Math.max(0,num($("dRate").value));var term=Math.round(num($("dTerm").value));var payment=num($("dPayment").value);var next=$("dNext").value;
-    var balRaw=$("dBalance").value.trim();var balance=balRaw===""?principal:Math.max(0,num(balRaw));
+    var name=$("dName").value.trim();var type=$("dType").value;var sch=schemeForType(type);
     if(!name){$("dErr").textContent="Введите название долга.";return;}
-    if(!(principal>0)){$("dErr").textContent="Введите сумму долга больше нуля.";return;}
-    if(!(term>=1)){$("dErr").textContent="Срок должен быть не меньше 1 месяца.";return;}
-    if(!(payment>0)){$("dErr").textContent="Введите ежемесячный платёж.";return;}
-    if(!next){$("dErr").textContent="Укажите дату следующего платежа.";return;}
+    var obj=null;var toastMsg="";
+    if(sch==="annuity"){
+      var principal=num($("dPrincipal").value);var balRaw=$("dBalance").value.trim();var balance=balRaw===""?principal:Math.max(0,num(balRaw));
+      var rate=Math.max(0,num($("dRate").value));var term=Math.round(num($("dTerm").value));var payment=num($("dPayment").value);var next=$("dNext").value;
+      if(!(principal>0)){$("dErr").textContent="Введите сумму долга больше нуля.";return;}
+      if(!(term>=1)){$("dErr").textContent="Срок должен быть не меньше 1 месяца.";return;}
+      if(!(payment>0)){$("dErr").textContent="Введите ежемесячный платёж.";return;}
+      if(!next){$("dErr").textContent="Укажите дату следующего платежа.";return;}
+      obj={principal:principal,balance:balance,rate:rate,ratePeriod:"year",term:term,termDays:0,payment:payment,nextDate:next,scheme:"annuity",creditLimit:0,graceDays:0,graceEnd:"",minPct:0,minFixed:0};
+      toastMsg="Долг добавлен · платёж "+money(payment)+" в месяц";
+    }else if(sch==="revolving"){
+      var balance2=Math.max(0,num($("dCardBalance").value));var rate2=Math.max(0,num($("dCardRate").value));var limit=Math.max(0,num($("dCardLimit").value));
+      var minPct=Math.max(0,num($("dCardMinPct").value));var minFixed=Math.max(0,num($("dCardMinFixed").value));
+      var graceDays=Math.max(0,Math.round(num($("dCardGraceDays").value)));var graceEnd=$("dCardGraceEnd").value;var next2=$("dCardNext").value;
+      if(!(balance2>0)){$("dErr").textContent="Введите текущий долг по карте больше нуля.";return;}
+      if(!(minPct>0||minFixed>0)){$("dErr").textContent="Укажите минимальный платёж: процент от долга и/или сумму.";return;}
+      if(!next2){$("dErr").textContent="Укажите дату следующего платежа.";return;}
+      var pay2=cardMinPayment({balance:balance2,minPct:minPct,minFixed:minFixed,payment:minFixed});
+      obj={principal:balance2,balance:balance2,rate:rate2,ratePeriod:"year",term:0,termDays:0,payment:pay2,nextDate:next2,scheme:"revolving",creditLimit:limit,graceDays:graceDays,graceEnd:graceEnd,minPct:minPct,minFixed:minFixed};
+      toastMsg="Кредитная карта добавлена · минимальный платёж "+money(pay2);
+    }else{
+      var balance3=Math.max(0,num($("dBulletBalance").value));var rate3=Math.max(0,num($("dBulletRate").value));var termDays=Math.max(1,Math.round(num($("dBulletTermDays").value)));var rp=$("dBulletRatePeriod").value;var next3=$("dBulletNext").value;
+      if(!(balance3>0)){$("dErr").textContent="Введите сумму долга больше нуля.";return;}
+      if(!(termDays>=1)){$("dErr").textContent="Срок должен быть не меньше 1 дня.";return;}
+      if(!next3){$("dErr").textContent="Укажите дату погашения.";return;}
+      var pay3=bulletTotal({balance:balance3,rate:rate3,ratePeriod:rp,termDays:termDays,nextDate:next3});
+      obj={principal:balance3,balance:balance3,rate:rate3,ratePeriod:rp,term:Math.max(1,Math.ceil(termDays/30)),termDays:termDays,payment:pay3,nextDate:next3,scheme:"bullet",creditLimit:0,graceDays:0,graceEnd:"",minPct:0,minFixed:0};
+      toastMsg="Микрозайм добавлен · к возврату "+money(pay3)+" до "+fmtDate(next3);
+    }
     if(editing){
       var dd=state.debts.find(function(x){return x.id===d.id;});
-      if(dd){dd.name=name;dd.type=$("dType").value;dd.principal=principal;dd.balance=balance;dd.rate=rate;dd.term=term;dd.payment=payment;dd.nextDate=next;}
+      if(dd){dd.name=name;dd.type=type;Object.keys(obj).forEach(function(k){dd[k]=obj[k];});}
       toast("Долг обновлён");
     }else{
-      state.debts.push({id:uid(),name:name,type:$("dType").value,principal:principal,balance:balance,rate:rate,term:term,payment:payment,nextDate:next,payments:[]});
-      toast("Долг добавлен · платёж "+money(payment)+" в месяц");
+      var item={id:uid(),name:name,type:type,payments:[]};
+      Object.keys(obj).forEach(function(k){item[k]=obj[k];});
+      state.debts.push(item);
+      toast(toastMsg);
     }
     save();closeSheet();renderAll();
   };
   if(editing)$("dDelete").onclick=function(){deleteDebt(d.id);};
-  calc();bindSubmitEnter();setTimeout(function(){$("dName").focus();},80);
+  applyScheme(false);bindSubmitEnter();
+  setTimeout(function(){var n=$("dName");if(n)n.focus();},80);
 }
 function deleteDebt(id){
   var d=state.debts.find(function(x){return x.id===id;});if(!d)return;
@@ -2273,10 +2474,13 @@ function openPayModal(id){
   var d=state.debts.find(function(x){return x.id===id;});if(!d)return;
   if(d.balance<=0.005){toast("Этот долг уже погашен");return;}
   var catOpts=expNames().map(function(c){return '<option'+(c==="Погашение кредитов"?" selected":"")+'>'+esc(c)+'</option>';}).join("");
+  var payScheme=debtScheme(d);
   openSheet(
     sheetHead("Платёж по долгу",true)+
-    '<div class="form-note"><div class="fn-row"><span>Долг</span><b>'+esc(d.name)+'</b></div><div class="fn-row"><span>Остаток сейчас</span><b>'+money(d.balance)+'</b></div><div class="fn-row"><span>Ставка</span><b>'+nf(d.rate,1)+'% годовых</b></div></div>'+
-    '<div class="row2"><div class="field"><label for="pAmount">Сумма платежа</label><input class="inp" id="pAmount" type="number" min="0" step="50" value="'+d.payment+'"></div><div class="field"><label for="pDate">Дата платежа</label><input class="inp" id="pDate" type="date" value="'+todayISO()+'"></div></div>'+
+    '<div class="form-note"><div class="fn-row"><span>Долг</span><b>'+esc(d.name)+'</b></div><div class="fn-row"><span>Остаток сейчас</span><b>'+money(d.balance)+'</b></div>'+
+    (payScheme==="bullet"?'<div class="fn-row"><span>К возврату с процентами</span><b>'+money(bulletTotal(d))+'</b></div>':"")+
+    '<div class="fn-row"><span>Ставка</span><b>'+esc(rateDisplay(d))+'</b></div></div>'+
+    '<div class="row2"><div class="field"><label for="pAmount">Сумма платежа</label><input class="inp" id="pAmount" type="number" min="0" step="50" value="'+debtPayAmount(d)+'"></div><div class="field"><label for="pDate">Дата платежа</label><input class="inp" id="pDate" type="date" value="'+todayISO()+'"></div></div>'+
     '<div class="form-note" id="pPreview"></div>'+
     '<label class="check"><input type="checkbox" id="pAddOp" checked> Добавить платёж в расходы</label>'+
     '<div class="field" id="pOpRow"><label for="pOpCat">Категория расхода</label><select class="inp" id="pOpCat">'+catOpts+'</select></div>'+
@@ -2296,7 +2500,9 @@ function openPayModal(id){
     if(!date){$("pErr").textContent="Укажите дату платежа.";return;}
     var parts=debtNextParts(d,amt);
     if(parts.principal<=0){$("pErr").textContent="Платёж не покрывает начисленные проценты. Увеличьте сумму.";return;}
-    d.balance=parts.newBalance;d.nextDate=addMonthsISO(d.nextDate,1);
+    d.balance=parts.newBalance;
+    if(debtScheme(d)!=="bullet")d.nextDate=addMonthsISO(d.nextDate,1);
+    if(debtScheme(d)==="revolving")d.payment=cardMinPayment(d,parts.newBalance);
     d.payments.push({id:uid(),date:date,amount:parts.payment,interest:parts.interest,principal:parts.principal,balanceAfter:parts.newBalance});
     if($("pAddOp").checked){
       state.ops.push({id:uid(),date:date,type:"Расход",category:$("pOpCat").value,amount:parts.payment,comment:"Платёж по долгу «"+d.name+"»"});
